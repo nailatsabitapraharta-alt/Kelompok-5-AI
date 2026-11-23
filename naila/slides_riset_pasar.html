@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan Riset Pasar & Ide SaaS Mahasiswa - Naila Sabita Praharta</title>
+<style>
+  @page {
+    size: 16in 9in;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #0B0F19;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #F1F5F9;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide {
+    width: 100vw;
+    min-height: 100vh;
+    padding: 3rem 4.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    background: radial-gradient(circle at 90% 10%, rgba(37, 99, 235, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 10% 90%, rgba(13, 148, 136, 0.08) 0%, transparent 40%),
+                #0B0F19;
+    border-bottom: 1px solid #1E293B;
+  }
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .badge {
+    background: linear-gradient(135deg, #2563EB, #1D4ED8);
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.35rem 0.85rem;
+    border-radius: 9999px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .slide-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+  .slide-subtitle {
+    font-size: 1.05rem;
+    color: #94A3B8;
+  }
+  .slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  .card {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    backdrop-filter: blur(8px);
+  }
+  .card-highlight {
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.3);
+  }
+  .card-teal {
+    background: rgba(13, 148, 136, 0.08);
+    border: 1px solid rgba(13, 148, 136, 0.3);
+  }
+  .card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #38BDF8;
+    margin-bottom: 0.5rem;
+  }
+  .card p, .card li {
+    font-size: 0.9rem;
+    color: #CBD5E1;
+    line-height: 1.5;
+  }
+  .card ul {
+    list-style-type: none;
+    padding-left: 0;
+  }
+  .card ul li {
+    position: relative;
+    padding-left: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+  .card ul li::before {
+    content: "•";
+    position: absolute;
+    left: 0.35rem;
+    color: #38BDF8;
+    font-weight: bold;
+  }
+  .kpi-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #38BDF8;
+    margin-bottom: 0.25rem;
+  }
+  .kpi-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+  .kpi-sub {
+    font-size: 0.75rem;
+    color: #94A3B8;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th {
+    background: #1E293B;
+    color: #38BDF8;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    border-bottom: 2px solid #334155;
+  }
+  td {
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #E2E8F0;
+  }
+  tr:nth-child(even) {
+    background: rgba(30, 41, 59, 0.3);
+  }
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 1rem;
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: #64748B;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.2);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    font-size: 0.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide">
+  <div class="slide-header">
+    <span class="badge">Kelompok 5 — Kecerdasan Buatan (AI)</span>
+    <span style="color: #94A3B8; font-size: 0.85rem;">November 2026</span>
+  </div>
+  <div class="slide-content" style="justify-content: center; align-items: flex-start;">
+    <span class="hero-badge" style="margin-bottom: 1rem; font-size: 0.9rem; padding: 0.4rem 1rem;">MARKET RESEARCH & COMMERCIAL SAAS BLUEPRINT</span>
+    <h1 style="font-size: 3.2rem; font-weight: 900; line-height: 1.15; margin-bottom: 1rem;">
+      10 Masalah Krusial Mahasiswa<br>
+      <span style="background: linear-gradient(90deg, #38BDF8, #818CF8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        & Desain Solusi SaaS Komersial Siap Jual
+      </span>
+    </h1>
+    <p style="font-size: 1.25rem; color: #94A3B8; max-width: 850px; line-height: 1.6; margin-bottom: 2rem;">
+      Sintesis data empiris dari 10 artikel, investigasi media massa nasional, dan jurnal ilmiah bereputasi Indonesia untuk merancang produk Software-as-a-Service bernilai komersial tinggi.
+    </p>
+    <div style="background: rgba(30, 41, 59, 0.6); padding: 1.2rem 2rem; border-radius: 0.75rem; border: 1px solid rgba(255,255,255,0.1); display: flex; gap: 3rem;">
+      <div>
+        <div style="color: #94A3B8; font-size: 0.75rem; text-transform: uppercase;">Kontributor</div>
+        <div style="font-size: 1.1rem; font-weight: 700; color: #FFFFFF;">Naila Sabita Praharta</div>
+      </div>
+      <div>
+        <div style="color: #94A3B8; font-size: 0.75rem; text-transform: uppercase;">Kelompok</div>
+        <div style="font-size: 1.1rem; font-weight: 700; color: #FFFFFF;">Kelompok 5 - AI</div>
+      </div>
+      <div>
+        <div style="color: #94A3B8; font-size: 0.75rem; text-transform: uppercase;">Hero Product</div>
+        <div style="font-size: 1.1rem; font-weight: 700; color: #38BDF8;">SkripsiFlow & PeerFair</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Laporan Riset Pasar & Ide SaaS Komersial Mahasiswa</span>
+    <span>Slide 1 / 8</span>
+  </div>
+</div>
+
+<!-- SLIDE 2: 3 PILAR MASALAH & EXECUTIVE SUMMARY -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-title">Lanskap & Tiga Episentrum Masalah Mahasiswa</div>
+      <div class="slide-subtitle">Sintesis kondisi 9,3 juta mahasiswa aktif di lebih dari 4.500 perguruan tinggi Indonesia</div>
+    </div>
+    <span class="badge">Executive Summary</span>
+  </div>
+  <div class="slide-content">
+    <div class="grid-3">
+      <div class="card card-highlight">
+        <h3>1. Tekanan Akademik & Skripsi</h3>
+        <div class="kpi-num">40%+</div>
+        <div class="kpi-label">Tertahan di Tugas Akhir</div>
+        <div class="kpi-sub" style="margin-bottom: 1rem;">Rata-rata tunggu revisi dosen 4–7 minggu</div>
+        <ul>
+          <li>Komunikasi asimetris via chat WhatsApp yang sering tenggelam.</li>
+          <li>Wabah free rider (84% mahasiswa aktif pernah jadi korban numpang nama).</li>
+          <li>Kerumitan sitasi jurnal Scopus & ketakutan skor Turnitin.</li>
+        </ul>
+      </div>
+      <div class="card card-teal">
+        <h3>2. Tekanan Finansial & Operasional</h3>
+        <div class="kpi-num">72%</div>
+        <div class="kpi-label">Uang Saku Habis di Mg ke-3</div>
+        <div class="kpi-sub" style="margin-bottom: 1rem;">Usia 19–25 th menyumbang 18% pinjol nasional</div>
+        <ul>
+          <li>Mismanagement cashflow harian tanpa dana darurat.</li>
+          <li>Tingginya angka maag/gastritis (57,3%) akibat pola makan mie instan & kopi.</li>
+          <li>Sengkarut sewa kos, penipuan DP, dan konflik tagihan patungan roommate.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>3. Tekanan Transisi & Karir</h3>
+        <div class="kpi-num">1,03 Juta</div>
+        <div class="kpi-label">Sarjana Menganggur (BPS)</div>
+        <div class="kpi-sub" style="margin-bottom: 1rem;">68% loker mensyaratkan portofolio riil</div>
+        <ul>
+          <li>Skill mismatch: teori kelas tidak sinkron dengan kebutuhan industri digital.</li>
+          <li>Krisis kesehatan mental (60,8% cemas/stres DASS-21) tanpa safe-space.</li>
+          <li>Homesick, isolasi sosial, dan insomnia kronis mahasiswa rantau.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Naila Sabita Praharta — Kelompok 5 AI</span>
+    <span>Slide 2 / 8</span>
+  </div>
+</div>
+
+<!-- SLIDE 3: MATRIKS 10 ARTIKEL RISET -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-title">Kompilasi 10 Artikel Riset Masalah Mahasiswa</div>
+      <div class="slide-subtitle">Rujukan artikel, laporan investigasi, data empiris, dan kebutuhan yang belum terpecahkan</div>
+    </div>
+    <span class="badge">Data Empiris</span>
+  </div>
+  <div class="slide-content">
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Domain Masalah</th>
+          <th>Sumber Riset & Metodologi</th>
+          <th>Fakta & Data Kunci</th>
+          <th>Unmet Needs Utama</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>01</td>
+          <td><strong>Kesehatan Mental</strong></td>
+          <td>Survei DASS-21 BEM FISIP UI & Jurnal Psikologi UIN/UGM</td>
+          <td>60,8% cemas/stres sedang-berat; 34% tanpa safe space</td>
+          <td>Ruang curhat anonim terverifikasi & triase konseling terjangkau</td>
+        </tr>
+        <tr>
+          <td>02</td>
+          <td><strong>Bimbingan Skripsi</strong></td>
+          <td>Liputan Khusus Tirto.id & Investigasi Kompas.com</td>
+          <td>40% terhambat skripsi; tunggu revisi 4-7 minggu</td>
+          <td>Milestone tracker 40 tugas mikro & Berita Acara PDF resmi</td>
+        </tr>
+        <tr>
+          <td>03</td>
+          <td><strong>Krisis Finansial</strong></td>
+          <td>Investigasi Detik.com, Kompas & Satgas PASTI OJK</td>
+          <td>Usia 19-25 th porsi 18% pinjol; 72% uang habis di mg 3</td>
+          <td>Kalkulator daily survival runway & shared-split tagihan kos</td>
+        </tr>
+        <tr>
+          <td>04</td>
+          <td><strong>Skill Mismatch Karir</strong></td>
+          <td>Laporan BPS & Barenbang Kemnaker RI via Kompas.id</td>
+          <td>1,03 juta sarjana menganggur; 68% loker butuh portofolio</td>
+          <td>Coursework-to-CaseStudy generator & ATS resume matcher</td>
+        </tr>
+        <tr>
+          <td>05</td>
+          <td><strong>Free Rider Kelompok</strong></td>
+          <td>Jurnal Psikologi Pendidikan & ResearchGate</td>
+          <td>84% korban numpang nama; 78% dosen beri nilai rata</td>
+          <td>Papan tugas berbobot & kartu penilaian kontribusi rahasia</td>
+        </tr>
+        <tr>
+          <td>06</td>
+          <td><strong>Gastritis & Nutrisi Kos</strong></td>
+          <td>Ikesma: Jurnal Kesmas & Studi Konsuli</td>
+          <td>Prevalensi gastritis 57,3%; 64% lewati sarapan/makan</td>
+          <td>Panduan meal-prep budget hemat Rp15rb/hari via rice cooker</td>
+        </tr>
+        <tr>
+          <td>07</td>
+          <td><strong>Loneliness Rantau</strong></td>
+          <td>Jurnal Psikologi Remaja & Kompas.id</td>
+          <td>51% alami social loneliness; 55% insomnia tidur subuh</td>
+          <td>Jejaring kawan hobi kampus non-dating & soundscape tidur</td>
+        </tr>
+        <tr>
+          <td>08</td>
+          <td><strong>FOMO Organisasi</strong></td>
+          <td>Jurnal Manajemen Pendidikan Tinggi & Kompas</td>
+          <td>66% bentrok jadwal rapat vs tugas; 58% sistem SKS</td>
+          <td>Sinkronisasi kalender SIAKAD & pengalokasi waktu belajar</td>
+        </tr>
+        <tr>
+          <td>09</td>
+          <td><strong>Akomodasi Kos</strong></td>
+          <td>Investigasi Komunitas Mahasiswa Rantau</td>
+          <td>33% tertipu iklan kos; 46% ribut tagihan listrik/galon</td>
+          <td>Kontrak sewa standar & pencatat patungan auto WhatsApp</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td><strong>Sitasi & Turnitin</strong></td>
+          <td>Jurnal Kajian Informasi & Perpustakaan</td>
+          <td>76% pusing paper Inggris; 69% sitasi manual rawan plagiasi</td>
+          <td>AI Paper Synthesizer & generator sitasi instan APA/IEEE</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slide-footer">
+    <span>Naila Sabita Praharta — Kelompok 5 AI</span>
+    <span>Slide 3 / 8</span>
+  </div>
+</div>
+
+<!-- SLIDE 4: MATRIKS PELUANG SAAS -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-title">Matriks Evaluasi Peluang Bisnis SaaS</div>
+      <div class="slide-subtitle">Pemetaan pain severity, frekuensi, willingness to pay, dan skor kelayakan komersial</div>
+    </div>
+    <span class="badge">Market Opportunity</span>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Domain Masalah</th>
+              <th>Severity</th>
+              <th>WTP</th>
+              <th>Skor (1-100)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background: rgba(37, 99, 235, 0.15);">
+              <td><strong>1. Skripsi & Bimbingan</strong></td>
+              <td>Sangat Tinggi</td>
+              <td>Rp 39k - 149k</td>
+              <td><strong style="color: #38BDF8;">96 / 100</strong></td>
+            </tr>
+            <tr style="background: rgba(13, 148, 136, 0.15);">
+              <td><strong>2. Free Rider Kelompok</strong></td>
+              <td>Tinggi</td>
+              <td>Rp 15k - 29k</td>
+              <td><strong style="color: #34D399;">92 / 100</strong></td>
+            </tr>
+            <tr>
+              <td><strong>3. Sitasi & Referensi Ilmiah</strong></td>
+              <td>Tinggi</td>
+              <td>Rp 29k - 49k</td>
+              <td><strong>90 / 100</strong></td>
+            </tr>
+            <tr>
+              <td><strong>4. Finansial Kos & Patungan</strong></td>
+              <td>Tinggi</td>
+              <td>Rp 19k - 25k</td>
+              <td><strong>88 / 100</strong></td>
+            </tr>
+            <tr>
+              <td><strong>5. Skill Mismatch & Karir</strong></td>
+              <td>Tinggi</td>
+              <td>Rp 49k - 99k</td>
+              <td><strong>87 / 100</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-highlight" style="display: flex; flex-direction: column; justify-content: center;">
+        <h3 style="font-size: 1.3rem;">Insight Penting Willingness to Pay Mahasiswa</h3>
+        <p style="margin-bottom: 1rem; font-size: 0.95rem;">
+          Mahasiswa memiliki <strong>sensitivitas harga yang unik</strong>: mereka sangat enggan membayar untuk hal-hal yang bersifat preventif (seperti habit tracker atau manajemen waktu umum), namun <strong>sangat tidak sensitif terhadap harga mikro</strong> untuk hal-hal yang menyangkut:
+        </p>
+        <ul style="margin-bottom: 1rem;">
+          <li><strong>Risiko Drop Out / Telat Lulus:</strong> Skripsi macet dan drama revisi dosen.</li>
+          <li><strong>Konflik Sosial & Nilai Rusak:</strong> Nilai tugas kelompok hancur akibat free rider.</li>
+          <li><strong>Ketakutan Sanksi Akademik:</strong> Tuduhan plagiarisme Turnitin.</li>
+        </ul>
+        <div style="background: rgba(0,0,0,0.3); padding: 0.8rem; border-radius: 0.5rem; border-left: 3px solid #38BDF8;">
+          <strong style="color: #38BDF8;">Kesimpulan Strategi:</strong> Bangun produk yang langsung menuntaskan risiko akademik darurat dengan banderol harga di bawah Rp 50.000 / transaksi.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Naila Sabita Praharta — Kelompok 5 AI</span>
+    <span>Slide 4 / 8</span>
+  </div>
+</div>
+
+<!-- SLIDE 5: HERO SAAS 1 - SKRIPSIFLOW -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-title">Hero SaaS 1: SkripsiFlow</div>
+      <div class="slide-subtitle">AI Thesis Copilot, Milestone OS, & Dosen Minute Exporter</div>
+    </div>
+    <span class="badge" style="background: #10B981;">Hero Product — High Revenue</span>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div class="card card-highlight">
+        <h3>Proposisi Nilai Utama</h3>
+        <p style="font-size: 1.1rem; color: #FFFFFF; font-weight: 600; margin-bottom: 1rem;">
+          "Selesaikan Skripsi Tepat Waktu Tanpa Drama Revisi dan Stres Dosen Pembimbing."
+        </p>
+        <h3 style="margin-top: 1rem;">Fitur Kunci Produk:</h3>
+        <ul>
+          <li><strong>Smart Milestone Tracker:</strong> Memecah Bab 1 s.d. Bab 5 ke dalam 40 checklist mikro terukur dengan estimasi durasi waktu realistis.</li>
+          <li><strong>AI Paper Synthesizer:</strong> Ekstraksi paper jurnal PDF berbahasa Inggris menjadi intisari metodologi dalam bahasa Indonesia ilmiah.</li>
+          <li><strong>Dosen Minute Exporter:</strong> Rekam atau catat revisi dosen saat bimbingan, otomatis buat Lembar Berita Acara Bimbingan PDF resmi untuk diparaf dosen.</li>
+          <li><strong>Turnitin Pre-Checker:</strong> Deteksi kalimat repetitif dan berikan saran parafrase akademis etis.</li>
+          <li><strong>Thesis Defense Simulator:</strong> Simulasi latihan sidang skripsi dengan 20 prediksi pertanyaan kritis dosen penguji.</li>
+        </ul>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="card card-teal">
+          <h3>Model Monetisasi SkripsiFlow</h3>
+          <div class="grid-2" style="margin-top: 0.5rem;">
+            <div>
+              <div class="kpi-num" style="font-size: 1.6rem;">Rp 39.000</div>
+              <div class="kpi-label">Paket Bulanan</div>
+              <div class="kpi-sub">Akses fitur esensial per 30 hari</div>
+            </div>
+            <div>
+              <div class="kpi-num" style="font-size: 1.6rem; color: #34D399;">Rp 149.000</div>
+              <div class="kpi-label">Paket Semester (Best Seller)</div>
+              <div class="kpi-sub">Akses penuh 6 bulan + AI Defense</div>
+            </div>
+          </div>
+          <div style="margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <strong style="color: #38BDF8;">B2B Enterprise Kampus:</strong> Rp 7.500.000 / tahun per program studi untuk dashboard monitoring progres kelulusan mahasiswa oleh Kaprodi & Dosen Wali.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Unit Economics SkripsiFlow</h3>
+          <div class="grid-3" style="text-align: center;">
+            <div>
+              <div style="color: #38BDF8; font-weight: 800; font-size: 1.3rem;">Rp 149.000</div>
+              <div style="font-size: 0.75rem; color: #94A3B8;">ARPU / Semester</div>
+            </div>
+            <div>
+              <div style="color: #38BDF8; font-weight: 800; font-size: 1.3rem;">Rp 18.500</div>
+              <div style="font-size: 0.75rem; color: #94A3B8;">CAC (BEM & TikTok)</div>
+            </div>
+            <div>
+              <div style="color: #34D399; font-weight: 800; font-size: 1.3rem;">8,05 x</div>
+              <div style="font-size: 0.75rem; color: #94A3B8;">LTV : CAC Ratio</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Naila Sabita Praharta — Kelompok 5 AI</span>
+    <span>Slide 5 / 8</span>
+  </div>
+</div>
+
+<!-- SLIDE 6: HERO SAAS 2 - PEERFAIR -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-title">Hero SaaS 2: PeerFair</div>
+      <div class="slide-subtitle">Anti Free-Rider, Weighted Task Board & Official Contribution Certificate</div>
+    </div>
+    <span class="badge" style="background: #6366F1;">Hero Product — High Virality</span>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div class="card card-highlight">
+        <h3>Proposisi Nilai Utama</h3>
+        <p style="font-size: 1.1rem; color: #FFFFFF; font-weight: 600; margin-bottom: 1rem;">
+          "Transparansi Mutlak Tugas Kelompok: Buktikan Kerja Kerasmu, Singkirkan Penumpang Gelap."
+        </p>
+        <h3 style="margin-top: 1rem;">Fitur Kunci Produk:</h3>
+        <ul>
+          <li><strong>Weighted Task Allocator:</strong> Pembagian sub-tugas kelompok dengan bobot persentase nilai (Bab 2 bobot 30%, slide 15%, dsb).</li>
+          <li><strong>Proof-of-Work Verification:</strong> Pelacakan riwayat pengerjaan dokumen untuk membuktikan siapa yang benar-benar bekerja.</li>
+          <li><strong>Blind Peer Review Matrix:</strong> Formulir evaluasi sejawat rahasia di mana setiap anggota saling menilai integritas rekan tim.</li>
+          <li><strong>Official Contribution Certificate:</strong> Lembar sertifikat kontribusi PDF resmi berdiagram pie untuk dilampirkan langsung ke dosen pengampu.</li>
+        </ul>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="card" style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3);">
+          <h3 style="color: #818CF8;">Mekanisme Pertumbuhan Viral (Built-in Organic K-Factor)</h3>
+          <p style="font-size: 0.9rem; line-height: 1.5; margin-bottom: 0.8rem;">
+            Setiap kali 1 ketua kelompok menggunakan PeerFair, ia <strong>wajib mengundang 3 hingga 5 rekan timnya</strong> ke dalam board untuk validasi kontribusi.
+          </p>
+          <div style="background: rgba(0,0,0,0.3); padding: 0.8rem; border-radius: 0.5rem; font-size: 0.85rem; color: #E2E8F0;">
+            Ketua Buat Board → Undang 4 Teman via WhatsApp → Semua Anggota Bikin Akun → Isi Evaluasi Rahasia → Cetak Sertifikat ke Dosen → 4 Teman Gunakan di Matkul Lain.
+          </div>
+          <div style="margin-top: 0.8rem; font-size: 0.85rem; color: #34D399; font-weight: 700;">
+            ✓ CAC Mendekati Rp 0 | Viral K-Factor > 1,4
+          </div>
+        </div>
+        <div class="card">
+          <h3>Skema Monetisasi PeerFair</h3>
+          <div class="grid-2">
+            <div>
+              <div class="kpi-num" style="font-size: 1.5rem;">Rp 15.000</div>
+              <div class="kpi-label">Pay-Per-Project</div>
+              <div class="kpi-sub">Hanya Rp 3.000 / anggota tim</div>
+            </div>
+            <div>
+              <div class="kpi-num" style="font-size: 1.5rem; color: #34D399;">Rp 3,5 Juta</div>
+              <div class="kpi-label">B2B LMS Plugin / Thn</div>
+              <div class="kpi-sub">Integrasi Moodle / Classroom</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Naila Sabita Praharta — Kelompok 5 AI</span>
+    <span>Slide 6 / 8</span>
+  </div>
+</div>
+
+<!-- SLIDE 7: SAAS 3, 4, 5 -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-title">Lini Produk SaaS Pendukung: 3, 4, & 5</div>
+      <div class="slide-subtitle">Solusi pelengkap untuk finansial kos, portofolio karir, dan kesehatan mental mahasiswa</div>
+    </div>
+    <span class="badge">SaaS Ecosystem</span>
+  </div>
+  <div class="slide-content">
+    <div class="grid-3">
+      <div class="card">
+        <h3>3. AnakKos OS</h3>
+        <div style="color: #94A3B8; font-size: 0.8rem; margin-bottom: 0.8rem;">Budgeting, Shared-Split & Meal-Prep</div>
+        <ul>
+          <li><strong>Daily Survival Runway:</strong> Hitung sisa kapasitas belanja harian riil (misal Rp 22.500/hari aman).</li>
+          <li><strong>Receipt OCR Scanner:</strong> Catat pengeluaran instan dari foto nota minimarket / warteg.</li>
+          <li><strong>Roommate Split-Hub:</strong> Tagihan listrik & galon dengan reminder WhatsApp otomatis.</li>
+          <li><strong>Anti-Gastritis Meal Prep:</strong> Panduan menu sehat hemat rice cooker Rp 15rb/hari.</li>
+        </ul>
+        <div style="margin-top: 1rem; font-weight: 700; color: #38BDF8; font-size: 0.9rem;">
+          Harga: Freemium + Pro Rp 19k/bln
+        </div>
+      </div>
+      <div class="card">
+        <h3>4. GradPath AI</h3>
+        <div style="color: #94A3B8; font-size: 0.8rem; margin-bottom: 0.8rem;">Coursework-to-Portfolio & ATS Launch</div>
+        <ul>
+          <li><strong>Coursework to Case Study:</strong> Konversi tugas kuliah jadi studi kasus industri format STAR.</li>
+          <li><strong>ATS Keyword Matcher:</strong> Deteksi kesesuaian resume dengan lowongan magang LinkedIn.</li>
+          <li><strong>AI Mock HR Interview:</strong> Latihan wawancara kerja berbasis audio dengan skor instan.</li>
+          <li><strong>Verified Web Portfolio:</strong> Halaman portofolio online publik siap kirim ke recruiter.</li>
+        </ul>
+        <div style="margin-top: 1rem; font-weight: 700; color: #38BDF8; font-size: 0.9rem;">
+          Harga: Rp 49k/bln | B2B CDC Rp 15jt/thn
+        </div>
+      </div>
+      <div class="card">
+        <h3>5. CampusMind</h3>
+        <div style="color: #94A3B8; font-size: 0.8rem; margin-bottom: 0.8rem;">Anonymous Peer Support & Mental Health</div>
+        <ul>
+          <li><strong>Verified Anonymous Circles:</strong> Forum curhat aman terverifikasi email kampus (@ac.id).</li>
+          <li><strong>CBT Journaling AI:</strong> Panduan refleksi malam pereda overthinking sebelum tidur.</li>
+          <li><strong>Sleep Wind-Down:</strong> Soundscape relaksasi pereda ketegangan ujian.</li>
+          <li><strong>One-Click Counseling Triase:</strong> Akses jadwal psikolog bertarif mahasiswa (Rp 45k/sesi).</li>
+        </ul>
+        <div style="margin-top: 1rem; font-weight: 700; color: #38BDF8; font-size: 0.9rem;">
+          Harga: Rp 25k/bln | B2B Kampus Rp 12jt/thn
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Naila Sabita Praharta — Kelompok 5 AI</span>
+    <span>Slide 7 / 8</span>
+  </div>
+</div>
+
+<!-- SLIDE 8: GTM & ROADMAP 60 HARI -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="slide-title">Roadmap Peluncuran 60 Hari & Rekomendasi Aksi</div>
+      <div class="slide-subtitle">Panduan taktis eksekusi MVP menuju 1.000 pengguna berbayar pertama</div>
+    </div>
+    <span class="badge" style="background: #10B981;">Execution Plan</span>
+  </div>
+  <div class="slide-content">
+    <div class="grid-2">
+      <div>
+        <h3 style="color: #38BDF8; margin-bottom: 0.8rem;">Jadwal Milestone 8 Minggu</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Fase</th>
+              <th>Aktivitas Utama</th>
+              <th>Target Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>W1 - W2</strong></td>
+              <td>Pre-order Landing Page & Survey di grup pejuang skripsi</td>
+              <td>500 Waitlist Leads</td>
+            </tr>
+            <tr>
+              <td><strong>W3 - W4</strong></td>
+              <td>Build Core MVP (Milestone checklist + Notulensi PDF)</td>
+              <td>MVP Stabil Siap Uji</td>
+            </tr>
+            <tr>
+              <td><strong>W5 - W6</strong></td>
+              <td>Closed Beta Testing 50 mahasiswa di 3 kampus (UI, UGM, Unpad)</td>
+              <td>NPS > 50 & 80% Retensi</td>
+            </tr>
+            <tr>
+              <td><strong>W7</strong></td>
+              <td>Public Launch dengan penawaran Early Bird Rp 99k/semester</td>
+              <td>100 Transaksi Pertama</td>
+            </tr>
+            <tr>
+              <td><strong>W8</strong></td>
+              <td>Scale & Referral Loop via komisi 25% Himpunan Mahasiswa</td>
+              <td>1.000 Paying Users</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card card-highlight">
+        <h3>Rekomendasi Utama untuk Founder</h3>
+        <ol style="padding-left: 1.25rem; font-size: 0.9rem; line-height: 1.6; color: #E2E8F0;">
+          <li style="margin-bottom: 0.6rem;">
+            <strong>Fokuskan Peluncuran pada SkripsiFlow:</strong> Skripsi adalah pasar sepanjang tahun dengan motif pembelian darurat tertinggi.
+          </li>
+          <li style="margin-bottom: 0.6rem;">
+            <strong>Manfaatkan PeerFair untuk Viralitas Organik:</strong> Jadikan PeerFair alat pancingan gratis untuk menghimpun puluhan ribu database kontak mahasiswa.
+          </li>
+          <li style="margin-bottom: 0.6rem;">
+            <strong>Tech Stack Modern & Murah:</strong> Gunakan Next.js + Supabase + Tailwind CSS + Python FastAPI dengan biaya operasional server awal &lt; $50/bulan.
+          </li>
+          <li>
+            <strong>Pertahankan Harga Psikologis Mikro:</strong> Tetapkan transaksi di bawah Rp 50.000 agar mahasiswa dapat langsung membayar lewat QRIS/e-wallet tanpa beban.
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span>Naila Sabita Praharta — Kelompok 5 AI</span>
+    <span>Slide 8 / 8</span>
+  </div>
+</div>
+
+</body>
+</html>

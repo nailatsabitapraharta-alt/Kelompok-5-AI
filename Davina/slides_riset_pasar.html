@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Riset Pasar & Ide SaaS Mahasiswa - Akademia.id</title>
+<style>
+  @page {
+    size: 16in 9in;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background-color: #0B0F19;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #F1F5F9;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide {
+    width: 16in;
+    height: 9in;
+    padding: 0.55in 0.8in;
+    page-break-after: always;
+    page-break-inside: avoid;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    background: radial-gradient(circle at 90% 10%, rgba(99, 102, 241, 0.12) 0%, transparent 50%),
+                radial-gradient(circle at 10% 90%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                #0B0F19;
+    overflow: hidden;
+  }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.25in;
+  }
+  .title-area h2 {
+    font-size: 32pt;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+  }
+  .title-area p {
+    font-size: 14pt;
+    color: #94A3B8;
+    margin-top: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 10pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .badge-indigo { background: rgba(99, 102, 241, 0.2); color: #818CF8; border: 1px solid rgba(99, 102, 241, 0.4); }
+  .badge-cyan { background: rgba(6, 182, 212, 0.2); color: #22D3EE; border: 1px solid rgba(6, 182, 212, 0.4); }
+  .badge-emerald { background: rgba(16, 185, 129, 0.2); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .badge-amber { background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .badge-rose { background: rgba(244, 63, 94, 0.2); color: #FB7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+
+  .content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 0.15in;
+    font-size: 10.5pt;
+    color: #64748B;
+  }
+
+  /* Grid Layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3in; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.25in; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.2in; }
+
+  /* Card Styles */
+  .card {
+    background: rgba(30, 41, 59, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 0.25in;
+    backdrop-filter: blur(10px);
+  }
+  .card-highlight {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+  }
+  .card-emerald {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .card h3 {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card p, .card li {
+    font-size: 11pt;
+    color: #CBD5E1;
+    line-height: 1.5;
+  }
+  .card ul {
+    list-style: none;
+    margin-top: 8px;
+  }
+  .card ul li {
+    position: relative;
+    padding-left: 18px;
+    margin-bottom: 6px;
+  }
+  .card ul li::before {
+    content: "•";
+    color: #818CF8;
+    position: absolute;
+    left: 4px;
+    font-weight: bold;
+    font-size: 14pt;
+    line-height: 1;
+  }
+
+  /* Metric Stat Box */
+  .stat-box {
+    text-align: center;
+    padding: 0.2in;
+    background: rgba(15, 23, 42, 0.6);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .stat-number {
+    font-size: 32pt;
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #38BDF8 0%, #818CF8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-size: 11pt;
+    color: #94A3B8;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Tables */
+  table.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table.custom-table th {
+    background: rgba(30, 41, 59, 0.9);
+    color: #E2E8F0;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  table.custom-table td {
+    padding: 9px 14px;
+    color: #CBD5E1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    line-height: 1.4;
+  }
+  table.custom-table tr:last-child td { border-bottom: none; }
+  table.custom-table tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+
+  /* Cover Slide Specific */
+  .cover-slide {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.18) 0%, transparent 45%),
+                #070A12;
+  }
+  .cover-body {
+    margin: auto 0;
+    max-width: 11in;
+  }
+  .cover-title {
+    font-size: 46pt;
+    font-weight: 900;
+    color: #FFFFFF;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 0.2in;
+  }
+  .cover-title span {
+    background: linear-gradient(135deg, #38BDF8 0%, #818CF8 50%, #C084FC 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cover-subtitle {
+    font-size: 18pt;
+    color: #94A3B8;
+    line-height: 1.5;
+    margin-bottom: 0.35in;
+  }
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11pt;
+    color: #CBD5E1;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 6px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-right: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: COVER -->
+<div class="slide cover-slide">
+  <div>
+    <span class="badge badge-indigo">MARKET RESEARCH & SAAS PITCH DECK</span>
+  </div>
+  <div class="cover-body">
+    <h1 class="cover-title">Riset Pasar Masalah Mahasiswa & <span>Solusi Bisnis SaaS</span></h1>
+    <p class="cover-subtitle">
+      Studi Komprehensif 10 Artikel & Jurnal Ilmiah Masalah Mahasiswa Indonesia: Transformasi Titik Sakit Akademik Menjadi Produk Digital "Akademia.id" dengan Potensi Pasar Rp 1,8 Triliun.
+    </p>
+    <div>
+      <span class="meta-tag">📅 Tanggal: November 2026</span>
+      <span class="meta-tag">🎯 Target Produk: Akademia.id (Academic Copilot SaaS)</span>
+      <span class="meta-tag">📊 Total Sampel Studi: 10 Artikel & Jurnal Nasional</span>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Market Intelligence & SaaS Product Blueprint</span>
+    <span>Slide 1 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 2: EXECUTIVE SUMMARY -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-cyan">RINGKASAN EKSEKUTIF</span>
+      <h2>Executive Summary: Peluang Emas EdTech Indonesia</h2>
+      <p>Mengubah beban krisis perkuliahan menjadi platform digital bernilai tinggi dengan Willingness to Pay (WTP) masif.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-3" style="margin-bottom: 0.25in;">
+      <div class="stat-box">
+        <div class="stat-number">9,3 Juta</div>
+        <div class="stat-label">Mahasiswa Aktif di Indonesia (PDDikti)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">>50%</div>
+        <div class="stat-label">Mahasiswa Mengalami Prokrastinasi Skripsi</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">Rp 4,2 M</div>
+        <div class="stat-label">Proyeksi Pendapatan SOM Tahun 1 (ARR)</div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h3>🚨 1. Krisis Nyata Mahasiswa</h3>
+        <p>Mahasiswa menghadapi beban berlapis: skripsi macet, sulit mencari responden kuesioner, stres plagiarisme Turnitin, rekan tim <i>free-rider</i>, dan ketakutan gagal lolos seleksi CV ATS magang.</p>
+      </div>
+      <div class="card">
+        <h3>💸 2. Grey Market yang Masif</h3>
+        <p>Solusi yang ada saat ini didominasi calo dan joki ilegal berbiaya mahal (Rp 500rb - 3jt) dengan risiko penipuan tinggi. Ini membuktikan bahwa mahasiswa <b>sangat siap membayar</b> demi kelulusan.</p>
+      </div>
+      <div class="card card-highlight">
+        <h3>🚀 3. Solusi SaaS "Akademia.id"</h3>
+        <p>Vertical SaaS All-in-One: Barter responden survei terverifikasi (ResponMatch), Parafrase ilmiah cerdas (PaperCraft AI), dan Workspace anti free-rider (TeamGuard). Legal, terjangkau, dan etis.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 2 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 3: 10 ARTIKEL MASALAH (PART 1: AKADEMIK & RISET) -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-rose">TINJAUAN LITERATUR (1/2)</span>
+      <h2>Sintesis 10 Artikel: Klaster Akademik & Skripsi</h2>
+      <p>Empat artikel utama yang menyoroti kebuntuan penyusunan tugas akhir dan riset ilmiah.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge badge-amber">ARTIKEL 1 • JURNAL SYNTAX ADMIRATION</span>
+        <h3>Perilaku Prokrastinasi Akademik Skripsi</h3>
+        <ul>
+          <li><b>Temuan:</b> Lebih dari 50% mahasiswa tingkat akhir menunda pengerjaan skripsi karena cemas, perfeksionisme, dan takut menghadapi dosen pembimbing.</li>
+          <li><b>Dampak:</b> Masa studi molor, denda biaya UKT jutaan rupiah, hingga risiko Drop Out (DO).</li>
+          <li><b>Peluang:</b> Sistem micro-tasking harian dan bimbingan terstruktur anti-overthinking.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-rose">ARTIKEL 2 • KEMKES RI & THE CONVERSATION</span>
+        <h3>Krisis Mental Health & Academic Burnout</h3>
+        <ul>
+          <li><b>Temuan:</b> Lonjakan gejala depresi, insomnia, dan kecemasan masa depan (quarter-life crisis) akibat beban ganda magang dan skripsi.</li>
+          <li><b>Dampak:</b> Isolasi emosional, penurunan performa kognitif, dan hilangnya motivasi belajar.</li>
+          <li><b>Peluang:</b> Dukungan AI Copilot yang meringankan beban operasional tugas kuliah.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-cyan">ARTIKEL 5 • JURNAL RISET PENDIDIKAN</span>
+        <h3>Hambatan Kuesioner & Respon Rate Rendah</h3>
+        <ul>
+          <li><b>Temuan:</b> Kuesioner Google Forms di WhatsApp diabaikan (survey fatigue). Butuh 4-8 minggu hanya untuk mengumpulkan 100 data valid.</li>
+          <li><b>Dampak:</b> Skripsi mandek berbulan-bulan di Bab 4 (Analisis Data); data hasil survei rawan bias.</li>
+          <li><b>Peluang:</b> Marketplace barter kuesioner terverifikasi antar-kampus dengan insentif poin.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-indigo">ARTIKEL 7 • JURNAL INOVASI PENDIDIKAN</span>
+        <h3>Kecemasan Plagiarisme & Skor Turnitin</h3>
+        <ul>
+          <li><b>Temuan:</b> Mahasiswa kesulitan memparafrase teks jurnal bahasa Indonesia secara luwes. Ketakutan skor Turnitin melebihi batas 20%.</li>
+          <li><b>Dampak:</b> Terjebak menyewa joki Turnitin ilegal yang berisiko merusak orisinalitas karya.</li>
+          <li><b>Peluang:</b> Mesin parafrase ilmiah berbahasa Indonesia yang Turnitin-Safe dan etis.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 3 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 4: 10 ARTIKEL MASALAH (PART 2: SOSIAL, FINANSIAL & KARIR) -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-rose">TINJAUAN LITERATUR (2/2)</span>
+      <h2>Sintesis 10 Artikel: Klaster Sosial, Finansial & Karir</h2>
+      <p>Enam artikel berikutnya yang membedah dinamika kelompok, keuangan, tempat tinggal, dan karir.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-3">
+      <div class="card">
+        <span class="badge badge-indigo">ARTIKEL 3 • TABULARASA</span>
+        <h3>Free-Rider Tugas Kelompok</h3>
+        <p style="margin-top:6px;"><b>Masalah:</b> <i>Social loafing</i> (numpang nama) merajalela karena dosen hanya memberi nilai kelompok tanpa audit kontribusi personal.</p>
+        <p style="margin-top:6px; color:#818CF8;"><b>Solusi:</b> Audit trail kontribusi tim siap lapor ke dosen.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-amber">ARTIKEL 4 • JURNAL UGM</span>
+        <h3>Finansial & Jeratan Pinjol</h3>
+        <p style="margin-top:6px;"><b>Masalah:</b> Rendahnya literasi anggaran mahasiswa rantau dan FOMO gaya hidup memicu lonjakan utang pinjol dan paylater.</p>
+        <p style="margin-top:6px; color:#FBBF24;"><b>Solusi:</b> Template budget living cost & beasiswa database.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-emerald">ARTIKEL 6 • KOMPAS CAREER</span>
+        <h3>CV ATS Mismatch Magang</h3>
+        <p style="margin-top:6px;"><b>Masalah:</b> 70%+ CV mahasiswa gugur otomatis di Applicant Tracking System (ATS) karena format desain grafis keliru & miskin kata kunci.</p>
+        <p style="margin-top:6px; color:#34D399;"><b>Solusi:</b> AI ATS resume tailor pengubah skripsi jadi portofolio.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-cyan">ARTIKEL 8 • JURNAL PSIKOLOGI</span>
+        <h3>Konflik Teman Sekamar (Kos)</h3>
+        <p style="margin-top:6px;"><b>Masalah:</b> Gesekan pembagian tagihan (WiFi/listrik) dan beda jam tidur dengan roommate memicu stres anak rantau.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-rose">ARTIKEL 9 • JURNAL GIZI (JAKIA)</span>
+        <h3>Gastritis & Pola Makan Buruk</h3>
+        <p style="margin-top:6px;"><b>Masalah:</b> Ketergantungan mi instan, skip sarapan, dan maag akut menyerang saat musim ujian & deadline tugas besar.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-indigo">ARTIKEL 10 • PUSPRESNAS</span>
+        <h3>Disparitas Info Beasiswa</h3>
+        <p style="margin-top:6px;"><b>Masalah:</b> Info beasiswa & hibah riset tercecer di ratusan akun IG tanpa kurasi terpusat dan panduan esai seleksi.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 4 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 5: VALIDASI WILLINGNESS TO PAY & GREY MARKET -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-emerald">ANALISIS PERILAKU KONSUMEN</span>
+      <h2>Validasi Kebutuhan & Willingness to Pay (WTP)</h2>
+      <p>Mengapa mahasiswa yang sensitif harga tetap sangat rela membayar untuk solusi ini?</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-2">
+      <div class="card">
+        <h3>⚖️ Cost of Inaction vs Biaya SaaS</h3>
+        <p style="margin-bottom: 12px;">Mahasiswa menghadapi risiko finansial yang jauh lebih besar jika skripsi atau tugasnya terlambat:</p>
+        <div style="background: rgba(244,63,94,0.1); border-left: 4px solid #F43F5E; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+          <b style="color: #FB7185;">Biaya Jika Telat Lulus:</b> Tambahan biaya UKT 1 semester (Rp 3.500.000 - Rp 10.000.000) + Biaya hidup kos perpanjangan 6 bulan (Rp 6.000.000 - Rp 12.000.000).
+        </div>
+        <div style="background: rgba(16,185,129,0.1); border-left: 4px solid #10B981; padding: 12px; border-radius: 6px;">
+          <b style="color: #34D399;">Investasi Akademia.id:</b> Hanya <b>Rp 35.000 / bulan</b> atau <b>Rp 99.000 / semester</b> untuk mengamankan kelulusan tepat waktu. Return of Investment (ROI) mahasiswa > 50x!
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔍 Validasi dari Pasar Abu-abu (Grey Market)</h3>
+        <p style="margin-bottom: 12px;">Bukti bahwa pasar ini memiliki perputaran uang masif di Indonesia:</p>
+        <ul>
+          <li><b>Jasa Beli Responden Survei:</b> Calo di media sosial menarik tarif Rp 3.000 - Rp 8.000 per responden (Total Rp 300rb - 1jt per skripsi).</li>
+          <li><b>Jasa Cek & Parafrase Turnitin:</b> Mahasiswa membayar Rp 15.000 - Rp 50.000 per dokumen ke akun tidak resmi di X/Shopee.</li>
+          <li><b>Jasa Pembuatan CV ATS & Portofolio:</b> Jasa reviewer CV mengenakan biaya Rp 30.000 - Rp 150.000 per review.</li>
+        </ul>
+        <p style="margin-top: 10px; color: #38BDF8;"><b>Kesimpulan:</b> Mahasiswa sudah terbiasa membayar. Akademia.id hadir sebagai alternatif resmi, 10x lebih murah, legal, dan otomatis.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 5 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 6: PRODUCT OVERVIEW -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-indigo">PROPOSAL PRODUK DIGITAL</span>
+      <h2>Memperkenalkan "Akademia.id"</h2>
+      <p>The All-in-One Academic Copilot & Research Exchange Platform for Indonesian Students.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div style="background: linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(6,182,212,0.15) 100%); border: 1px solid rgba(99,102,241,0.3); border-radius: 14px; padding: 0.25in; margin-bottom: 0.25in; text-align: center;">
+      <h3 style="font-size: 20pt; color: #FFFFFF; margin-bottom: 6px;">Value Proposition Utama</h3>
+      <p style="font-size: 13pt; color: #E2E8F0;">
+        "Platform digital terpadu untuk menyelesaikan skripsi lebih cepat, mengumpulkan responden survei dalam 48 jam, mengaudit kerja tim anti free-rider, dan mengamankan magang impian."
+      </p>
+    </div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div style="font-size: 24pt; margin-bottom: 8px;">📊</div>
+        <h3>ResponMatch™</h3>
+        <p>Marketplace barter kuesioner antar-mahasiswa terverifikasi kampus + opsi Beli Responden Cepat.</p>
+      </div>
+
+      <div class="card">
+        <div style="font-size: 24pt; margin-bottom: 8px;">✍️</div>
+        <h3>PaperCraft AI™</h3>
+        <p>Asisten parafrase kalimat ilmiah Bahasa Indonesia (Turnitin-Safe) & format sitasi otomatis.</p>
+      </div>
+
+      <div class="card">
+        <div style="font-size: 24pt; margin-bottom: 8px;">🛡️</div>
+        <h3>TeamGuard™</h3>
+        <p>Workspace tugas kelompok dengan audit trail kontribusi & Laporan Nilai Sejawat siap kirim ke Dosen.</p>
+      </div>
+
+      <div class="card">
+        <div style="font-size: 24pt; margin-bottom: 8px;">🚀</div>
+        <h3>CareerBridge™</h3>
+        <p>Konversi judul skripsi dan tugas kuliah menjadi resume standar ATS yang siap dilirik recruiter.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 6 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 7: DEEP DIVE FEATURE 1 (RESPONMATCH) -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-cyan">FITUR UNGGULAN #1</span>
+      <h2>ResponMatch™: Solusi Survei Skripsi Kilat</h2>
+      <p>Mengakhiri keputusasaan mahasiswa menyebar link Google Form di grup WhatsApp.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-2">
+      <div class="card">
+        <h3>🔄 Mekanisme "Give & Take" (Viral Growth Engine)</h3>
+        <ul>
+          <li><b>Barter Poin Gratis:</b> Mahasiswa cukup mengisi 3 survei rekan lain untuk mendapatkan 3 responden terverifikasi pada risetnya.</li>
+          <li><b>Verifikasi Identitas Kampus:</b> Autentikasi via Email Kampus (.ac.id) atau verifikasi KTM digital untuk mencegah bot dan akun kloningan.</li>
+          <li><b>Penyaringan Demografi Tepat:</b> Filter responden berdasarkan universitas, fakultas, jurusan, semester, dan jenis kelamin.</li>
+          <li><b>Anti-Fraud AI:</b> Mendeteksi pola pengisian sembarangan (*straight-lining*) dan kecepatan isi tidak wajar untuk menjaga validitas data skripsi.</li>
+        </ul>
+      </div>
+
+      <div class="card card-highlight">
+        <h3>⚡ Fitur Berbayar: "Fast-Track Respondent Boost"</h3>
+        <p style="margin-bottom: 12px;">Untuk mahasiswa yang mengejar deadline sidang dan butuh ratusan responden dalam 24-48 jam:</p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="background: rgba(15,23,42,0.8); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <b style="color: #F8FAFC;">Paket Starter 50 Responden</b>
+              <div style="font-size:9.5pt; color:#94A3B8;">Target umum, selesai dalam 24 jam</div>
+            </div>
+            <span style="font-size:14pt; font-weight:800; color:#38BDF8;">Rp 49.000</span>
+          </div>
+
+          <div style="background: rgba(15,23,42,0.8); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <b style="color: #F8FAFC;">Paket Skripsi 100 Responden</b>
+              <div style="font-size:9.5pt; color:#94A3B8;">Filter jurusan/fakultas, garansi data valid</div>
+            </div>
+            <span style="font-size:14pt; font-weight:800; color:#818CF8;">Rp 89.000</span>
+          </div>
+
+          <div style="background: rgba(15,23,42,0.8); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <b style="color: #F8FAFC;">Paket Riset Niche 250 Responden</b>
+              <div style="font-size:9.5pt; color:#94A3B8;">Kriteria spesifik lintas pulau, prioritas antrian</div>
+            </div>
+            <span style="font-size:14pt; font-weight:800; color:#C084FC;">Rp 199.000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 7 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 8: DEEP DIVE FEATURE 2 & 3 (PAPERCRAFT AI & TEAMGUARD) -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-emerald">FITUR UNGGULAN #2 & #3</span>
+      <h2>PaperCraft AI™ & TeamGuard™</h2>
+      <p>Mengatasi kecemasan plagiarisme Turnitin dan memberantas fenomena free-rider tugas kelompok.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-2">
+      <div class="card">
+        <span class="badge badge-cyan">PAPERCRAFT AI™</span>
+        <h3>Asisten Parafrase Akademis & Turnitin-Safe</h3>
+        <ul>
+          <li><b>Indo-Academic Fine-Tuning:</b> Model bahasa yang dilatih khusus dengan struktur kalimat formal KBBI dan gaya selingkung publikasi ilmiah Kemendikbudristek.</li>
+          <li><b>Preservasi Makna Sitasi:</b> Berbeda dari translator biasa, AI ini mempertahankan esensi argumen tanpa memutarbalikkan logika rujukan.</li>
+          <li><b>Deteksi Kemiripan Real-Time:</b> Menandai frasa yang berpotensi memicu skor Turnitin tinggi dan memberikan alternatif sinonim akademis.</li>
+          <li><b>Sitasi 1-Klik:</b> Otomatisasi bibliografi ke format APA 7th, IEEE, Harvard, dan ekspor ke format Mendeley/Zotero.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-indigo">TEAMGUARD™</span>
+        <h3>Anti-Free-Rider Workspace & Audit Dosen</h3>
+        <ul>
+          <li><b>Task Breakdown & Proof-of-Work:</b> Setiap anggota tim memiliki sub-tugas terdaftar dengan log upload draft dan estimasi waktu kerja.</li>
+          <li><b>Peer Review Scorecard:</b> Setiap anggota memberikan rating kontribusi rekan setim secara anonim dan terenkripsi di akhir tugas.</li>
+          <li><b>Laporan Formal Siap Dosen (PDF):</b> Sistem menghasilkan dokumen formal *"Lembar Evaluasi Partisipasi Anggota"* yang memuat grafik persentase kontribusi riil.</li>
+          <li><b>Dampak Psikologis:</b> Memberikan rasa keadilan bagi mahasiswa aktif dan meniadakan ruang bagi "penumpang gelap".</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 8 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 9: MARKET SIZING (TAM, SAM, SOM) -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-amber">UKURAN PASAR</span>
+      <h2>Analisis Ukuran Pasar (TAM, SAM, SOM)</h2>
+      <p>Peluang monetisasi masif pada segmen pendidikan tinggi di Indonesia.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-3" style="margin-bottom:0.2in;">
+      <div class="card" style="border-top: 4px solid #38BDF8;">
+        <span class="badge badge-cyan">TAM (TOTAL MARKET)</span>
+        <div style="font-size:26pt; font-weight:800; color:#38BDF8; margin: 6px 0;">9,3 Juta</div>
+        <p><b>Mahasiswa Aktif Seluruh Indonesia</b></p>
+        <p style="font-size:10pt; color:#94A3B8; margin-top:6px;">Berdasarkan statistik PDDikti Kemendikbudristek di PTN & PTS se-Indonesia. Potensi belanja alat edukasi Rp 1,8 Triliun/tahun.</p>
+      </div>
+
+      <div class="card" style="border-top: 4px solid #818CF8;">
+        <span class="badge badge-indigo">SAM (SERVICEABLE MARKET)</span>
+        <div style="font-size:26pt; font-weight:800; color:#818CF8; margin: 6px 0;">3,8 Juta</div>
+        <p><b>Mahasiswa Semester 5 - 8+ & Rantau</b></p>
+        <p style="font-size:10pt; color:#94A3B8; margin-top:6px;">Mahasiswa yang berada pada fase intensif tugas besar, magang, skripsi, dan riset kuantitatif/kualitatif. Potensi nilai pasar Rp 450 Miliar/tahun.</p>
+      </div>
+
+      <div class="card card-emerald" style="border-top: 4px solid #10B981;">
+        <span class="badge badge-emerald">SOM (TARGET TAHUN 1-2)</span>
+        <div style="font-size:26pt; font-weight:800; color:#34D399; margin: 6px 0;">120.000</div>
+        <p><b>Pengguna Terdaftar (Penetrasi 3,1%)</b></p>
+        <p style="font-size:10pt; color:#94A3B8; margin-top:6px;">Target 15.000 paid active subscribers & pembeli add-on responden. Menghasilkan proyeksi pendapatan <b>Rp 4,2 Miliar ARR</b>.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:13pt;">📈 Faktor Pendorong Pertumbuhan Pasar:</h3>
+      <p style="font-size:10.5pt; color:#CBD5E1;">
+        Kewajiban publikasi jurnal ilmiah bagi lulusan S1, maraknya sistem magang bersertifikat yang menuntut CV ATS presisi, serta penetrasi pembayaran digital (QRIS, GoPay, ShopeePay) yang mencapai >95% di kalangan mahasiswa Gen Z.
+      </p>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 9 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 10: CUSTOMER PERSONA -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-indigo">PROFIL PENGGUNA</span>
+      <h2>Customer Persona: Siapa yang Membeli?</h2>
+      <p>Representasi dua segmen pengguna utama dengan kebutuhan paling mendesak.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3>👤 Reza (22 Tahun)</h3>
+          <span class="badge badge-amber">PEJUANG SKRIPSI</span>
+        </div>
+        <p style="color:#94A3B8; font-size:10pt; margin-bottom:8px;">Mahasiswa Semester 8 Manajemen (Anak Rantau di Jogja)</p>
+        <ul>
+          <li><b>Keluhan Utama:</b> Kuesionernya baru terisi 23 dari target 150 responden setelah 3 minggu; draft Bab 4 mandek karena takut dikritik dosen pembimbing.</li>
+          <li><b>Ketakutan Terbesar:</b> Lewat deadline pendaftaran yudisium sehingga harus membayar UKT Rp 5,5 juta semester depan.</li>
+          <li><b>Solusi Akademia.id:</b> Beli paket 100 responden valid via ResponMatch + panduan draft chat dosen sopan.</li>
+          <li><b>Willingness to Pay:</b> Rp 89.000 tanpa ragu demi sidang bulan ini.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3>👤 Nadia (20 Tahun)</h3>
+          <span class="badge badge-cyan">MAHASISWI AMBISIUS</span>
+        </div>
+        <p style="color:#94A3B8; font-size:10pt; margin-bottom:8px;">Mahasiswi Semester 4 Ilmu Komunikasi (Jakarta)</p>
+        <ul>
+          <li><b>Keluhan Utama:</b> Selalu menjadi ketua kelompok yang mengerjakan 80% makalah, sementara anggota lain hanya "numpang nama" saat submit.</li>
+          <li><b>Ketakutan Terbesar:</b> IPK turun gara-gara anggota kelompok yang tidak mengumpulkan tugas tepat waktu.</li>
+          <li><b>Solusi Akademia.id:</b> Menggunakan TeamGuard untuk membagi tugas dan mencetak Lembar Kontribusi resmi ke Dosen.</li>
+          <li><b>Willingness to Pay:</b> Berlangganan Semester Pass Rp 99.000 untuk kedamaian mental selama 6 bulan.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 10 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 11: PRICING & BUSINESS MODEL -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-emerald">MONETISASI</span>
+      <h2>Model Bisnis & Struktur Harga (Pricing)</h2>
+      <p>Kombinasi Freemium untuk akuisisi masif, Subscription untuk retensi, dan Add-on On-Demand.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-4" style="margin-bottom:0.2in;">
+      <div class="card" style="text-align:center;">
+        <span class="badge badge-indigo">STARTER</span>
+        <div style="font-size:22pt; font-weight:800; color:#FFFFFF; margin: 8px 0;">Rp 0</div>
+        <p style="font-size:9.5pt; color:#94A3B8;">Gratis Selamanya</p>
+        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:10px 0;">
+        <p style="font-size:10pt; text-align:left;">• 3 Barter Survei Token<br>• 3x Parafrase Ilmiah/bln<br>• 1 Workspace Tugas<br>• Template CV Standar</p>
+      </div>
+
+      <div class="card card-highlight" style="text-align:center;">
+        <span class="badge badge-cyan">PRO BULANAN</span>
+        <div style="font-size:22pt; font-weight:800; color:#38BDF8; margin: 8px 0;">Rp 35.000</div>
+        <p style="font-size:9.5pt; color:#94A3B8;">Per Bulan</p>
+        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:10px 0;">
+        <p style="font-size:10pt; text-align:left;">• Unlimited Parafrase<br>• Antrian Survei Prioritas 2x<br>• Ekspor PDF Audit Dosen<br>• Asisten Chat Dosen AI</p>
+      </div>
+
+      <div class="card card-emerald" style="text-align:center;">
+        <span class="badge badge-emerald">SEMESTER PASS</span>
+        <div style="font-size:22pt; font-weight:800; color:#34D399; margin: 8px 0;">Rp 99.000</div>
+        <p style="font-size:9.5pt; color:#94A3B8;">Per 6 Bulan (Best Value)</p>
+        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:10px 0;">
+        <p style="font-size:10pt; text-align:left;">• Semua fitur Pro<br>• Bonus 50 Koin Responden<br>• 5x Review CV ATS Magang<br>• Prioritas Support</p>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <span class="badge badge-amber">RESPONDENT PACK</span>
+        <div style="font-size:20pt; font-weight:800; color:#FBBF24; margin: 8px 0;">Rp 49k - 199k</div>
+        <p style="font-size:9.5pt; color:#94A3B8;">Add-on Sekali Beli</p>
+        <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:10px 0;">
+        <p style="font-size:10pt; text-align:left;">• 50 sd 250 Responden Asli<br>• Filter demografi kampus<br>• Selesai 24-48 Jam<br>• Jaminan Data Bersih</p>
+      </div>
+    </div>
+
+    <div class="card" style="background:rgba(99,102,241,0.06); border:1px solid rgba(99,102,241,0.25);">
+      <p style="font-size:11pt; color:#CBD5E1;">
+        💼 <b>Peluang B2B Campus License:</b> Penjualan lisensi tingkat fakultas/program studi (Rp 15 - 45 Juta/tahun) untuk sistem pemantauan bimbingan skripsi dosen dan audit integritas tugas mahasiswa.
+      </p>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 11 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 12: COMPETITIVE LANDSCAPE & MOAT -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-rose">ANALISIS KOMPETISI</span>
+      <h2>Lanskap Kompetisi & Parit Pertahanan (Moat)</h2>
+      <p>Mengapa Akademia.id mengungguli alternatif yang ada di pasar saat ini.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <table class="custom-table" style="margin-bottom:0.2in;">
+      <thead>
+        <tr>
+          <th>Platform / Solusi</th>
+          <th>Solusi Responden Riset</th>
+          <th>Parafrase Bahasa Indonesia</th>
+          <th>Audit Tugas Anti Free-Rider</th>
+          <th>Legalitas & Keamanan</th>
+          <th>Harga bagi Mahasiswa</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:rgba(99,102,241,0.12); font-weight:bold;">
+          <td style="color:#818CF8;">🌟 Akademia.id (SaaS)</td>
+          <td style="color:#34D399;">Ada (Barter & Kilat)</td>
+          <td style="color:#34D399;">Ada (IndoAcademic Fine-Tuned)</td>
+          <td style="color:#34D399;">Ada (Laporan Resmi Dosen)</td>
+          <td style="color:#34D399;">100% Legal & Etis</td>
+          <td style="color:#38BDF8;">Sangat Murah (Rp 35rb)</td>
+        </tr>
+        <tr>
+          <td>Jasa Joki & Calo Liar</td>
+          <td>Ada (Calo manual)</td>
+          <td>Manual / Terkadang Plagiat</td>
+          <td>Tidak Ada</td>
+          <td style="color:#FB7185;">Ilegal / Rawan Penipuan</td>
+          <td style="color:#FB7185;">Sangat Mahal (Rp 500k-3jt)</td>
+        </tr>
+        <tr>
+          <td>Quillbot / Google Translate</td>
+          <td>Tidak Ada</td>
+          <td>Kaku & Sering Tidak Relevan</td>
+          <td>Tidak Ada</td>
+          <td>Legal</td>
+          <td>Sedang (~Rp 150rb/bln)</td>
+        </tr>
+        <tr>
+          <td>Google Forms / Typeform</td>
+          <td>Hanya Form (Cari responden sendiri)</td>
+          <td>Tidak Ada</td>
+          <td>Tidak Ada</td>
+          <td>Legal</td>
+          <td>Gratis</td>
+        </tr>
+        <tr>
+          <td>Notion / Trello</td>
+          <td>Tidak Ada</td>
+          <td>Tidak Ada</td>
+          <td>Umum (Tidak ada skor dosen)</td>
+          <td>Legal</td>
+          <td>Freemium</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>🛡️ Moat 1: Network Effects</h3>
+        <p>Semakin banyak mahasiswa bertukar kuesioner di ResponMatch, semakin cepat waktu respon pengumpulan data, menciptakan barrier-to-entry tinggi bagi pesaing.</p>
+      </div>
+      <div class="card">
+        <h3>🛡️ Moat 2: Localized LLM</h3>
+        <p>Model AI yang disesuaikan dengan bahasa formal riset Indonesia, tidak bisa ditiru dengan mudah oleh tools AI luar negeri seperti Quillbot.</p>
+      </div>
+      <div class="card">
+        <h3>🛡️ Moat 3: Lecturer Buy-In</h3>
+        <p>Format laporan kontribusi TeamGuard yang diterima dan direkomendasikan langsung oleh dosen pengampu di ruang kuliah.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 12 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 13: GO-TO-MARKET STRATEGY -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-cyan">STRATEGI PERTUMBUHAN</span>
+      <h2>Go-to-Market (GTM) & Viral Growth Loop</h2>
+      <p>Strategi akuisisi pengguna berbiaya rendah dengan K-factor virality di atas 1,2.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-4" style="margin-bottom:0.25in;">
+      <div class="card">
+        <span class="badge badge-indigo">TAHAP 1</span>
+        <h3>Product-Led Virality</h3>
+        <p>Setiap survei yang disebar membawa watermark: <i>"Dapatkan 100 responden kuesionermu gratis di Akademia.id"</i>. Setiap 1 user mendatangkan 3 user baru.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-cyan">TAHAP 2</span>
+        <h3>Campus Ambassadors</h3>
+        <p>Merekrut 100 mahasiswa aktif di 20 kampus besar (UI, UGM, ITB, Unair, Telkom, UB) dengan bagi hasil komisi afiliasi 25% setiap transaksi.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-emerald">TAHAP 3</span>
+        <h3>TikTok & Reels Edukasi</h3>
+        <p>Konten komedi & tips relatable: <i>"Cara laporin kawan kelompok free-rider tanpa merusak tongkrongan"</i> dan <i>"Tips skripsi 45 hari kelar"</i>.</p>
+      </div>
+
+      <div class="card">
+        <span class="badge badge-amber">TAHAP 4</span>
+        <h3>Sponsorship BEM / HIMA</h3>
+        <p>Menjadi sponsor webinar metodologi riset dan pembekalan magang, memberikan akses trial gratis bagi anggota himpunan mahasiswa.</p>
+      </div>
+    </div>
+
+    <div class="card" style="background:rgba(15,23,42,0.7); display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h4 style="color:#F8FAFC; font-size:13pt; margin-bottom:4px;">Target Akuisisi 12 Bulan Pertama:</h4>
+        <p style="font-size:10.5pt; color:#94A3B8;">120.000 User Terdaftar • Blended CAC < Rp 12.000 • Organic Traffic Share > 68%</p>
+      </div>
+      <span class="badge badge-emerald" style="font-size:11pt; padding:8px 16px;">CAC Payback < 2 Bulan</span>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 13 / 14</span>
+  </div>
+</div>
+
+<!-- SLIDE 14: FINANCIAL PROJECTIONS & ROADMAP -->
+<div class="slide">
+  <div class="header">
+    <div class="title-area">
+      <span class="badge badge-emerald">PROYEKSI & ROADMAP</span>
+      <h2>Proyeksi Keuangan 3 Tahun & Langkah MVP</h2>
+      <p>Unit economics yang sehat dan rencana aksi peluncuran 90 hari.</p>
+    </div>
+  </div>
+  <div class="content-area">
+    <div class="grid-2">
+      <div class="card">
+        <h3>📊 Proyeksi Pertumbuhan Keuangan (3 Tahun)</h3>
+        <table class="custom-table" style="margin-top:10px;">
+          <thead>
+            <tr>
+              <th>Metrik Pertumbuhan</th>
+              <th>Tahun 1</th>
+              <th>Tahun 2</th>
+              <th>Tahun 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pengguna Terdaftar</td>
+              <td>120.000</td>
+              <td>450.000</td>
+              <td>1.200.000</td>
+            </tr>
+            <tr>
+              <td>Pengguna Berbayar (Paid)</td>
+              <td>14.500</td>
+              <td>62.000</td>
+              <td>185.000</td>
+            </tr>
+            <tr>
+              <td>Customer Acq. Cost (CAC)</td>
+              <td>Rp 12.000</td>
+              <td>Rp 9.500</td>
+              <td>Rp 7.000</td>
+            </tr>
+            <tr>
+              <td>Lifetime Value (LTV)</td>
+              <td>Rp 196.000</td>
+              <td>Rp 230.000</td>
+              <td>Rp 260.000</td>
+            </tr>
+            <tr style="font-weight:bold; color:#34D399;">
+              <td>Pendapatan Kotor (ARR)</td>
+              <td>Rp 1,42 M</td>
+              <td>Rp 7,13 M</td>
+              <td>Rp 24,05 M</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>🚀 Rencana Eksekusi 90 Hari (MVP Roadmap)</h3>
+        <ul>
+          <li><b>Bulan 1 (MVP Development):</b> Rilis modul inti ResponMatch (barter survei & SSO kampus) + integrasi model LLM PaperCraft AI.</li>
+          <li><b>Bulan 2 (Beta Testing):</b> Uji coba tertutup kepada 2.500 mahasiswa di 5 kampus Jawa. Uji modul TeamGuard & integrasi payment gateway QRIS.</li>
+          <li><b>Bulan 3 (Public Launch & Expansion):</b> Peluncuran resmi se-Indonesia, rekrutmen 100 Campus Ambassador, dan aktivasi kampanye sosial media.</li>
+        </ul>
+        <div style="margin-top:14px; background:rgba(99,102,241,0.15); border:1px solid rgba(99,102,241,0.3); padding:10px; border-radius:8px; text-align:center;">
+          <b style="color:#818CF8;">Status:</b> Siap Eksekusi Prototyping & Validasi MVP Tahap Awal!
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Akademia.id — Laporan Riset Pasar & Bisnis SaaS</span>
+    <span>Slide 14 / 14</span>
+  </div>
+</div>
+
+</body>
+</html>

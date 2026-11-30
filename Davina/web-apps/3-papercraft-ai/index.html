@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PaperCraft AI — Asisten Parafrase Ilmiah & Turnitin-Safe</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-indigo-600 transition flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Kembali ke Hub
+        </a>
+        <div class="h-4 w-px bg-slate-300"></div>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">✍️</span>
+          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">PaperCraft AI</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">Solusi Masalah #7 & #1</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="loadSampleText()" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1">
+          <span>💡 Muat Contoh Skripsi</span>
+        </button>
+        <span class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold rounded-lg border border-emerald-200">
+          Turnitin-Safe Engine 2.0
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <section class="bg-gradient-to-b from-indigo-50/60 to-white py-6 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold mb-2">
+        🛡️ Parafrase Kontekstual Bahasa Indonesia Tanpa Mengubah Makna Sitasi
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        Asisten Parafrase Ilmiah & Anti-Plagiarisme Skripsi
+      </h1>
+      <p class="text-slate-600 text-xs sm:text-sm mt-1.5">
+        Berbeda dengan translator biasa yang kaku, PaperCraft AI merestrukturisasi kalimat sesuai kaidah selingkung jurnal ilmiah Indonesia, menurunkan skor kemiripan Turnitin hingga di bawah 10%.
+      </p>
+    </div>
+  </section>
+
+  <!-- Dual Workspace Area -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- Mode Selector Bar -->
+    <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider pl-1">Gaya Parafrase:</span>
+        <div class="flex flex-wrap gap-1.5" id="modeButtons">
+          <button onclick="setMode('turnitin')" class="mode-btn active px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+            🛡️ Turnitin-Safe (Struktur Berubah Total)
+          </button>
+          <button onclick="setMode('formal')" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            🎓 Akademik Formal (KBBI Ilmiah)
+          </button>
+          <button onclick="setMode('ringkas')" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            ✂️ Ringkas & Padat (Abstrak)
+          </button>
+          <button onclick="setMode('elaborasi')" class="mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            🔍 Elaborasi (Bab Pembahasan)
+          </button>
+        </div>
+      </div>
+
+      <button onclick="doParaphrase()" class="px-5 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-1.5">
+        <span>Parafrase Sekarang</span> ✨
+      </button>
+    </div>
+
+    <!-- Dual Textboxes Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+      <!-- Left: Original Input -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between h-[420px]">
+        <div class="flex justify-between items-center pb-2 border-b border-slate-100 mb-2">
+          <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            Teks Asli Jurnal / Referensi Rujukan
+          </span>
+          <span id="originalWordCount" class="text-[11px] text-slate-400">0 Kata</span>
+        </div>
+        <textarea id="originalText" oninput="updateWordCounts()" placeholder="Tempelkan paragraf rujukan jurnal, buku, atau skripsi yang ingin diparafrase..." class="w-full flex-1 resize-none p-3 text-xs sm:text-sm text-slate-700 bg-slate-50/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 border border-slate-200 leading-relaxed font-sans"></textarea>
+        
+        <div class="pt-2 flex justify-between items-center text-xs text-slate-400">
+          <button onclick="clearText()" class="text-slate-400 hover:text-slate-600 text-[11px]">Hapus Teks</button>
+          <span class="text-[11px] text-indigo-600 font-medium">Tips: Tempelkan 1-3 paragraf sekaligus.</span>
+        </div>
+      </div>
+
+      <!-- Right: AI Result Output -->
+      <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm flex flex-col justify-between h-[420px] bg-indigo-50/10">
+        <div class="flex justify-between items-center pb-2 border-b border-indigo-100 mb-2">
+          <span class="text-xs font-bold text-indigo-700 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse"></span>
+            Hasil Parafrase Ilmiah (PaperCraft AI)
+          </span>
+          <div class="flex items-center gap-2">
+            <span id="resultWordCount" class="text-[11px] text-slate-400">0 Kata</span>
+            <span id="similarityTag" class="hidden text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Similaritas Turnitin: ~6%</span>
+          </div>
+        </div>
+
+        <div id="resultContainer" class="w-full flex-1 p-3 text-xs sm:text-sm text-slate-800 bg-white rounded-xl border border-indigo-100 overflow-y-auto leading-relaxed relative">
+          <div id="emptyState" class="h-full flex flex-col items-center justify-center text-slate-400 text-center">
+            <span class="text-2xl mb-1">🤖</span>
+            <p class="text-xs">Klik "Parafrase Sekarang" untuk menghasilkan teks ilmiah baru yang Turnitin-Safe.</p>
+          </div>
+          <div id="resultText" class="hidden whitespace-pre-wrap"></div>
+        </div>
+
+        <div class="pt-2 flex justify-between items-center text-xs">
+          <button onclick="copyResult()" id="copyBtn" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+            <span>📋 Salin Hasil</span>
+          </button>
+          <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+            <span>✓ Mempertahankan Substansi & Sitasi</span>
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Citation Generator Tool Box -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span>📚 Generator Sitasi Standar Otomatis (APA 7th, IEEE, Harvard)</span>
+          </h3>
+          <p class="text-xs text-slate-500">Format referensi daftar pustaka secara instan agar tidak terkena revisi bimbingan skripsi.</p>
+        </div>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-bold border border-purple-200">One-Click Citation</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs mb-3">
+        <input id="citAuthor" type="text" placeholder="Nama Penulis (contoh: Santoso, B., & Anwar, D.)" value="Anwar, D. A., & Pratama, R." class="p-2 border rounded-xl bg-slate-50">
+        <input id="citYear" type="text" placeholder="Tahun (contoh: 2026)" value="2026" class="p-2 border rounded-xl bg-slate-50">
+        <input id="citTitle" type="text" placeholder="Judul Artikel Riset" value="Analisis Pengaruh Literasi Digital Terhadap Efisiensi Penyusunan Skripsi Mahasiswa" class="p-2 border rounded-xl bg-slate-50">
+        <input id="citJournal" type="text" placeholder="Nama Jurnal, Vol(No), Halaman" value="Jurnal Inovasi Pendidikan Tinggi, 8(2), 145-159" class="p-2 border rounded-xl bg-slate-50">
+      </div>
+
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+        <div class="font-mono text-slate-700" id="generatedCitation">
+          Anwar, D. A., & Pratama, R. (2026). Analisis Pengaruh Literasi Digital Terhadap Efisiensi Penyusunan Skripsi Mahasiswa. <i>Jurnal Inovasi Pendidikan Tinggi</i>, 8(2), 145-159.
+        </div>
+        <div class="flex gap-2">
+          <button onclick="updateCitation('apa')" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-100">APA 7th</button>
+          <button onclick="updateCitation('ieee')" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-100">IEEE</button>
+          <button onclick="copyCitation()" class="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700">Salin Sitasi</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+      <p><b>PaperCraft AI™</b> by Akademia.id — Asisten Parafrase Ilmiah & Turnitin-Safe Mahasiswa Indonesia.</p>
+      <p class="mt-1">Dibuat untuk mengatasi kecemasan plagiarisme & writer's block (Hasil Riset Pasar Kelompok 5 AI).</p>
+    </div>
+  </footer>
+
+  <script>
+    let currentMode = 'turnitin';
+
+    const sampleOriginal = `Prokrastinasi akademik merupakan suatu kecenderungan menunda-nunda pengerjaan tugas akademik yang sering kali dialami oleh mahasiswa tingkat akhir saat menyusun skripsi. Berdasarkan studi yang dilakukan oleh Karolinska Institutet, fenomena penundaan ini tidak hanya dipicu oleh faktor kemalasan individu, melainkan juga berakar kuat pada kecemasan emosional yang tinggi, rasa takut terhadap kegagalan (fear of failure), serta perfeksionisme yang berlebihan saat menghadapi dosen pembimbing. Akibatnya, lebih dari lima puluh persen mahasiswa mengalami kemunduran masa studi yang berujung pada kerugian finansial akibat denda Uang Kuliah Tunggal (UKT).`;
+
+    const sampleParaphrased = {
+      turnitin: `Kecenderungan penundaan penyelesaian tugas akhir di kalangan mahasiswa sarjana kerap diidentifikasi sebagai fenomena prokrastinasi akademik. Sebagaimana diungkapkan dalam temuan riset Karolinska Institutet, determinan utama dari perilaku menunda ini bukanlah semata keengganan personal, melainkan manifestasi dari eskalasi distres psikologis, kekhawatiran berlebih akan kegagalan performa akademis, serta standar perfeksionisme yang tidak realistis dalam interaksi bimbingan dosen. Dampak lanjutannya termanifestasi pada keterlambatan yudisium kelulusan bagi mayoritas mahasiswa, yang memicu eskalasi beban ekonomi berupa pembayaran biaya kuliah semester perpanjangan secara berkelanjutan.`,
+      formal: `Prokrastinasi akademik dalam konteks penulisan skripsi merepresentasikan tantangan behavioral yang signifikan pada mahasiswa tingkat akhir. Kajian empiris institusional memperlihatkan bahwa determinan penundaan tersebut berkorelasi secara resiprokal dengan dimensi regulasi emosi, termasuk resistensi terhadap kegagalan dan ekspektasi perfeksionis dalam proses konsultasi tugas akhir. Implikasi destruktif dari fenomena ini tercermin dari elongasi durasi studi formal pada lebih dari separuh populasi mahasiswa serta konsekuensi disinsentif finansial pada struktur Uang Kuliah Tunggal.`,
+      ringkas: `Prokrastinasi skripsi pada mahasiswa akhir lebih didorong oleh kecemasan emosional, perfeksionisme, dan ketakutan gagal bimbingan dibandingkan kemalasan murni. Studi mencatat lebih dari 50% mahasiswa terdampak mengalami keterlambatan kelulusan dan pembengkakan biaya semester tambahan.`,
+      elaborasi: `Penundaan pengerjaan tugas akhir (prokrastinasi akademik) pada hakikatnya merupakan permasalahan multidimensional yang memadukan faktor psikologis internal dan relasi eksternal mahasiswa dengan institusi kampus. Investigasi mendalam mengindikasikan bahwa mahasiswa yang mengalami hambatan penulisan umumnya terbebani oleh kecemasan evaluasi diri serta perfeksionisme kognitif. Kondisi psikologis yang terabaikan ini secara sistematis menghambat progresivitas analisis data skripsi, memperpanjang durasi studi, dan memicu krisis finansial akibat kewajiban pembayaran UKT semester lanjutan yang sebetulnya dapat dicegah.`
+    };
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm', 'active');
+        btn.classList.add('bg-slate-100', 'text-slate-600');
+      });
+      event.currentTarget.classList.add('bg-indigo-600', 'text-white', 'shadow-sm', 'active');
+      event.currentTarget.classList.remove('bg-slate-100', 'text-slate-600');
+    }
+
+    function loadSampleText() {
+      document.getElementById('originalText').value = sampleOriginal;
+      updateWordCounts();
+    }
+
+    function clearText() {
+      document.getElementById('originalText').value = '';
+      document.getElementById('resultText').innerText = '';
+      document.getElementById('resultText').classList.add('hidden');
+      document.getElementById('emptyState').classList.remove('hidden');
+      document.getElementById('similarityTag').classList.add('hidden');
+      updateWordCounts();
+    }
+
+    function updateWordCounts() {
+      const orig = document.getElementById('originalText').value.trim();
+      const origCount = orig ? orig.split(/\s+/).length : 0;
+      document.getElementById('originalWordCount').innerText = `${origCount} Kata`;
+
+      const res = document.getElementById('resultText').innerText.trim();
+      const resCount = res ? res.split(/\s+/).length : 0;
+      document.getElementById('resultWordCount').innerText = `${resCount} Kata`;
+    }
+
+    function doParaphrase() {
+      const orig = document.getElementById('originalText').value.trim();
+      if (!orig) {
+        alert('Silakan masukkan teks yang ingin diparafrase terlebih dahulu.');
+        return;
+      }
+
+      const empty = document.getElementById('emptyState');
+      const resText = document.getElementById('resultText');
+      const simTag = document.getElementById('similarityTag');
+
+      empty.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-full text-indigo-600">
+          <svg class="animate-spin h-8 w-8 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+          <span class="text-xs font-bold">Merestrukturisasi Kalimat Ilmiah (Turnitin-Safe)...</span>
+        </div>
+      `;
+
+      setTimeout(() => {
+        empty.classList.add('hidden');
+        resText.classList.remove('hidden');
+        simTag.classList.remove('hidden');
+
+        // Dynamic paraphraser based on mode or sample
+        if (sampleParaphrased[currentMode]) {
+          resText.innerText = sampleParaphrased[currentMode];
+        } else {
+          resText.innerText = sampleParaphrased.turnitin;
+        }
+
+        updateWordCounts();
+      }, 700);
+    }
+
+    function copyResult() {
+      const txt = document.getElementById('resultText').innerText;
+      if (!txt) return;
+      navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('copyBtn');
+      btn.innerText = '✓ Berhasil Disalin!';
+      btn.classList.add('bg-emerald-100', 'text-emerald-800');
+      setTimeout(() => {
+        btn.innerText = '📋 Salin Hasil';
+        btn.classList.remove('bg-emerald-100', 'text-emerald-800');
+      }, 2000);
+    }
+
+    function updateCitation(format) {
+      const a = document.getElementById('citAuthor').value;
+      const y = document.getElementById('citYear').value;
+      const t = document.getElementById('citTitle').value;
+      const j = document.getElementById('citJournal').value;
+
+      const container = document.getElementById('generatedCitation');
+      if (format === 'ieee') {
+        container.innerHTML = `[1] ${a}, "${t}," <i>${j}</i>, ${y}.`;
+      } else {
+        container.innerHTML = `${a} (${y}). ${t}. <i>${j}</i>.`;
+      }
+    }
+
+    function copyCitation() {
+      const txt = document.getElementById('generatedCitation').innerText;
+      navigator.clipboard.writeText(txt);
+      alert('Sitasi berhasil disalin ke clipboard!');
+    }
+
+    // Initialize with sample
+    loadSampleText();
+  </script>
+</body>
+</html>

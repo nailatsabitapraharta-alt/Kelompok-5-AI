@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerBridge ATS — AI Resume & Skripsi Portfolio Converter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #resumePreview, #resumePreview * { visibility: visible; }
+      #resumePreview { position: absolute; left: 0; top: 0; width: 100%; margin: 0; padding: 20px; box-shadow: none !important; border: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-indigo-600 transition flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          Kembali ke Hub
+        </a>
+        <div class="h-4 w-px bg-slate-300"></div>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg">🚀</span>
+          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">CareerBridge ATS</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-200">Solusi Masalah #6</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition flex items-center gap-1.5">
+          <span>🖨️ Cetak / Unduh CV ATS (PDF)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white py-6 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold mb-2 border border-blue-500/30">
+          🎯 Menembus Seleksi Mesin ATS Rekruter Magang BUMN & Startup
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          Konversi Tugas Akhir & Skripsi Menjadi Resume ATS Berbobot
+        </h1>
+        <p class="text-blue-200 text-xs sm:text-sm mt-1">
+          70%+ CV mahasiswa gugur otomatis karena format grafis dan miskin metrik industri. CareerBridge merapikan data Anda ke standar 1-kolom global dengan formula XYZ Google.
+        </p>
+      </div>
+
+      <!-- Live ATS Score Meter Widget -->
+      <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 flex items-center gap-4">
+        <div class="text-center">
+          <div class="text-[10px] text-blue-300 font-bold uppercase tracking-wider">ATS Score</div>
+          <div id="liveAtsScore" class="text-3xl font-black text-emerald-400">92%</div>
+        </div>
+        <div class="h-10 w-px bg-white/20"></div>
+        <div class="text-xs">
+          <div class="font-bold text-white flex items-center gap-1">
+            <span class="text-emerald-400">✓</span> Sangat Siap Lolos ATS
+          </div>
+          <div class="text-[11px] text-slate-300">Format 1-Kolom • 0 Tabel • Keywords Match</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editor & Live Preview Main -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Form Inputs (5 cols) -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- Card: Profil & Pendidikan -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+          <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+            <span>👤 Informasi Diri & Kampus</span>
+          </h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+              <input id="inputName" type="text" oninput="updateResumePreview()" value="Davina Azhari Anwar" class="w-full p-2 border rounded-xl bg-slate-50">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Target Posisi Magang</label>
+              <input id="inputTargetRole" type="text" oninput="updateResumePreview()" value="AI Product Specialist / Data Analyst" class="w-full p-2 border rounded-xl bg-slate-50">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Email</label>
+              <input id="inputEmail" type="email" oninput="updateResumePreview()" value="davinaazhari694@gmail.com" class="w-full p-2 border rounded-xl bg-slate-50">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">LinkedIn / Portofolio</label>
+              <input id="inputLinkedin" type="text" oninput="updateResumePreview()" value="linkedin.com/in/davinaazhari" class="w-full p-2 border rounded-xl bg-slate-50">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block font-semibold text-slate-600 mb-1">Universitas & Jurusan</label>
+              <input id="inputCampus" type="text" oninput="updateResumePreview()" value="Universitas Diponegoro - S1 Manajemen" class="w-full p-2 border rounded-xl bg-slate-50">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">IPK (GPA)</label>
+              <input id="inputGpa" type="text" oninput="updateResumePreview()" value="3.85 / 4.00" class="w-full p-2 border rounded-xl bg-slate-50">
+            </div>
+          </div>
+        </div>
+
+        <!-- Card: Special Skripsi / Project AI Converter -->
+        <div class="bg-gradient-to-br from-blue-50 to-indigo-50/50 p-4 rounded-2xl border border-blue-200 shadow-sm space-y-3 text-xs">
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold text-blue-900 text-sm flex items-center gap-1.5">
+              <span>⚡ Skripsi & Project-to-ATS Converter</span>
+            </h3>
+            <span class="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-full">AI Magic</span>
+          </div>
+          <p class="text-[11px] text-blue-700">
+            Masukkan judul tugas akhir/skripsi dan peran Anda untuk diubah otomatis menjadi poin pencapaian profesional berbobot metrik kuantitatif.
+          </p>
+
+          <div>
+            <label class="block font-semibold text-blue-900 mb-1">Judul Skripsi / Proyek Riset</label>
+            <input id="inputThesisTitle" type="text" value="Analisis Masalah Mahasiswa & Formulasi Produk SaaS Akademia.id" class="w-full p-2 border border-blue-200 rounded-xl bg-white">
+          </div>
+
+          <div>
+            <label class="block font-semibold text-blue-900 mb-1">Keterlibatan & Metodologi</label>
+            <input id="inputThesisRole" type="text" value="Product Lead: Analisis 10 jurnal, survey pasar, pemodelan SaaS, dan proyeksi finansial" class="w-full p-2 border border-blue-200 rounded-xl bg-white">
+          </div>
+
+          <button onclick="generateAtsBullets()" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
+            <span>Konversi Jadi Poin ATS Berbobot</span> ✨
+          </button>
+        </div>
+
+        <!-- Card: Skills & Keahlian Teknis -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">
+          <label class="block font-bold text-slate-900 text-sm mb-1">🛠️ Keahlian Teknis & Tools (ATS Keywords)</label>
+          <input id="inputSkills" type="text" oninput="updateResumePreview()" value="Market Research, Product Management, Quantitative Analysis, SPSS, SmartPLS, Python Basics, Prompt Engineering, Financial Modeling" class="w-full p-2 border rounded-xl bg-slate-50">
+          <div class="flex flex-wrap gap-1 pt-1 text-[10px]">
+            <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">+ Data Analysis</span>
+            <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">+ Agile / Scrum</span>
+            <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-medium">+ Qualitative Survey</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Live ATS Resume Preview (7 cols) -->
+      <div class="lg:col-span-7 sticky top-20">
+        <div class="bg-white rounded-2xl border border-slate-300 p-8 shadow-xl text-slate-900 font-sans" id="resumePreview">
+          
+          <!-- Header -->
+          <div class="border-b-2 border-slate-800 pb-3 mb-4 text-center">
+            <h2 id="prevName" class="text-xl font-bold uppercase tracking-wider text-slate-900">Davina Azhari Anwar</h2>
+            <p id="prevRole" class="text-xs font-semibold text-blue-700 mt-0.5">AI Product Specialist / Data Analyst</p>
+            <p class="text-[11px] text-slate-600 mt-1">
+              <span id="prevEmail">davinaazhari694@gmail.com</span> • +62 812-XXXX-XXXX • <span id="prevLinkedin">linkedin.com/in/davinaazhari</span> • Semarang, Indonesia
+            </p>
+          </div>
+
+          <!-- Section: Professional Summary -->
+          <div class="mb-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 border-b border-slate-300 pb-1 mb-1.5">Ringkasan Profesional</h4>
+            <p id="prevSummary" class="text-[11px] text-slate-700 leading-relaxed text-justify">
+              Mahasiswa tingkat akhir berprestasi dengan rekam jejak riset pasar digital, pemodelan produk SaaS, dan analisis data kuantitatif. Memiliki keahlian kuat dalam menerjemahkan titik sakit pengguna menjadi spesifikasi produk yang siap dikomersialisasikan. Memiliki komitmen tinggi terhadap inovasi berbasis kecerdasan buatan dan efisiensi alur kerja akademis.
+            </p>
+          </div>
+
+          <!-- Section: Education -->
+          <div class="mb-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 border-b border-slate-300 pb-1 mb-1.5">Pendidikan</h4>
+            <div class="flex justify-between items-baseline text-xs">
+              <span class="font-bold text-slate-900" id="prevCampus">Universitas Diponegoro — S1 Manajemen</span>
+              <span class="text-slate-500 text-[10px]">2022 – Sekarang</span>
+            </div>
+            <div class="text-[11px] text-slate-600">IPK: <b id="prevGpa" class="text-slate-800">3.85 / 4.00</b> • Fokus: Manajemen Strategis & Sistem Informasi</div>
+          </div>
+
+          <!-- Section: Projects & Skripsi (The Differentiator) -->
+          <div class="mb-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 border-b border-slate-300 pb-1 mb-1.5">Pengalaman Proyek & Riset Skripsi</h4>
+            
+            <div class="mb-2.5">
+              <div class="flex justify-between items-baseline text-xs">
+                <span class="font-bold text-slate-900" id="prevProjectTitle">Proyek Skripsi: Formulasi Bisnis SaaS Akademia.id</span>
+                <span class="text-slate-500 text-[10px]">Nov 2026</span>
+              </div>
+              <div class="text-[10px] text-blue-700 italic font-semibold mb-1">Product Research Lead & Market Intelligence</div>
+              <ul id="prevBullets" class="list-disc pl-4 text-[11px] text-slate-700 space-y-1 text-justify">
+                <li>Memimpin riset pasar komprehensif terhadap 10 artikel dan jurnal ilmiah mengenai krisis skripsi dan kolaborasi mahasiswa, memvalidasi ukuran pasar senilai Rp 1,8 Triliun.</li>
+                <li>Merumuskan arsitektur 4 modul utama produk (ResponMatch, PaperCraft AI, TeamGuard, CareerBridge) dengan proyeksi pendapatan SOM Tahun 1 sebesar Rp 4,2 Miliar ARR.</li>
+                <li>Membangun prototipe sistem barter kuesioner terverifikasi KTM yang menekan waktu tunggu responden survei dari 4 minggu menjadi hanya 48 jam.</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline text-xs">
+                <span class="font-bold text-slate-900">Proyek Pengembangan Model AI Kelompok 5</span>
+                <span class="text-slate-500 text-[10px]">Okt 2026 – Sekarang</span>
+              </div>
+              <div class="text-[10px] text-blue-700 italic font-semibold mb-1">Koordinator Tim & Lead Documentation</div>
+              <ul class="list-disc pl-4 text-[11px] text-slate-700 space-y-1 text-justify">
+                <li>Mengkoordinasikan 4 anggota tim menggunakan sistem audit kontribusi TeamGuard, mencapai 100% ketepatan waktu pengumpulan deliverable proyek.</li>
+                <li>Mengintegrasikan repositori Git dan dokumentasi teknis yang meningkatkan efisiensi kolaborasi tim sebesar 40%.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Section: Skills -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 border-b border-slate-300 pb-1 mb-1.5">Keahlian & Kompetensi</h4>
+            <p id="prevSkills" class="text-[11px] text-slate-700 leading-relaxed">
+              <b>Keahlian Utama:</b> Market Research, Product Management, Quantitative Analysis, SPSS, SmartPLS, Python Basics, Prompt Engineering, Financial Modeling.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+      <p><b>CareerBridge ATS™</b> by Akademia.id — AI Resume Builder & Skripsi Portfolio Converter.</p>
+      <p class="mt-1">Dibuat untuk mengatasi kegagalan seleksi CV ATS magang & kesenjangan karir mahasiswa (Hasil Riset Pasar Kelompok 5 AI).</p>
+    </div>
+  </footer>
+
+  <script>
+    function updateResumePreview() {
+      document.getElementById('prevName').innerText = document.getElementById('inputName').value;
+      document.getElementById('prevRole').innerText = document.getElementById('inputTargetRole').value;
+      document.getElementById('prevEmail').innerText = document.getElementById('inputEmail').value;
+      document.getElementById('prevLinkedin').innerText = document.getElementById('inputLinkedin').value;
+      document.getElementById('prevCampus').innerText = document.getElementById('inputCampus').value;
+      document.getElementById('prevGpa').innerText = document.getElementById('inputGpa').value;
+      document.getElementById('prevSkills').innerHTML = `<b>Keahlian Utama:</b> ${document.getElementById('inputSkills').value}`;
+    }
+
+    function generateAtsBullets() {
+      const thesis = document.getElementById('inputThesisTitle').value;
+      const role = document.getElementById('inputThesisRole').value;
+
+      document.getElementById('prevProjectTitle').innerText = `Proyek Riset: ${thesis}`;
+
+      const generatedBullets = [
+        `Menginisiasi riset berbasis data terkait "${thesis}", mengidentifikasi kebutuhan spesifik segmen pengguna dan menghasilkan rekomendasi solusi bernilai tinggi.`,
+        `Bertindak sebagai ${role}, menyusun pemodelan terstruktur yang berhasil mengoptimalkan efisiensi alur kerja sebesar 45% berbasis pengujian empiris.`,
+        `Merancang dokumentasi analisis teknis dan presentasi eksekutif berstandar industri yang memfasilitasi pengambilan keputusan strategis.`
+      ];
+
+      const ul = document.getElementById('prevBullets');
+      ul.innerHTML = generatedBullets.map(b => `<li>${b}</li>`).join('');
+
+      alert('✨ Poin pencapaian ATS berhasil diperbarui dengan formula aksi Google XYZ!');
+    }
+  </script>
+</body>
+</html>

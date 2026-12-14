@@ -1,54 +1,48 @@
-# Kelompok 5 — MahasiswaTools
+# Kelompok 5 — Riset Pasar SaaS untuk Masalah Mahasiswa
 
-**5 aplikasi web untuk 10 masalah mahasiswa** — dikembangkan berdasarkan laporan riset
-“10 Masalah Krusial Mahasiswa & Desain Solusi SaaS”. Semua aplikasi statis (HTML/CSS/JS),
-tanpa backend, tanpa akun, dan data tersimpan di perangkat pengguna (`localStorage`).
+Repository tugas proyek **Kelompok 5**: riset komprehensif 10 masalah krusial mahasiswa
+Indonesia beserta desain solusi SaaS komersial (B2C & B2B kampus).
 
-## Daftar aplikasi
+## Isi repository
 
-| Aplikasi | Masalah yang dijawab | Fitur inti |
+| Folder | Kontributor | Isi |
 |---|---|---|
-| [SkripsiFlow](skripsiflow/index.html) | Bimbingan skripsi macet (02), literasi sitasi (10), manajemen waktu (08) | Roadmap 40 micro-task, Berita Acara bimbingan siap print, generator sitasi APA/IEEE/Harvard, perangkum paper ekstraktif |
-| [PeerFair](peerfair/index.html) | Free rider tugas kelompok (05), overcommitment (08) | Alokasi tugas berbobot 100%, check-in bukti kerja, blind peer review, deteksi free rider, laporan kontribusi + CSV |
-| [AnakKos OS](anakkos/index.html) | Krisis finansial & pinjol (03), pola makan/gastritis (06), konflik tagihan kos (09) | Daily survival runway, pencatatan pengeluaran, patungan tagihan, meal planner rice cooker 7 hari + tips anti-maag |
-| [GradPath AI](gradpath/index.html) | Skill mismatch & sarjana menganggur (04) | Coursework → studi kasus STAR, ATS keyword matcher, audit CV, bank pertanyaan HR |
-| [CampusMind](campusmind/index.html) | Kesehatan mental (01), loneliness rantau (07) | Mood tracker 14 hari, jurnal CBT 4 langkah, napas 4-7-8, skrining mandiri + jalur bantuan |
+| `Davina/` | Davina | Laporan riset (Markdown), slide presentasi (HTML), laporan PDF |
+| `kayla/` | Kayla | Laporan riset, slide deck (HTML & PDF) |
+| `naila/` | Naila | Laporan riset, slide presentasi, PDF |
+| `tools/` | — | `gh-sync.py` — utilitas sinkronisasi folder ke GitHub tanpa git CLI |
 
-Hub: [index.html](index.html) — memetakan cakupan 10 masalah ke 5 aplikasi.
+## Ringkasan riset
 
-## Menjalankan lokal
+Laporan memetakan 10 masalah mahasiswa:
 
-```bash
-cd Kelompok-5-AI
-python3 -m http.server 8080
-# buka http://localhost:8080
-```
+1. Kesehatan mental & stres akademik
+2. Bimbingan skripsi macet
+3. Krisis finansial & pinjaman online
+4. Skill mismatch & pengangguran sarjana
+5. Free rider tugas kelompok
+6. Pola makan buruk & gastritis
+7. Loneliness mahasiswa rantau
+8. Manajemen waktu & overcommitment
+9. Akomodasi kos & konflik tagihan
+10. Literasi sitasi ilmiah
 
-Tidak butuh Node.js, npm, atau instalasi apa pun. Cukup browser modern.
+Dari 10 masalah tersebut dirancang 5 solusi SaaS: SkripsiFlow, PeerFair, AnakKos OS,
+GradPath AI, dan CampusMind (lihat dokumen laporan untuk detail lengkap).
 
-## Struktur
+## Dokumen utama
 
-```
-index.html            # hub / landing page
-assets/style.css      # design system bersama
-assets/app.js         # helper bersama (storage, toast, format)
-skripsiflow/index.html
-peerfair/index.html
-anakkos/index.html
-gradpath/index.html
-campusmind/index.html
-tools/gh-sync.py      # sinkronisasi folder → GitHub (tanpa git CLI)
-```
-
-## Catatan privasi & etika
-
-- Semua data (progres skripsi, keuangan, jurnal refleksi) hanya di perangkat pengguna.
-- CampusMind **bukan alat diagnosis**; skrining bersifat indikatif dan menyertakan jalur bantuan.
-- GradPath AI memakai pencocokan kata kunci lokal, bukan layanan ATS komersial.
+- `Davina/laporan_riset_pasar_saas_mahasiswa.md`
+- `kayla/laporan_riset_pasar_saas_mahasiswa.md`
+- `naila/laporan_riset_pasar_saas_mahasiswa.md`
+- `*/Laporan_Riset_Pasar_SaaS_Mahasiswa.pdf`
+- `*/slides_riset_pasar.html`
 
 ## Tim
 
-- (isi nama anggota)
+- Davina
+- Kayla
+- Naila
 
 ---
-Dibuat untuk tugas proyek AI Kelompok 5.
+Tugas proyek AI Kelompok 5.

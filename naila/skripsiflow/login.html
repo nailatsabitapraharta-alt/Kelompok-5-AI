@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk — SkripsiFlow</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .auth-card{width:100%;max-width:420px;padding:28px}
+  .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .auth-brand .logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,#8b5cf6,#a78bfa);box-shadow:0 10px 28px rgba(139,92,246,.35)}
+  .auth-brand h1{margin:0;font-size:20px;letter-spacing:-.02em}
+  .auth-brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .auth-foot{margin-top:18px;text-align:center;font-size:13px;color:var(--muted)}
+  .pw-wrap{position:relative}
+  .pw-wrap .input{padding-right:56px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);
+    font-size:12px;cursor:pointer;padding:6px 8px;font-family:inherit}
+  .pw-toggle:hover{color:var(--text)}
+  .alert{display:none;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px;line-height:1.5}
+  .alert.show{display:block}
+  .alert.err{background:var(--bad-soft);border:1px solid rgba(239,68,68,.35);color:#fecaca}
+  .alert.ok{background:var(--ok-soft);border:1px solid rgba(16,185,129,.35);color:#a7f3d0}
+  .notice{font-size:11.5px;color:var(--muted2);line-height:1.6;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body data-accent="violet">
+
+<main class="auth-wrap">
+  <div class="card auth-card">
+    <div class="auth-brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Masuk ke SkripsiFlow</h1>
+        <p>Lanjutkan progres skripsimu</p>
+      </div>
+    </div>
+
+    <div class="alert err" id="err"></div>
+    <div class="alert ok" id="ok"></div>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label class="label" for="email">Email</label>
+        <input class="input" type="email" id="email" autocomplete="email" placeholder="nama@email.com" required>
+      </div>
+      <div class="field">
+        <label class="label" for="password">Password</label>
+        <div class="pw-wrap">
+          <input class="input" type="password" id="password" autocomplete="current-password" placeholder="••••••••" required>
+          <button type="button" class="pw-toggle" id="toggle">Lihat</button>
+        </div>
+      </div>
+      <button class="btn block" type="submit" id="submit">Masuk</button>
+    </form>
+
+    <div class="auth-foot">Belum punya akun? <a href="register.html">Daftar sekarang</a></div>
+
+    <p class="notice">Akun disimpan lokal di browser ini (tanpa server). Gunakan password percobaan, bukan password asli Anda.</p>
+  </div>
+</main>
+
+<script src="auth.js"></script>
+<script>
+  // Sudah login? langsung ke aplikasi
+  if (SFAuth.session()) location.replace('index.html');
+
+  const $ = s => document.querySelector(s);
+  const err = $('#err'), ok = $('#ok'), btn = $('#submit');
+
+  $('#toggle').addEventListener('click', () => {
+    const pw = $('#password');
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    $('#toggle').textContent = show ? 'Sembunyikan' : 'Lihat';
+  });
+
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.classList.remove('show'); ok.classList.remove('show');
+    const email = $('#email').value.trim();
+    const password = $('#password').value;
+    if (!email || !password) { err.textContent = 'Email dan password wajib diisi.'; err.classList.add('show'); return; }
+
+    btn.disabled = true; btn.textContent = 'Memeriksa…';
+    const res = await SFAuth.login({ email, password });
+    btn.disabled = false; btn.textContent = 'Masuk';
+
+    if (!res.ok) { err.textContent = res.error; err.classList.add('show'); return; }
+    ok.textContent = 'Berhasil masuk. Mengalihkan…'; ok.classList.add('show');
+    setTimeout(() => location.replace('index.html'), 350);
+  });
+</script>
+</body>
+</html>

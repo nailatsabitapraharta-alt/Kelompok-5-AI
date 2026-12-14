@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkripsiFlow — Tracker Skripsi & Bimbingan</title>
 <link rel="stylesheet" href="../assets/style.css">
+<script src="auth.js"></script>
+<script>SFAuth.guard();</script>
 <style>
   .phase-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent-2);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em}
   .phase-title .line{flex:1;height:1px;background:var(--line)}
@@ -24,6 +26,10 @@
   <div class="topbar-in">
     <div class="brand"><span class="logo">S</span><span>SkripsiFlow<small>Milestone &amp; bimbingan skripsi</small></span></div>
     <div class="spacer"></div>
+    <div id="userbox" style="display:none;align-items:center;gap:8px">
+      <span class="badge accent" id="username" title="Akun aktif"></span>
+      <button class="btn ghost sm" id="logout">Keluar</button>
+    </div>
     <nav class="topnav">
       <a href="../index.html">← Semua alat</a>
       <a href="#" class="tab-link active" data-tab="milestone">Milestone</a>
@@ -153,6 +159,19 @@
 </main>
 
 <script src="../assets/app.js"></script>
+<script>
+/* ---------------- Akun ---------------- */
+(() => {
+  const s = SFAuth.session();
+  if (s) {
+    $('#username').textContent = '👤 ' + s.name;
+    $('#userbox').style.display = 'flex';
+  }
+  $('#logout').addEventListener('click', () => {
+    if (confirm('Keluar dari akun ' + (s ? s.name : '') + '?')) SFAuth.logout();
+  });
+})();
+</script>
 <script>
 /* ---------------- Tabs ---------------- */
 $$('.tab-link').forEach(a => a.addEventListener('click', e => {

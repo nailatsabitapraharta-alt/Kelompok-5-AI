@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PeerFair — Anti Free-Rider Tugas Kelompok</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .member-chip{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;margin:3px 4px 3px 0}
+  .member-chip button{background:rgba(255,255,255,.06);border:0;color:var(--muted);width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:11px;line-height:1}
+  .member-chip button:hover{color:#fff;background:var(--bad)}
+  .weight-pill{font-variant-numeric:tabular-nums}
+  .avatar{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:800;background:var(--accent-soft);color:var(--accent-2);flex:0 0 auto}
+  .task-row{display:grid;grid-template-columns:1fr 92px 120px 34px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+  .task-row:last-child{border-bottom:0}
+  .task-row select{padding:6px 26px 6px 8px;font-size:12.5px}
+  .risk{border-left:3px solid var(--warn);padding-left:12px}
+  .risk.bad{border-left-color:var(--bad)}
+  .risk.ok{border-left-color:var(--ok)}
+  .stars{display:flex;gap:4px}
+  .stars button{background:none;border:0;font-size:19px;cursor:pointer;color:var(--muted2);padding:0;line-height:1}
+  .stars button.on{color:#fbbf24}
+  @media(max-width:640px){.task-row{grid-template-columns:1fr 60px 92px 30px}}
+</style>
+</head>
+<body data-accent="orange">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo">P</span><span>PeerFair<small>Anti free-rider &amp; contribution tracker</small></span></div>
+    <div class="spacer"></div>
+    <nav class="topnav">
+      <a href="../index.html">← Semua alat</a>
+      <a href="#" class="tab-link active" data-tab="setup">Proyek</a>
+      <a href="#" class="tab-link" data-tab="tugas">Tugas &amp; Bobot</a>
+      <a href="#" class="tab-link" data-tab="review">Peer Review</a>
+      <a href="#" class="tab-link" data-tab="laporan">Laporan</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>PeerFair</h1>
+    <p>Tugas kelompok jadi transparan: bebankan sub-tugas dengan bobot persentase, lacak bukti kerja, dan hasilkan laporan kontribusi yang bisa dilampirkan ke dosen.</p>
+  </div>
+
+  <!-- SETUP -->
+  <section id="tab-setup">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📁</span><h2>Proyek kelompok</h2></div>
+        <div class="field"><label class="label">Nama tugas / proyek</label><input class="input" id="p-nama" placeholder="Contoh: Makalah Sistem Informasi Manajemen"></div>
+        <div class="form-row">
+          <div class="field"><label class="label">Mata kuliah</label><input class="input" id="p-matkul" placeholder="Manajemen Strategi"></div>
+          <div class="field"><label class="label">Deadline</label><input class="input" type="date" id="p-deadline"></div>
+        </div>
+        <div class="field">
+          <label class="label">Anggota kelompok</label>
+          <div id="p-members" style="margin-bottom:8px"></div>
+          <div style="display:flex;gap:8px">
+            <input class="input" id="p-newmember" placeholder="Nama anggota">
+            <button class="btn ghost" id="p-addmember" style="flex:0 0 auto">+ Tambah</button>
+          </div>
+        </div>
+        <button class="btn" id="p-save">Simpan proyek</button>
+        <span class="small muted" id="p-saved" style="margin-left:10px"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">💡</span><h2>Cara kerja</h2></div>
+        <ol class="small muted" style="padding-left:18px;line-height:1.7;margin:0">
+          <li>Isi data proyek &amp; anggota (minimal 2 orang).</li>
+          <li>Bagi sub-tugas di tab <b>Tugas &amp; Bobot</b> — total bobot wajib 100%.</li>
+          <li>Setiap anggota menandai tugas selesai (check-in).</li>
+          <li>Isi <b>Peer Review</b> anonim untuk menilai rekan.</li>
+          <li>Buka <b>Laporan</b> untuk melihat kontribusi riil per anggota &amp; unduh bukti untuk dosen.</li>
+        </ol>
+        <hr class="sep">
+        <div class="small muted">Semua data disimpan lokal di browser ini (tidak diunggah ke server mana pun).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TUGAS -->
+  <section id="tab-tugas" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">⚖️</span><h2>Bagi sub-tugas</h2></div>
+        <div class="form-row">
+          <div class="field" style="grid-column:1/-1"><label class="label">Deskripsi tugas</label><input class="input" id="t-title" placeholder="Contoh: Menyusun Bab 2 (tinjauan pustaka)"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label class="label">Bobot (%)</label><input class="input" type="number" id="t-weight" min="1" max="100" value="10"></div>
+          <div class="field"><label class="label">PIC</label><select class="input" id="t-assignee"></select></div>
+        </div>
+        <button class="btn block" id="t-add">+ Tambahkan tugas</button>
+        <hr class="sep">
+        <div class="card-h" style="margin-bottom:6px"><span class="icon-chip">✅</span><h3 style="flex:1">Check-in progres</h3><span class="badge" id="t-totalweight">Total bobot: 0%</span></div>
+        <div id="t-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📊</span><h2>Distribusi beban</h2></div>
+        <div id="t-bars"><div class="empty">Belum ada tugas.</div></div>
+        <hr class="sep">
+        <div class="small muted">Jika total bobot belum 100%, laporan belum final. Bobot menentukan porsi nilai yang layak diterima tiap anggota.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="tab-review" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🕵️</span><h2>Penilaian sejawat anonim</h2></div>
+        <p class="small muted" style="margin-top:0">Setiap anggota menilai rekan lainnya. Hasil agregat hanya muncul setelah semua orang menilai (blind review).</p>
+        <div class="field"><label class="label">Saya adalah</label><select class="input" id="r-reviewer"></select></div>
+        <div id="r-form"></div>
+        <button class="btn block" id="r-submit" style="margin-top:12px">Kirim penilaian (anonim)</button>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🔒</span><h2>Hasil agregat</h2></div>
+        <div id="r-result"><div class="empty">Belum ada penilaian yang dapat ditampilkan.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="tab-laporan" style="display:none">
+    <div class="card no-print" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="badge accent">Bukti kontribusi</span>
+        <span class="small muted" style="flex:1">Laporan ini merangkum bobot tugas, status penyelesaian, dan hasil peer review — siap dicetak/diserahkan ke dosen.</span>
+        <button class="btn ghost sm" id="l-print">🖨 Print / PDF</button>
+        <button class="btn ghost sm" id="l-csv">⬇ CSV</button>
+      </div>
+    </div>
+    <div class="card" id="l-doc"></div>
+  </section>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ---------------- Tabs ---------------- */
+$$('.tab-link').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  $$('.tab-link').forEach(x => x.classList.toggle('active', x === a));
+  ['setup','tugas','review','laporan'].forEach(t => $('#tab-' + t).style.display = (t === a.dataset.tab) ? '' : 'none');
+  if (a.dataset.tab === 'laporan') renderReport();
+}));
+
+/* ---------------- State ---------------- */
+let P = store.get('pf.project', null);
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+function ensure() {
+  if (!P) P = { id: uid(), nama: '', matkul: '', deadline: '', members: [], tasks: [], reviews: [] };
+  if (!Array.isArray(P.members)) P.members = [];
+  if (!Array.isArray(P.tasks)) P.tasks = [];
+  if (!Array.isArray(P.reviews)) P.reviews = [];
+}
+ensure();
+
+function save() { store.set('pf.project', P); }
+
+/* ---------------- Setup ---------------- */
+function renderMembers() {
+  $('#p-members').innerHTML = P.members.length
+    ? P.members.map(m => `<span class="member-chip">${esc(m.name)}<button data-delmember="${m.id}" title="Hapus">✕</button></span>`).join('')
+    : '<span class="small muted">Belum ada anggota.</span>';
+  const opts = P.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  $('#t-assignee').innerHTML = opts || '<option value="">(tambah anggota dulu)</option>';
+  $('#r-reviewer').innerHTML = opts || '<option value="">(tambah anggota dulu)</option>';
+}
+function fillSetup() {
+  $('#p-nama').value = P.nama || '';
+  $('#p-matkul').value = P.matkul || '';
+  $('#p-deadline').value = P.deadline || '';
+  renderMembers();
+}
+$('#p-addmember').addEventListener('click', () => {
+  const name = $('#p-newmember').value.trim();
+  if (!name) return toast('Ketik nama anggota');
+  if (P.members.some(m => m.name.toLowerCase() === name.toLowerCase())) return toast('Nama sudah ada');
+  if (P.members.length >= 12) return toast('Maksimal 12 anggota');
+  P.members.push({ id: uid(), name });
+  $('#p-newmember').value = '';
+  save(); renderMembers(); renderTasks(); renderReviewForm();
+});
+$('#p-members').addEventListener('click', e => {
+  const b = e.target.closest('[data-delmember]');
+  if (!b) return;
+  if (!confirm('Hapus anggota ini? Tugas miliknya akan menjadi tanpa PIC.')) return;
+  const id = b.dataset.delmember;
+  P.members = P.members.filter(m => m.id !== id);
+  P.tasks.forEach(t => { if (t.assignee === id) t.assignee = ''; });
+  save(); renderMembers(); renderTasks(); renderReviewForm();
+});
+$('#p-save').addEventListener('click', () => {
+  P.nama = $('#p-nama').value.trim();
+  P.matkul = $('#p-matkul').value.trim();
+  P.deadline = $('#p-deadline').value;
+  if (!P.nama) return toast('Isi nama tugas dulu');
+  if (P.members.length < 2) return toast('Minimal 2 anggota');
+  save();
+  $('#p-saved').textContent = '✓ Tersimpan ' + new Date().toLocaleTimeString('id-ID');
+  toast('Proyek disimpan');
+});
+
+/* ---------------- Tasks ---------------- */
+function weightSum() { return P.tasks.reduce((s, t) => s + (+t.weight || 0), 0); }
+
+function renderTasks() {
+  if (!P.tasks.length) {
+    $('#t-list').innerHTML = '<div class="empty">Belum ada tugas. Tambahkan lewat form di samping.</div>';
+    $('#t-bars').innerHTML = '<div class="empty">Belum ada tugas.</div>';
+    $('#t-totalweight').textContent = 'Total bobot: 0%';
+    return;
+  }
+  const sum = weightSum();
+  const badge = $('#t-totalweight');
+  badge.textContent = 'Total bobot: ' + sum + '%';
+  badge.className = 'badge ' + (sum === 100 ? 'ok' : 'warn');
+
+  $('#t-list').innerHTML = P.tasks.map(t => {
+    const m = P.members.find(x => x.id === t.assignee);
+    return `<div class="task-row">
+      <div>${esc(t.title)}${t.done ? ' <span class="badge ok">selesai</span>' : ''}</div>
+      <span class="weight-pill small muted">${t.weight}%</span>
+      <span class="small">${m ? esc(m.name) : '<span class="muted">tanpa PIC</span>'}</span>
+      <label class="check" style="padding:0;justify-content:center"><input type="checkbox" data-done="${t.id}" ${t.done ? 'checked' : ''} title="Tandai selesai"></label>
+    </div>`;
+  }).join('') + '<button class="btn ghost sm" id="t-clear" style="margin-top:10px">Hapus semua tugas</button>';
+
+  const byMember = {};
+  P.members.forEach(m => byMember[m.id] = { name: m.name, total: 0, done: 0 });
+  P.tasks.forEach(t => {
+    if (!t.assignee || !byMember[t.assignee]) return;
+    byMember[t.assignee].total += (+t.weight || 0);
+    if (t.done) byMember[t.assignee].done += (+t.weight || 0);
+  });
+  const maxW = Math.max(1, ...Object.values(byMember).map(x => x.total));
+  $('#t-bars').innerHTML = Object.values(byMember).map(x => `
+    <div class="bar-row">
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(x.name)}">${esc(x.name)}</span>
+      <div class="bar"><i style="width:${(x.total / maxW * 100).toFixed(0)}%"></i></div>
+      <span class="small muted" style="text-align:right">${x.total}%</span>
+    </div>`).join('') +
+    `<div class="small muted" style="margin-top:8px">Beban tertinggi: ${Math.max(0, ...Object.values(byMember).map(x => x.total))}% · Rata-rata: ${(sum / Math.max(1, P.members.length)).toFixed(1)}%</div>`;
+}
+
+$('#t-add').addEventListener('click', () => {
+  const title = $('#t-title').value.trim();
+  const w = +$('#t-weight').value;
+  const assignee = $('#t-assignee').value;
+  if (!title) return toast('Isi deskripsi tugas');
+  if (!assignee) return toast('Pilih PIC (tambah anggota dulu)');
+  if (!(w > 0 && w <= 100)) return toast('Bobot harus 1–100');
+  P.tasks.push({ id: uid(), title, weight: w, assignee, done: false });
+  $('#t-title').value = '';
+  save(); renderTasks();
+  toast('Tugas ditambahkan (total ' + weightSum() + '%)');
+});
+$('#t-list').addEventListener('change', e => {
+  const id = e.target.dataset.done;
+  if (!id) return;
+  const t = P.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = e.target.checked;
+  t.doneAt = t.done ? new Date().toISOString() : null;
+  save(); renderTasks();
+});
+$('#t-list').addEventListener('click', e => {
+  if (e.target.id === 't-clear' && confirm('Hapus semua tugas?')) { P.tasks = []; save(); renderTasks(); }
+});
+
+/* ---------------- Peer review ---------------- */
+const DIM = [['kontribusi','Kontribusi kerja'],['komunikasi','Komunikasi tim'],['ketepatan','Ketepatan waktu']];
+let rating = {};
+
+function renderReviewForm() {
+  const reviewer = $('#r-reviewer').value;
+  const others = P.members.filter(m => m.id !== reviewer);
+  if (!others.length) { $('#r-form').innerHTML = '<div class="empty">Tambahkan minimal 2 anggota.</div>'; return; }
+  $('#r-form').innerHTML = others.map(m => `
+    <div class="card" style="padding:14px;margin-bottom:10px;box-shadow:none">
+      <div class="card-h" style="margin-bottom:8px"><span class="avatar">${esc(m.name[0] || '?')}</span><h3 style="font-size:13.5px">${esc(m.name)}</h3></div>
+      ${DIM.map(([key,label]) => `
+        <div style="display:flex;align-items:center;gap:10px;margin:7px 0">
+          <span class="small muted" style="width:120px">${label}</span>
+          <div class="stars" data-target="${m.id}" data-dim="${key}">
+            ${[1,2,3,4,5].map(n => `<button type="button" data-v="${n}" class="${((rating[m.id]||{})[key]||0) >= n ? 'on' : ''}">★</button>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+}
+$('#r-reviewer').addEventListener('change', () => { rating = {}; renderReviewForm(); });
+$('#r-form').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if (!b) return;
+  const wrap = b.closest('.stars');
+  const target = wrap.dataset.target, dim = wrap.dataset.dim;
+  rating[target] = rating[target] || {};
+  rating[target][dim] = +b.dataset.v;
+  $$('button', wrap).forEach(x => x.classList.toggle('on', +x.dataset.v <= +b.dataset.v));
+});
+$('#r-submit').addEventListener('click', () => {
+  const reviewer = $('#r-reviewer').value;
+  if (!reviewer) return toast('Pilih nama Anda');
+  const others = P.members.filter(m => m.id !== reviewer);
+  for (const m of others) {
+    const r = rating[m.id] || {};
+    if (!r.kontribusi || !r.komunikasi || !r.ketepatan) return toast('Lengkapi penilaian untuk ' + m.name);
+  }
+  others.forEach(m => {
+    const r = rating[m.id];
+    P.reviews = P.reviews.filter(x => !(x.reviewer === reviewer && x.target === m.id));
+    P.reviews.push({ reviewer, target: m.id, ...r, at: Date.now() });
+  });
+  save(); rating = {}; renderReviewForm(); renderAggregate();
+  toast('Penilaian terkirim');
+});
+
+function renderAggregate() {
+  const totalNeeded = P.members.length * Math.max(0, P.members.length - 1);
+  const done = P.reviews.length;
+  if (!done) { $('#r-result').innerHTML = '<div class="empty">Belum ada penilaian yang dapat ditampilkan.</div>'; return; }
+  const byTarget = {};
+  P.members.forEach(m => byTarget[m.id] = []);
+  P.reviews.forEach(r => { if (byTarget[r.target]) byTarget[r.target].push(r); });
+  const complete = P.members.every(m => byTarget[m.id].length >= P.members.length - 1);
+  if (!complete) {
+    $('#r-result').innerHTML = `<div class="empty">Penilaian masih berjalan (${done}/${totalNeeded}).<br><br>Hasil hanya terbuka setelah <b>semua anggota</b> menilai — supaya anonim &amp; adil.</div>`;
+    return;
+  }
+  $('#r-result').innerHTML = P.members.map(m => {
+    const rs = byTarget[m.id];
+    const avg = rs.reduce((s, r) => s + (r.kontribusi + r.komunikasi + r.ketepatan) / 3, 0) / rs.length;
+    return `<div class="bar-row">
+      <span>${esc(m.name)}</span>
+      <div class="bar ${avg >= 4 ? 'ok' : avg >= 3 ? '' : 'bad'}"><i style="width:${avg/5*100}%"></i></div>
+      <span class="small muted" style="text-align:right">${avg.toFixed(1)}</span>
+    </div>`;
+  }).join('') + `<div class="small muted" style="margin-top:8px">Skala 1–5 · rata-rata seluruh dimensi · ${done} penilaian terkumpul</div>`;
+}
+
+/* ---------------- Report ---------------- */
+function contributions() {
+  const sum = weightSum() || 1;
+  return P.members.map(m => {
+    const tasks = P.tasks.filter(t => t.assignee === m.id);
+    const w = tasks.reduce((s, t) => s + (+t.weight || 0), 0);
+    const doneW = tasks.filter(t => t.done).reduce((s, t) => s + (+t.weight || 0), 0);
+    const rs = P.reviews.filter(r => r.target === m.id);
+    const peer = rs.length ? rs.reduce((s, r) => s + (r.kontribusi + r.komunikasi + r.ketepatan) / 3, 0) / rs.length : null;
+    const fair = 100 / Math.max(1, P.members.length);
+    let status = 'Seimbang', cls = 'ok';
+    if (w === 0) { status = 'Tanpa beban tugas'; cls = 'bad'; }
+    else if (w < fair * 0.5) { status = 'Berisiko free rider'; cls = 'bad'; }
+    else if (w < fair * 0.75) { status = 'Beban di bawah rata-rata'; cls = 'warn'; }
+    if (w > 0 && doneW === 0 && tasks.length) { status = 'Belum ada bukti kerja'; cls = 'bad'; }
+    return { m, tasks, w, doneW, peer, pct: (w / sum * 100), status, cls };
+  });
+}
+
+function renderReport() {
+  const sum = weightSum();
+  const rows = contributions();
+  const riskCount = rows.filter(r => r.cls === 'bad').length;
+  $('#l-doc').innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:20px">Laporan Kontribusi Kelompok</h2>
+        <div class="muted small">${esc(P.nama || 'Belum ada nama proyek')}${P.matkul ? ' · ' + esc(P.matkul) : ''}${P.deadline ? ' · tenggat ' + fmtDate(P.deadline) : ''}</div>
+      </div>
+      <span class="badge ${sum === 100 ? 'ok' : 'warn'}">Total bobot ${sum}%</span>
+    </div>
+    <hr class="sep">
+    ${rows.length ? `
+    <table class="table">
+      <thead><tr><th>Anggota</th><th>Bobot</th><th>Tugas (selesai/total)</th><th>Bukti kerja</th><th>Peer review</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(r => `
+        <tr>
+          <td>${esc(r.m.name)}</td>
+          <td class="weight-pill">${r.w}%</td>
+          <td>${r.tasks.filter(t => t.done).length}/${r.tasks.length}</td>
+          <td><div class="progress" style="min-width:90px"><i style="width:${r.w ? (r.doneW / r.w * 100) : 0}%"></i></div><span class="tiny muted">${r.w ? Math.round(r.doneW / r.w * 100) : 0}% bobot selesai</span></td>
+          <td>${r.peer ? r.peer.toFixed(1) + ' / 5' : '<span class="muted">—</span>'}</td>
+          <td><span class="badge ${r.cls}">${r.status}</span></td>
+        </tr>`).join('')}</tbody>
+    </table>` : '<div class="empty">Belum ada data anggota/tugas.</div>'}
+    <hr class="sep">
+    <div class="grid g3">
+      <div class="stat"><div class="k">Anggota</div><div class="v">${P.members.length}</div><div class="d">orang</div></div>
+      <div class="stat"><div class="k">Sub-tugas</div><div class="v">${P.tasks.length}</div><div class="d">${P.tasks.filter(t => t.done).length} selesai</div></div>
+      <div class="stat"><div class="k">Perlu perhatian</div><div class="v" style="color:${riskCount ? 'var(--bad)' : 'var(--ok)'}">${riskCount}</div><div class="d">anggota berisiko</div></div>
+    </div>
+    <p class="tiny muted" style="margin:16px 0 0">Dibuat otomatis oleh PeerFair · ${new Date().toLocaleString('id-ID')} · data berasal dari check-in mandiri dan penilaian sejawat anonim.</p>
+    <div style="display:flex;justify-content:space-between;margin-top:28px;font-size:13px;text-align:center">
+      <div style="width:45%">Ketua Kelompok,<br><br><br>(....................)</div>
+      <div style="width:45%">Dosen Pengampu,<br><br><br>(....................)</div>
+    </div>`;
+  $('#l-doc').dataset.ready = '1';
+}
+
+$('#l-print').addEventListener('click', () => { renderReport(); setTimeout(() => window.print(), 150); });
+$('#l-csv').addEventListener('click', () => {
+  const rows = contributions();
+  if (!rows.length) return toast('Belum ada data');
+  const head = 'Anggota,Bobot(%),Tugas Selesai,Total Tugas,Bukti Kerja(%),Peer Review,Status';
+  const body = rows.map(r => [
+    '"' + r.m.name.replace(/"/g, '""') + '"', r.w,
+    r.tasks.filter(t => t.done).length, r.tasks.length,
+    r.w ? Math.round(r.doneW / r.w * 100) : 0,
+    r.peer ? r.peer.toFixed(1) : '', '"' + r.status + '"'
+  ].join(',')).join('\n');
+  download((P.nama || 'laporan-kontribusi').replace(/\s+/g, '-') + '.csv', head + '\n' + body, 'text/csv');
+  toast('CSV diunduh');
+});
+
+/* ---------------- Init ---------------- */
+fillSetup();
+renderTasks();
+renderReviewForm();
+renderAggregate();
+renderReport();
+</script>
+</body>
+</html>

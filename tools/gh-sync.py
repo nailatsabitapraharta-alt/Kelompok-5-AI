@@ -16,8 +16,9 @@ import time
 REPO = "nailatsabitapraharta-alt/Kelompok-5-AI"
 BRANCH = "main"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXCLUDE_DIRS = {".git", "node_modules", "__pycache__"}
-EXCLUDE_FILES = {".DS_Store"}
+EXCLUDE_DIRS = {".git", "node_modules", "__pycache__",
+                "skripsiflow", "peerfair", "anakkos", "gradpath", "campusmind", "assets"}
+EXCLUDE_FILES = {".DS_Store", "index.html"}
 
 
 def gh(method, path, payload=None):

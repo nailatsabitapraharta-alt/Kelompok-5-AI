@@ -80,10 +80,17 @@
 
 <script src="auth.js"></script>
 <script>
-  if (SFAuth.session()) location.replace('index.html');
+  const rawNext = new URLSearchParams(location.search).get('next');
+  const NEXT = (rawNext && /^[\w.-]+\.html(\?[^#]*)?$/.test(rawNext)) ? rawNext : 'index.html';
+  if (SFAuth.session()) location.replace(NEXT);
 
   const $ = s => document.querySelector(s);
   const err = $('#err'), ok = $('#ok'), btn = $('#submit');
+
+  if (NEXT !== 'index.html') {
+    const loginLink = document.querySelector('.auth-foot a[href="login.html"]');
+    if (loginLink) loginLink.href = 'login.html?next=' + encodeURIComponent(NEXT);
+  }
 
   $('#toggle').addEventListener('click', () => {
     const pw = $('#password');
@@ -127,7 +134,7 @@
 
     if (!res.ok) { err.textContent = res.error; err.classList.add('show'); return; }
     ok.textContent = 'Akun berhasil dibuat! Mengalihkan…'; ok.classList.add('show');
-    setTimeout(() => location.replace('index.html'), 500);
+    setTimeout(() => location.replace(NEXT), 500);
   });
 </script>
 </body>

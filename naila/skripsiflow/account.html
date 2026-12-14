@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akun Saya — SkripsiFlow</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="auth.js"></script>
+<script src="plan.js"></script>
+<script>SFAuth.guard('login.html?next=' + encodeURIComponent('account.html'));</script>
+<style>
+  .acct-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start}
+  @media(max-width:900px){.acct-grid{grid-template-columns:1fr}}
+  .plan-hero{border-radius:18px;padding:22px;border:1px solid var(--line);position:relative;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)),var(--panel)}
+  .plan-hero.pro{border-color:rgba(139,92,246,.5);background:
+    radial-gradient(500px 220px at 100% 0%,rgba(139,92,246,.25),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--panel)}
+  .plan-hero .ph-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .plan-hero .ph-name{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--accent-2)}
+  .plan-hero .ph-tier{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0 2px}
+  .plan-hero .ph-sub{font-size:13px;color:var(--muted)}
+  .ph-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .days-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ok);
+    background:var(--ok-soft);border:1px solid rgba(16,185,129,.3);padding:6px 11px;border-radius:999px}
+  .days-pill.warn{color:var(--warn);background:var(--warn-soft);border-color:rgba(245,158,11,.3)}
+  .usage-row{display:grid;grid-template-columns:150px 1fr 86px;gap:12px;align-items:center;margin:14px 0;font-size:13px}
+  @media(max-width:520px){.usage-row{grid-template-columns:110px 1fr;}.usage-row .uv{grid-column:2;text-align:right;margin-top:-6px}}
+  .usage-row .un{color:var(--muted)}
+  .usage-row .uv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;font-size:12.5px}
+  .lic-row{display:flex;gap:8px}
+  .lic-row .input{flex:1;text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
+  .alert{display:none;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.5}
+  .alert.show{display:block}
+  .alert.ok{background:var(--ok-soft);border:1px solid rgba(16,185,129,.35);color:#a7f3d0}
+  .alert.err{background:var(--bad-soft);border:1px solid rgba(239,68,68,.35);color:#fecaca}
+  .code-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:7px;padding:5px 8px;margin:3px 4px 0 0;cursor:pointer}
+  .code-chip:hover{border-color:var(--accent);color:var(--accent-2)}
+  .tx-amount{font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</head>
+<body data-accent="violet">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+      <span class="logo">S</span>
+      <span>SkripsiFlow<small>Akun &amp; langganan</small></span>
+    </a>
+    <div class="spacer"></div>
+    <nav class="topnav">
+      <a href="index.html">Aplikasi</a>
+      <a href="pricing.html">Harga</a>
+      <a href="account.html" class="active">Akun saya</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="badge accent" id="planbadge">FREE</span>
+      <button class="btn ghost sm" id="logout">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>Akun saya</h1>
+    <p id="acct-sub">Kelola paket, pantau pemakaian, dan aktivasi kode lisensi.</p>
+  </div>
+
+  <div class="acct-grid">
+    <!-- KIRI -->
+    <div>
+      <!-- Kartu paket -->
+      <div class="plan-hero" id="planhero">
+        <div class="ph-top">
+          <div style="flex:1;min-width:200px">
+            <div class="ph-name" id="ph-name">Paket saat ini</div>
+            <div class="ph-tier" id="ph-tier">Free</div>
+            <div class="ph-sub" id="ph-sub">10 micro-task · 3 sitasi · 1 ekspor Berita Acara</div>
+          </div>
+          <div id="ph-pill"></div>
+        </div>
+
+        <div class="progress" style="margin:18px 0 6px"><i id="ph-bar" style="width:0%"></i></div>
+        <div class="small muted" id="ph-expiry">Tidak ada masa aktif</div>
+
+        <div class="ph-actions" id="ph-actions"></div>
+      </div>
+
+      <!-- Pemakaian -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-h"><span class="icon-chip">📊</span><h2>Pemakaian fitur</h2></div>
+        <div id="usage"></div>
+        <p class="tiny muted" style="margin:12px 0 0">Batas berlaku pada paket Free. Paket Pro membuka semuanya tanpa batas.</p>
+      </div>
+
+      <!-- Riwayat transaksi -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-h">
+          <span class="icon-chip">🧾</span>
+          <div style="flex:1"><h2>Riwayat transaksi</h2><div class="sub">Semua transaksi adalah simulasi</div></div>
+          <span class="badge" id="tx-count">0</span>
+        </div>
+        <div id="tx-list"></div>
+      </div>
+    </div>
+
+    <!-- KANAN -->
+    <div>
+      <!-- Lisensi -->
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🔑</span><h2>Aktivasi kode lisensi</h2></div>
+        <p class="small muted" style="margin-top:0;line-height:1.55">Punya kode dari pembelian massal kampus atau pembelian manual? Masukkan di sini.</p>
+        <div class="lic-row">
+          <input class="input" id="lic-code" placeholder="SKRIPSI-XXXX" autocomplete="off">
+          <button class="btn" id="lic-btn" type="button">Aktifkan</button>
+        </div>
+        <div class="alert" id="lic-alert"></div>
+
+        <hr class="sep">
+        <div class="tiny muted" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px">Kode demo (klik untuk menyalin)</div>
+        <div id="demo-codes"></div>
+        <p class="tiny muted" style="margin:10px 0 0;line-height:1.55">Setiap kode hanya bisa dipakai sekali per akun.</p>
+      </div>
+
+      <!-- Info -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-h"><span class="icon-chip">ℹ️</span><h2>Tentang demo ini</h2></div>
+        <ul class="small muted" style="margin:0;padding-left:18px;line-height:1.7">
+          <li>Status paket tersimpan di <b>localStorage</b> browser ini.</li>
+          <li>Tidak ada server pembayaran; semua transaksi fiktif.</li>
+          <li>Akun &amp; paket tidak berpindah antar perangkat.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(() => {
+  const s = SFAuth.session();
+  if (!s) return;
+
+  $('#acct-sub').textContent = 'Masuk sebagai ' + s.email + ' · kelola paket dan lisensi di sini.';
+  $('#logout').addEventListener('click', () => {
+    if (confirm('Keluar dari akun ' + s.name + '?')) SFAuth.logout();
+  });
+
+  const DEMO_CODES = ['SKRIPSI-DEMO', 'SKRIPSI-PRO-1BLN', 'KAMPUS5-2026'];
+
+  function renderPlan() {
+    const pro = SFPlan.isPro();
+    const cur = SFPlan.current();
+    const badge = $('#planbadge');
+    badge.textContent = pro ? '⭐ PRO' : 'FREE';
+    badge.className = 'badge ' + (pro ? 'ok' : 'accent');
+
+    const hero = $('#planhero');
+    hero.classList.toggle('pro', pro);
+
+    if (pro) {
+      $('#ph-name').textContent = 'Paket aktif';
+      $('#ph-tier').textContent = 'Pro';
+      $('#ph-sub').textContent = 'Semua fitur terbuka — roadmap penuh, sitasi & Berita Acara tanpa batas.';
+      const left = SFPlan.daysLeft();
+      $('#ph-pill').innerHTML = '<span class="days-pill ' + (left <= 3 ? 'warn' : '') + '">' + left + ' hari lagi</span>';
+      $('#ph-expiry').textContent = 'Aktif sampai ' + fmtDate(cur.expiresAt);
+      const total = Math.max(1, (cur.expiresAt - (cur.since || Date.now())) / 86400000);
+      const used = Math.max(0, total - left);
+      const pct = Math.min(100, Math.max(0, Math.round(used / total * 100)));
+      $('#ph-bar').style.width = pct + '%';
+      $('#ph-actions').innerHTML =
+        '<a class="btn" href="checkout.html?plan=monthly">Perpanjang 1 bulan</a>' +
+        '<a class="btn ghost" href="checkout.html?plan=semester">Perpanjang 6 bulan</a>';
+    } else {
+      $('#ph-name').textContent = 'Paket saat ini';
+      $('#ph-tier').textContent = 'Free';
+      const expired = cur.lastOrder && cur.since;
+      $('#ph-sub').textContent = '10 micro-task · 3 sitasi · 1 ekspor Berita Acara';
+      $('#ph-pill').innerHTML = expired
+        ? '<span class="days-pill warn">Masa Pro berakhir</span>'
+        : '<span class="days-pill warn">Paket gratis</span>';
+      $('#ph-expiry').textContent = expired ? 'Paket Pro terakhir sudah berakhir — data kamu tetap aman.' : 'Tidak ada masa aktif. Upgrade kapan saja.';
+      $('#ph-bar').style.width = '0%';
+      $('#ph-actions').innerHTML =
+        '<a class="btn" href="checkout.html?plan=semester">Upgrade ke Pro →</a>' +
+        (SFPlan.trialAvailable() ? '<button class="btn ghost" id="trialbtn">Coba trial 7 hari</button>' : '') +
+        '<a class="btn ghost" href="pricing.html">Lihat harga</a>';
+      if (SFPlan.trialAvailable()) {
+        $('#trialbtn').addEventListener('click', () => {
+          if (!confirm('Aktifkan trial Pro 7 hari? Trial hanya bisa dipakai sekali per akun.')) return;
+          const r = SFPlan.startTrial();
+          if (!r.ok) return toast(r.error);
+          toast('Trial Pro 7 hari aktif');
+          renderAll();
+        });
+      }
+    }
+  }
+
+  function usageRow(name, used, limit) {
+    const unlimited = !isFinite(limit);
+    const pct = unlimited ? 100 : Math.min(100, Math.round(used / Math.max(1, limit) * 100));
+    const tone = unlimited ? 'ok' : (pct >= 100 ? 'bad' : (pct >= 75 ? 'warn' : ''));
+    const label = unlimited ? (used ? used + ' · tanpa batas' : 'Tanpa batas') : used + ' / ' + limit;
+    return '<div class="usage-row"><span class="un">' + name + '</span>' +
+      '<span class="bar ' + tone + '"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="uv">' + label + '</span></div>';
+  }
+
+  function renderUsage() {
+    const u = SFPlan.usage();
+    const lim = SFPlan.limits();
+    const tasksShown = u.tasks ? Math.min(u.tasks, lim.tasks) : 0;
+    let html = '';
+    html += usageRow('Micro-task terbuka', tasksShown, lim.tasks);
+    html += usageRow('Sitasi tersimpan', u.citations, lim.citations);
+    html += usageRow('Ekspor Berita Acara', u.berita, lim.berita);
+    $('#usage').innerHTML = html;
+  }
+
+  function renderTx() {
+    const list = SFPlan.txs();
+    $('#tx-count').textContent = list.length + ' transaksi';
+    if (!list.length) {
+      $('#tx-list').innerHTML = '<div class="empty">Belum ada transaksi. Mulai dengan upgrade atau aktivasi kode lisensi.</div>';
+      return;
+    }
+    const rows = list.map(t => {
+      const amount = t.amount > 0 ? rupiah(t.amount) : 'Gratis';
+      const badge = t.status === 'success' ? '<span class="badge ok">Berhasil</span>' : '<span class="badge warn">' + esc(t.status) + '</span>';
+      return '<tr>' +
+        '<td><div style="font-weight:600">' + esc(t.desc) + '</div>' +
+        '<div class="tiny muted">' + esc(t.orderId || '-') + ' · ' + esc(t.method || '-') + '</div></td>' +
+        '<td class="tiny muted" style="white-space:nowrap">' + fmtDate(t.at) + '</td>' +
+        '<td class="tx-amount">' + amount + '</td>' +
+        '<td>' + badge + '</td></tr>';
+    }).join('');
+    const total = list.filter(t => t.amount > 0).reduce((n, t) => n + t.amount, 0);
+    $('#tx-list').innerHTML =
+      '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Transaksi</th><th>Tanggal</th><th>Nominal</th><th>Status</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div>' +
+      '<div class="small muted" style="margin-top:10px;text-align:right">Total pembayaran simulasi: <b style="color:var(--text)">' + rupiah(total) + '</b></div>';
+  }
+
+  function renderCodes() {
+    const used = SFPlan.usedCodes();
+    $('#demo-codes').innerHTML = DEMO_CODES.map(c => {
+      const isUsed = used.includes(c);
+      return '<span class="code-chip" data-code="' + c + '" title="Klik untuk menyalin" style="' + (isUsed ? 'opacity:.45;text-decoration:line-through' : '') + '">' +
+        (isUsed ? '✓ ' : '') + c + ' <span style="color:var(--muted2)">· ' + SFPlan.CODES[c].label + '</span></span>';
+    }).join('');
+    $$('#demo-codes .code-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        $('#lic-code').value = chip.dataset.code;
+        copyText(chip.dataset.code);
+      });
+    });
+  }
+
+  function renderAll() {
+    renderPlan();
+    renderUsage();
+    renderTx();
+    renderCodes();
+  }
+
+  $('#lic-btn').addEventListener('click', () => {
+    const alert = $('#lic-alert');
+    alert.className = 'alert';
+    const res = SFPlan.redeem($('#lic-code').value);
+    if (!res.ok) {
+      alert.textContent = res.error;
+      alert.classList.add('show', 'err');
+      return;
+    }
+    alert.textContent = '✓ Kode berhasil diaktifkan: ' + res.label + '. Pro aktif sampai ' + fmtDate(res.expiresAt) + '.';
+    alert.classList.add('show', 'ok');
+    $('#lic-code').value = '';
+    renderAll();
+    toast('Lisensi diaktifkan');
+  });
+  $('#lic-code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#lic-btn').click(); } });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -64,11 +64,19 @@
 
 <script src="auth.js"></script>
 <script>
-  // Sudah login? langsung ke aplikasi
-  if (SFAuth.session()) location.replace('index.html');
+  // Halaman tujuan setelah login (hanya relatif, aman)
+  const rawNext = new URLSearchParams(location.search).get('next');
+  const NEXT = (rawNext && /^[\w.-]+\.html(\?[^#]*)?$/.test(rawNext)) ? rawNext : 'index.html';
+  if (SFAuth.session()) location.replace(NEXT);
 
   const $ = s => document.querySelector(s);
   const err = $('#err'), ok = $('#ok'), btn = $('#submit');
+
+  // Teruskan ?next= ke halaman daftar
+  if (NEXT !== 'index.html') {
+    const regLink = document.querySelector('.auth-foot a[href="register.html"]');
+    if (regLink) regLink.href = 'register.html?next=' + encodeURIComponent(NEXT);
+  }
 
   $('#toggle').addEventListener('click', () => {
     const pw = $('#password');
@@ -90,7 +98,7 @@
 
     if (!res.ok) { err.textContent = res.error; err.classList.add('show'); return; }
     ok.textContent = 'Berhasil masuk. Mengalihkan…'; ok.classList.add('show');
-    setTimeout(() => location.replace('index.html'), 350);
+    setTimeout(() => location.replace(NEXT), 350);
   });
 </script>
 </body>

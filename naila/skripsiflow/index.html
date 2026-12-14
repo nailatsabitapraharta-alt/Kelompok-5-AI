@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 <script src="auth.js"></script>
 <script>SFAuth.guard();</script>
+<script src="plan.js"></script>
 <style>
   .phase-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent-2);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em}
   .phase-title .line{flex:1;height:1px;background:var(--line)}
@@ -18,6 +19,19 @@
   .kop{text-align:center;border-bottom:3px double var(--line2);padding-bottom:10px;margin-bottom:16px}
   .kop .t{font-weight:800;letter-spacing:.03em;font-size:15px}
   @media print{.paper-doc{color:#000}.kop{border-color:#000}}
+  .plan-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-radius:14px;padding:13px 16px;margin-bottom:18px;
+    border:1px solid rgba(139,92,246,.3);background:linear-gradient(90deg,var(--accent-soft),rgba(139,92,246,.03))}
+  .plan-banner.pro{border-color:rgba(16,185,129,.28);background:linear-gradient(90deg,var(--ok-soft),rgba(16,185,129,.03))}
+  .plan-banner .pb-t{font-weight:700;font-size:13.5px}
+  .plan-banner .pb-s{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .locked-box{border:1px dashed var(--line2);border-radius:12px;padding:20px 16px;text-align:center;margin-top:12px;
+    background:linear-gradient(180deg,rgba(139,92,246,.08),transparent)}
+  .locked-box .lb-ic{font-size:26px;margin-bottom:6px}
+  .locked-box .lb-t{font-weight:700;font-size:14px;margin-bottom:4px}
+  .locked-box .lb-s{font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.55}
+  .quota-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+  .quota-line b{color:var(--text)}
+  .quota-line.full b{color:var(--warn)}
 </style>
 </head>
 <body data-accent="violet">
@@ -27,6 +41,7 @@
     <div class="brand"><span class="logo">S</span><span>SkripsiFlow<small>Milestone &amp; bimbingan skripsi</small></span></div>
     <div class="spacer"></div>
     <div id="userbox" style="display:none;align-items:center;gap:8px">
+      <span class="badge" id="planbadge" title="Paket aktif">FREE</span>
       <span class="badge accent" id="username" title="Akun aktif"></span>
       <button class="btn ghost sm" id="logout">Keluar</button>
     </div>
@@ -36,6 +51,8 @@
       <a href="#" class="tab-link" data-tab="berita">Berita Acara</a>
       <a href="#" class="tab-link" data-tab="sitasi">Sitasi</a>
       <a href="#" class="tab-link" data-tab="paper">Ringkas Paper</a>
+      <a href="pricing.html">Harga</a>
+      <a href="account.html">Akun</a>
     </nav>
   </div>
 </header>
@@ -45,6 +62,8 @@
     <h1>SkripsiFlow</h1>
     <p>Pecah skripsi menjadi 40 micro-task terukur, catat bimbingan jadi Berita Acara resmi 1-klik, dan susun sitasi tanpa pusing format. Data tersimpan di perangkat Anda.</p>
   </div>
+
+  <div id="plan-banner"></div>
 
   <!-- ============ TAB: MILESTONE ============ -->
   <section id="tab-milestone">
@@ -94,6 +113,7 @@
         </div>
         <button class="btn" id="ba-generate">Buat dokumen</button>
         <button class="btn ghost" id="ba-print">🖨 Print / PDF</button>
+        <div class="quota-line" id="ba-quota"></div>
       </div>
 
       <div class="card">
@@ -133,6 +153,8 @@
         <div class="card-h"><span class="icon-chip">✍️</span><h2>Hasil</h2></div>
         <div id="cit-out"><div class="empty">Belum ada sitasi.</div></div>
         <button class="btn ghost sm" id="cit-save" style="margin-top:10px">💾 Simpan ke daftar pustaka lokal</button>
+        <button class="btn ghost sm" id="cit-export" style="margin-top:10px">⬇ Ekspor daftar pustaka <span class="tiny" style="opacity:.75">(Pro)</span></button>
+        <div class="quota-line" id="cit-quota"></div>
         <div id="cit-list" style="margin-top:14px"></div>
       </div>
     </div>
@@ -160,7 +182,7 @@
 
 <script src="../assets/app.js"></script>
 <script>
-/* ---------------- Akun ---------------- */
+/* ---------------- Akun & paket ---------------- */
 (() => {
   const s = SFAuth.session();
   if (s) {
@@ -170,6 +192,38 @@
   $('#logout').addEventListener('click', () => {
     if (confirm('Keluar dari akun ' + (s ? s.name : '') + '?')) SFAuth.logout();
   });
+
+  function renderPlanChrome() {
+    const pro = SFPlan.isPro();
+    const badge = $('#planbadge');
+    badge.textContent = pro ? '⭐ PRO' : 'FREE';
+    badge.className = 'badge ' + (pro ? 'ok' : '');
+    badge.title = pro ? 'Pro aktif sampai ' + fmtDate(SFPlan.current().expiresAt) : 'Paket gratis';
+
+    const b = $('#plan-banner');
+    if (pro) {
+      const p = SFPlan.current();
+      b.innerHTML = `<div class="plan-banner pro">
+        <span style="font-size:18px">⭐</span>
+        <div style="flex:1;min-width:190px">
+          <div class="pb-t">Paket Pro aktif</div>
+          <div class="pb-s">Semua fitur terbuka · ${SFPlan.daysLeft()} hari lagi (s/d ${esc(fmtDate(p.expiresAt))})</div>
+        </div>
+        <a class="btn ghost sm" href="account.html">Kelola langganan</a>
+      </div>`;
+    } else {
+      b.innerHTML = `<div class="plan-banner">
+        <span style="font-size:18px">🔒</span>
+        <div style="flex:1;min-width:190px">
+          <div class="pb-t">Kamu memakai paket Free</div>
+          <div class="pb-s">10 dari 40 micro-task · 3 sitasi · 1 ekspor Berita Acara. Upgrade untuk membuka semuanya.</div>
+        </div>
+        <a class="btn sm" href="pricing.html">Upgrade ke Pro</a>
+        <a class="btn ghost sm" href="account.html">Akun</a>
+      </div>`;
+    }
+  }
+  renderPlanChrome();
 })();
 </script>
 <script>
@@ -238,11 +292,14 @@ function renderMilestone() {
   const pct = Math.round(done / ms.tasks.length * 100);
   $('#ms-bar').style.width = pct + '%';
   $('#ms-pct').textContent = pct + '%';
-  $('#ms-count').textContent = done + ' dari ' + ms.tasks.length + ' tugas selesai';
+  $('#ms-count').textContent = done + ' dari ' + ms.tasks.length + ' tugas selesai' +
+    (SFPlan.isPro() ? '' : ' · ' + Math.min(ms.tasks.length, SFPlan.limits().tasks) + ' terbuka di paket Free');
 
   const today = todayISO();
+  const lim = SFPlan.limits().tasks;
+  const visible = ms.tasks.slice(0, lim);
   let html = '', lastPhase = '';
-  ms.tasks.forEach(t => {
+  visible.forEach(t => {
     if (t.phase !== lastPhase) {
       html += `<div class="phase-title">${esc(t.phase)} <span class="line"></span></div>`;
       lastPhase = t.phase;
@@ -256,6 +313,15 @@ function renderMilestone() {
       <span class="badge ${late ? 'bad' : (t.done ? 'ok' : '')}" style="white-space:nowrap">${late ? '⚠ ' : ''}${fmtDate(t.due)}</span>
     </div>`;
   });
+  if (visible.length < ms.tasks.length) {
+    const locked = ms.tasks.length - visible.length;
+    html += `<div class="locked-box">
+      <div class="lb-ic">🔒</div>
+      <div class="lb-t">${locked} micro-task lainnya terkunci</div>
+      <div class="lb-s">Paket Free hanya menampilkan ${lim} tugas pertama. Upgrade ke Pro untuk membuka roadmap lengkap ${ms.tasks.length} tugas beserta progresnya.</div>
+      <a class="btn sm" href="pricing.html">Upgrade ke Pro →</a>
+    </div>`;
+  }
   $('#ms-list').innerHTML = html;
 }
 
@@ -268,7 +334,8 @@ $('#ms-generate').addEventListener('click', () => {
   ms = { topik, target, nama, tasks: buildTasks(topik, target) };
   store.set('sf.ms', ms);
   renderMilestone();
-  toast('Roadmap 40 micro-task dibuat');
+  const lim = SFPlan.limits().tasks;
+  toast(SFPlan.isPro() ? 'Roadmap 40 micro-task dibuat' : 'Roadmap dibuat — ' + (ms.tasks.length - lim) + ' tugas terkunci di paket Free');
 });
 
 $('#ms-reset').addEventListener('click', () => {
@@ -328,8 +395,43 @@ function buildBerita() {
     </table>`;
   store.set('sf.lastBerita', d);
 }
+function renderBeritaQuota() {
+  const el = $('#ba-quota');
+  if (!el) return;
+  if (SFPlan.isPro()) {
+    el.className = 'quota-line';
+    el.innerHTML = '<span class="badge ok">⭐ PRO · ekspor Berita Acara tanpa batas</span>';
+    return;
+  }
+  const used = Number(store.get('sf.beritaPrint', 0)) || 0;
+  const lim = SFPlan.limits().berita;
+  const full = used >= lim;
+  el.className = 'quota-line' + (full ? ' full' : '');
+  el.innerHTML = '<span>Kuota ekspor (print/PDF): <b>' + Math.min(used, lim) + '/' + lim + '</b></span>' +
+    (full ? '<a href="pricing.html">Upgrade untuk ekspor lagi →</a>' : '<span class="muted">· pratinjau tetap gratis</span>');
+}
+
 $('#ba-generate').addEventListener('click', () => { buildBerita(); toast('Dokumen dibuat'); });
-$('#ba-print').addEventListener('click', () => { buildBerita(); setTimeout(() => window.print(), 150); });
+
+$('#ba-print').addEventListener('click', () => {
+  if (!SFPlan.isPro()) {
+    const used = Number(store.get('sf.beritaPrint', 0)) || 0;
+    const lim = SFPlan.limits().berita;
+    if (used >= lim) {
+      toast('Kuota ekspor Berita Acara habis — upgrade ke Pro');
+      renderBeritaQuota();
+      const link = document.querySelector('#ba-quota a');
+      if (link) link.focus();
+      return;
+    }
+    store.set('sf.beritaPrint', used + 1);
+    renderBeritaQuota();
+  }
+  buildBerita();
+  setTimeout(() => window.print(), 150);
+});
+
+renderBeritaQuota();
 if (store.get('sf.lastBerita', null)) { /* biarkan kosong, form manual */ }
 
 /* ---------------- Sitasi ---------------- */
@@ -403,6 +505,22 @@ $('#cit-copyall').addEventListener('click', () => {
   copyText(lastCitations.map(c => c.label + ':\n' + c.text).join('\n\n'));
 });
 
+function renderCiteQuota() {
+  const el = $('#cit-quota');
+  if (!el) return;
+  const list = store.get('sf.cites', []);
+  if (SFPlan.isPro()) {
+    el.className = 'quota-line';
+    el.innerHTML = '<span class="badge ok">⭐ PRO · sitasi tanpa batas</span>';
+    return;
+  }
+  const lim = SFPlan.limits().citations;
+  const full = list.length >= lim;
+  el.className = 'quota-line' + (full ? ' full' : '');
+  el.innerHTML = '<span>Sitasi tersimpan: <b>' + list.length + '/' + lim + '</b></span>' +
+    (full ? '<a href="pricing.html">Batas Free — upgrade ke Pro →</a>' : '');
+}
+
 function renderCiteList() {
   const list = store.get('sf.cites', []);
   $('#cit-list').innerHTML = list.length
@@ -410,14 +528,29 @@ function renderCiteList() {
       list.map((c,i) => `<div class="item"><span class="t">${esc(c)}</span><button class="btn ghost sm" data-delcite="${i}">✕</button></div>`).join('') +
       `<button class="btn ghost sm" id="cit-clearlist" style="margin-top:8px">Kosongkan</button>`
     : '';
+  renderCiteQuota();
 }
 $('#cit-save').addEventListener('click', () => {
   if (!lastCitations.length) return toast('Generate dulu');
   const list = store.get('sf.cites', []);
+  if (!SFPlan.isPro() && list.length >= SFPlan.limits().citations) {
+    toast('Batas 3 sitasi paket Free — upgrade ke Pro');
+    renderCiteQuota();
+    return;
+  }
   list.push(lastCitations[0].text);
   store.set('sf.cites', list);
   renderCiteList();
   toast('Ditambahkan ke daftar pustaka');
+});
+$('#cit-export').addEventListener('click', () => {
+  if (!SFPlan.isPro()) return toast('Ekspor daftar pustaka khusus paket Pro');
+  const list = store.get('sf.cites', []);
+  if (!list.length) return toast('Daftar pustaka masih kosong');
+  download('daftar-pustaka-skripsiflow.txt',
+    'DAFTAR PUSTAKA\n' + '='.repeat(40) + '\n\n' +
+    list.map((c, i) => (i + 1) + '. ' + c).join('\n\n') + '\n',
+    'text/plain');
 });
 $('#cit-list').addEventListener('click', e => {
   const del = e.target.closest('[data-delcite]');

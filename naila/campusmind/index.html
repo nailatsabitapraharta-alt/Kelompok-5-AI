@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusMind — Ruang Aman &amp; Triase Kesehatan Mental</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .moods{display:flex;gap:10px;flex-wrap:wrap}
+  .mood-btn{flex:1;min-width:88px;background:var(--panel2);border:2px solid var(--line2);border-radius:14px;padding:14px 8px;cursor:pointer;font-family:inherit;color:var(--text);text-align:center;transition:all .15s}
+  .mood-btn:hover{border-color:var(--accent)}
+  .mood-btn.on{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-2px)}
+  .mood-btn .e{font-size:24px;display:block;margin-bottom:4px}
+  .mood-btn .l{font-size:11.5px;color:var(--muted)}
+  .mood-chart{display:flex;gap:5px;align-items:flex-end;height:110px;padding:8px 0}
+  .mood-chart .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+  .mood-chart .d i{display:block;width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--accent-2),var(--accent));min-height:4px}
+  .mood-chart .d span{font-size:9px;color:var(--muted2)}
+  .breath{width:190px;height:190px;border-radius:50%;margin:22px auto;display:grid;place-items:center;text-align:center;
+    background:radial-gradient(circle,var(--accent-soft),transparent 70%);border:2px solid var(--accent);
+    transition:transform 4s ease-in-out, box-shadow 1s;font-weight:700;font-size:15px}
+  .breath.inhale{transform:scale(1.35);box-shadow:0 0 60px var(--accent-soft)}
+  .breath.hold{transform:scale(1.35)}
+  .breath.exhale{transform:scale(.85)}
+  .scale-q{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .scale-q:last-child{border-bottom:0}
+  .scale-q .t{font-size:13.5px;margin-bottom:8px}
+  .scale-opts{display:flex;gap:6px;flex-wrap:wrap}
+  .scale-opts label{font-size:11.5px;padding:5px 9px;border-radius:8px;border:1px solid var(--line2);cursor:pointer;color:var(--muted)}
+  .scale-opts input{display:none}
+  .scale-opts label.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text);font-weight:600}
+  .cbt-step{border-left:2px solid var(--accent);padding-left:14px;margin:14px 0}
+  .cbt-step .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-2);font-weight:800;margin-bottom:4px}
+</style>
+</head>
+<body data-accent="pink">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo">C</span><h2 style="font-size:16px;margin:0">CampusMind</h2><small style="display:block;font-weight:500;color:var(--muted);font-size:11px">Ruang aman · refleksi · triase</small></div>
+    <div class="spacer"></div>
+    <nav class="topnav">
+      <a href="../index.html">← Semua alat</a>
+      <a href="#" class="tab-link active" data-tab="mood">Mood</a>
+      <a href="#" class="tab-link" data-tab="cbt">Jurnal CBT</a>
+      <a href="#" class="tab-link" data-tab="napas">Latihan Napas</a>
+      <a href="#" class="tab-link" data-tab="skrining">Skrining</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>CampusMind</h1>
+    <p>Ruang refleksi privat untuk meredakan overthinking: catat suasana hati, tulis jurnal CBT terpandu, latihan pernapasan, dan skrining mandiri dengan rekomendasi triase. Semua data hanya tersimpan di perangkat ini.</p>
+  </div>
+
+  <!-- MOOD -->
+  <section id="tab-mood">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🌤️</span><h2>Bagaimana perasaanmu hari ini?</h2></div>
+        <div class="moods" id="mood-btns"></div>
+        <div class="field" style="margin-top:14px"><label class="label">Catatan singkat (opsional)</label><input class="input" id="mood-note" placeholder="Contoh: lelah tapi lega tugas sudah selesai"></div>
+        <button class="btn block" id="mood-save">Simpan check-in</button>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📅</span><h2>14 hari terakhir</h2></div>
+        <div id="mood-chart"><div class="empty">Belum ada check-in.</div></div>
+        <div id="mood-insight" class="small muted" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><span class="icon-chip">💬</span><h2>Validasi hari ini</h2></div>
+      <p class="small muted" style="margin:0" id="mood-validate">Pilih suasana hati di atas untuk menerima validasi singkat.</p>
+    </div>
+  </section>
+
+  <!-- CBT -->
+  <section id="tab-cbt" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🪞</span><h2>Jurnal CBT terpandu</h2></div>
+        <p class="small muted" style="margin-top:0">Mengikuti alur terapi perilaku kognitif dasar: kenali situasi → tangkap pikiran otomatis → uji bukti → susun pikiran seimbang.</p>
+        <div class="cbt-step"><div class="k">1 · Situasi</div><textarea class="input" id="cb-s" placeholder="Apa yang terjadi? Di mana, kapan, dengan siapa?"></textarea></div>
+        <div class="cbt-step"><div class="k">2 · Pikiran otomatis</div><textarea class="input" id="cb-t" placeholder="Apa yang langsung terlintas di kepala? (mis. 'Saya pasti gagal sidang')"></textarea></div>
+        <div class="cbt-step"><div class="k">3 · Uji bukti</div><textarea class="input" id="cb-e" placeholder="Bukti yang mendukung vs menolak pikiran itu. Apa yang akan Anda katakan ke sahabat yang berpikir begini?"></textarea></div>
+        <div class="cbt-step"><div class="k">4 · Pikiran seimbang</div><textarea class="input" id="cb-b" placeholder="Versi pikiran yang lebih realistis dan adil untuk diri sendiri..."></textarea></div>
+        <button class="btn" id="cb-save">Simpan refleksi</button>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📚</span><h2>Riwayat refleksi</h2></div>
+        <div id="cb-list"><div class="empty">Belum ada refleksi tersimpan.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAPAS -->
+  <section id="tab-napas" style="display:none">
+    <div class="grid g2">
+      <div class="card" style="text-align:center">
+        <div class="card-h" style="justify-content:center"><span class="icon-chip">🫁</span><h2>Napas 4-7-8</h2></div>
+        <div class="breath" id="breath-circle">Siap</div>
+        <div style="font-size:13px;color:var(--muted)" id="breath-status">Tekan mulai, ikuti ritme lingkaran.</div>
+        <div style="margin-top:14px;display:flex;gap:8px;justify-content:center">
+          <button class="btn" id="breath-start">Mulai</button>
+          <button class="btn ghost" id="breath-stop">Berhenti</button>
+        </div>
+        <div class="small muted" style="margin-top:12px" id="breath-cycles">Siklus: 0</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🌙</span><h2>Mengapa 4-7-8?</h2></div>
+        <ul class="small muted" style="line-height:1.8;margin:0;padding-left:18px">
+          <li><b>Tarik napas 4 detik</b> — oksigen masuk perlahan.</li>
+          <li><b>Tahan 7 detik</b> — memperlambat detak jantung.</li>
+          <li><b>Buang napas 8 detik</b> — sinyal relaksasi ke otak.</li>
+        </ul>
+        <hr class="sep">
+        <p class="small muted" style="margin:0">Lakukan 4 siklus sebelum tidur atau saat cemas. Jika merasa pusing, kembalikan ke napas normal. Teknik ini membantu relaksasi, <b>bukan pengganti terapi</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKRINING -->
+  <section id="tab-skrining" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📝</span><h2>Skrining mandiri (2 minggu terakhir)</h2></div>
+        <p class="small muted" style="margin-top:0">Seberapa sering Anda mengalami hal berikut? (0 = tidak pernah, 3 = hampir setiap hari)</p>
+        <div id="sc-list"></div>
+        <button class="btn block" id="sc-go" style="margin-top:14px">Lihat hasil</button>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🧭</span><h2>Hasil &amp; langkah berikut</h2></div>
+        <div id="sc-out"><div class="empty">Isi skrining untuk melihat rekomendasi.</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><span class="icon-chip">🆘</span><h2>Jika Anda butuh bantuan sekarang</h2></div>
+      <ul class="small" style="line-height:1.9;margin:0;padding-left:18px">
+        <li><b>Konselor kampus</b> — biasanya gratis; cek layanan bimbingan konseling (BK) fakultas/rektorat.</li>
+        <li><b>Puskesmas terdekat</b> — layanan kesehatan jiwa dasar tersedia.</li>
+        <li><b>Hotline SEJIWA Kemenkes: 119 ext. 8</b> — layanan konseling kesehatan jiwa.</li>
+        <li>Jika ada pikiran menyakiti diri: segera hubungi orang tepercaya, atau <b>119</b> / IGD rumah sakit terdekat.</li>
+      </ul>
+      <p class="tiny muted" style="margin:10px 0 0">Ini bukan alat diagnosis. Hasil skrining hanya indikasi awal untuk membantu Anda mengambil langkah — keputusan klinis tetap milik profesional.</p>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+$$('.tab-link').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  $$('.tab-link').forEach(x => x.classList.toggle('active', x === a));
+  ['mood','cbt','napas','skrining'].forEach(t => $('#tab-' + t).style.display = (t === a.dataset.tab) ? '' : 'none');
+  if (a.dataset.tab !== 'napas') stopBreath();
+}));
+
+/* ---------------- Mood ---------------- */
+const MOODS = [
+  { s: 1, e: '😞', l: 'Buruk' }, { s: 2, e: '😕', l: 'Kurang' }, { s: 3, e: '😐', l: 'Netral' },
+  { s: 4, e: '🙂', l: 'Baik' }, { s: 5, e: '😄', l: 'Sangat baik' }
+];
+const VALID = {
+  1: 'Hari berat memang nyata. Tidak apa-apa untuk berhenti sejenak — kamu tidak harus menyelesaikan semuanya hari ini. Mencoba menulis jurnal CBT atau menarik napas 4 siklus bisa jadi langkah kecil yang berarti.',
+  2: 'Perasaan kurang baik itu valid. Kadang tubuh dan pikiran butuh istirahat, bukan push lebih keras. Coba cek: apakah kamu sudah makan, minum air, dan tidur cukup?',
+  3: 'Hari yang datar juga bagian dari hidup. Kalau mau, tuliskan satu hal kecil yang berjalan cukup baik hari ini.',
+  4: 'Bagus — catat apa yang membuat hari ini lebih baik, supaya bisa diulang saat hari berat datang.',
+  5: 'Senang mendengarnya! Simpan momen ini: tulis satu hal yang kamu syukuri, dan mungkin bagikan energi baiknya ke teman satu kos.'
+};
+let pickedMood = 0;
+$('#mood-btns').innerHTML = MOODS.map(m => `<button class="mood-btn" data-m="${m.s}"><span class="e">${m.e}</span><span class="l">${m.l}</span></button>`).join('');
+$('#mood-btns').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]');
+  if (!b) return;
+  pickedMood = +b.dataset.m;
+  $$('.mood-btn').forEach(x => x.classList.toggle('on', x === b));
+  $('#mood-validate').textContent = VALID[pickedMood];
+});
+function renderMood() {
+  const data = store.get('cm.mood', []);
+  if (!data.length) { $('#mood-chart').innerHTML = '<div class="empty">Belum ada check-in.</div>'; return; }
+  const last = data.slice(-14);
+  $('#mood-chart').innerHTML = '<div class="mood-chart">' + last.map(d => `
+    <div class="d" title="${fmtDate(d.date)}: ${d.score}/5 ${d.note ? '· ' + esc(d.note) : ''}">
+      <i style="height:${d.score / 5 * 100}%"></i><span>${new Date(d.date).getDate()}</span>
+    </div>`).join('') + '</div>';
+  const avg = last.reduce((s, d) => s + d.score, 0) / last.length;
+  $('#mood-insight').innerHTML = `Rata-rata ${avg.toFixed(1)}/5 dari ${last.length} check-in terakhir.` +
+    (avg < 2.5 ? ' <span style="color:var(--warn)">Pola ini cukup rendah — pertimbangkan bicara dengan konselor kampus.</span>' : '');
+}
+$('#mood-save').addEventListener('click', () => {
+  if (!pickedMood) return toast('Pilih suasana hati dulu');
+  const data = store.get('cm.mood', []);
+  data.push({ date: todayISO(), score: pickedMood, note: $('#mood-note').value.trim() });
+  store.set('cm.mood', data);
+  $('#mood-note').value = '';
+  renderMood(); toast('Check-in tersimpan');
+});
+
+/* ---------------- CBT ---------------- */
+function renderCbt() {
+  const list = store.get('cm.cbt', []);
+  $('#cb-list').innerHTML = list.length ? list.slice().reverse().map((x, i) => `
+    <div class="card" style="padding:14px;margin-bottom:10px;box-shadow:none">
+      <div style="display:flex;justify-content:space-between;gap:8px">
+        <span class="tiny muted">${new Date(x.at).toLocaleString('id-ID')}</span>
+        <button class="btn ghost sm" data-delcbt="${list.length - 1 - i}" style="padding:2px 8px">✕</button>
+      </div>
+      ${x.balanced ? `<p style="margin:8px 0 6px;font-size:13.5px"><b>Pikiran seimbang:</b> ${esc(x.balanced)}</p>` : ''}
+      ${x.thought ? `<p class="small muted" style="margin:0 0 4px"><b>Pikiran otomatis:</b> ${esc(x.thought)}</p>` : ''}
+      ${x.situation ? `<p class="tiny muted" style="margin:0">Situasi: ${esc(x.situation)}</p>` : ''}
+    </div>`).join('') : '<div class="empty">Belum ada refleksi tersimpan.</div>';
+}
+$('#cb-save').addEventListener('click', () => {
+  const entry = {
+    situation: $('#cb-s').value.trim(), thought: $('#cb-t').value.trim(),
+    evidence: $('#cb-e').value.trim(), balanced: $('#cb-b').value.trim(), at: Date.now()
+  };
+  if (!entry.thought && !entry.balanced) return toast('Isi pikiran otomatis atau pikiran seimbang');
+  const list = store.get('cm.cbt', []);
+  list.push(entry); store.set('cm.cbt', list);
+  ['cb-s','cb-t','cb-e','cb-b'].forEach(id => $('#' + id).value = '');
+  renderCbt(); toast('Refleksi tersimpan');
+});
+$('#cb-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-delcbt]');
+  if (!b) return;
+  const list = store.get('cm.cbt', []);
+  list.splice(+b.dataset.delcbt, 1);
+  store.set('cm.cbt', list); renderCbt();
+});
+
+/* ---------------- Breathing 4-7-8 ---------------- */
+let bTimer = null, bCycle = 0, bRunning = false;
+function setPhase(cls, text) {
+  const el = $('#breath-circle');
+  el.className = 'breath ' + cls;
+  el.textContent = text;
+  $('#breath-status').textContent = text;
+}
+function startBreath() {
+  if (bRunning) return;
+  bRunning = true; bCycle = 0;
+  const runPhase = (phase) => {
+    if (!bRunning) return;
+    if (phase === 'inhale') {
+      if (bCycle >= 4) { setPhase('', 'Selesai 🌙'); bRunning = false; $('#breath-cycles').textContent = 'Siklus: 4 selesai'; return; }
+      setPhase('inhale', 'Tarik napas… 4');
+      bTimer = setTimeout(() => runPhase('hold'), 4000);
+    } else if (phase === 'hold') {
+      setPhase('hold', 'Tahan… 7');
+      bTimer = setTimeout(() => runPhase('exhale'), 7000);
+    } else {
+      setPhase('exhale', 'Buang napas… 8');
+      bTimer = setTimeout(() => {
+        bCycle++;
+        $('#breath-cycles').textContent = 'Siklus: ' + bCycle + ' / 4';
+        runPhase('inhale');
+      }, 8000);
+    }
+  };
+  runPhase('inhale');
+}
+function stopBreath() {
+  bRunning = false;
+  clearTimeout(bTimer);
+  const el = $('#breath-circle');
+  if (el) { el.className = 'breath'; el.textContent = 'Siap'; $('#breath-status').textContent = 'Tekan mulai, ikuti ritme lingkaran.'; }
+}
+$('#breath-start').addEventListener('click', () => { stopBreath(); startBreath(); });
+$('#breath-stop').addEventListener('click', stopBreath);
+
+/* ---------------- Screening ---------------- */
+const SCREEN = [
+  'Merasa sedih atau tidak bersemangat hampir setiap hari',
+  'Kehilangan minat pada hal yang biasanya menyenangkan',
+  'Sulit tidur, sering terbangun, atau tidur berlebihan',
+  'Merasa lelah walau sudah cukup istirahat',
+  'Sulit berkonsentrasi saat kuliah atau mengerjakan tugas',
+  'Merasa cemas berlebihan atau tegang tanpa alasan jelas',
+  'Menghindari interaksi sosial / menarik diri dari teman',
+  'Merasa tidak berharga atau menyalahkan diri berlebihan',
+  'Nafsu makan berubah drastis (jauh berkurang/bertambah)',
+  'Pernah terlintas pikiran menyakiti diri atau ingin menghilang'
+];
+const OPTS = [['Tidak pernah', 0], ['Beberapa hari', 1], ['Lebih dari seminggu', 2], ['Hampir tiap hari', 3]];
+$('#sc-list').innerHTML = SCREEN.map((q, i) => `
+  <div class="scale-q">
+    <div class="t">${i + 1}. ${q}</div>
+    <div class="scale-opts" data-q="${i}">
+      ${OPTS.map(([l, v]) => `<label data-v="${v}"><input type="radio" name="sc${i}" value="${v}">${l}</label>`).join('')}
+    </div>
+  </div>`).join('');
+$('#sc-list').addEventListener('click', e => {
+  const lab = e.target.closest('label');
+  if (!lab) return;
+  $$('label', lab.parentElement).forEach(x => x.classList.remove('on'));
+  lab.classList.add('on');
+  lab.querySelector('input').checked = true;
+});
+$('#sc-go').addEventListener('click', () => {
+  let total = 0, answered = 0, selfHarm = false;
+  SCREEN.forEach((_, i) => {
+    const checked = $(`input[name="sc${i}"]:checked`);
+    if (checked) {
+      answered++;
+      total += +checked.value;
+      if (i === 9 && +checked.value > 0) selfHarm = true;
+    }
+  });
+  if (answered < SCREEN.length) return toast(`Masih ada ${SCREEN.length - answered} pertanyaan belum diisi`);
+  let level, cls, advice;
+  if (selfHarm) {
+    level = 'Perlu bantuan segera'; cls = 'bad';
+    advice = 'Anda menandai adanya pikiran menyakiti diri. Ini bukan hal yang harus dihadapi sendirian. Segera hubungi orang tepercaya, konselor kampus, atau <b>119 ext. 8</b>. Jika ada risiko langsung, hubungi <b>119</b> atau IGD terdekat.';
+  } else if (total >= 16) {
+    level = 'Indikasi berat'; cls = 'bad';
+    advice = 'Skor Anda tinggi. Sangat disarankan bertemu profesional (konselor kampus/puskesmas/psikolog) dalam waktu dekat. Bawa hasil ini sebagai bahan diskusi — bukan diagnosis.';
+  } else if (total >= 8) {
+    level = 'Indikasi sedang'; cls = 'warn';
+    advice = 'Ada tanda-tanda tekanan yang layak diperhatikan. Manfaatkan layanan konseling kampus (biasanya gratis), jaga tidur &amp; makan, dan coba jurnal CBT serta latihan napas secara rutin.';
+  } else {
+    level = 'Indikasi ringan'; cls = 'ok';
+    advice = 'Secara umum kondisi Anda relatif stabil. Tetap jaga rutinitas tidur, olahraga ringan, dan koneksi sosial. Skrining ulang bila ada perubahan.';
+  }
+  $('#sc-out').innerHTML = `
+    <div class="big-runway" style="font-size:38px">${total}<span style="font-size:14px;color:var(--muted)">/30</span></div>
+    <div class="badge ${cls}" style="margin:8px 0 12px">${level}${selfHarm ? ' ⚠' : ''}</div>
+    <p class="small" style="line-height:1.65;margin:0">${advice}</p>
+    <hr class="sep">
+    <p class="tiny muted" style="margin:0">Skrining ini disusun dari gejala umum stres/kecemasan/Depresi — <b>bukan instrumen tervalidasi (mis. DASS-21/PHQ-9)</b> dan tidak menggantikan penilaian profesional.</p>`;
+  toast('Skrining selesai');
+});
+
+/* init */
+renderMood(); renderCbt();
+</script>
+</body>
+</html>

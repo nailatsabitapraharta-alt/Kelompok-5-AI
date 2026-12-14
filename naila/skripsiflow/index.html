@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkripsiFlow — Tracker Skripsi & Bimbingan</title>
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .phase-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent-2);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+  .phase-title .line{flex:1;height:1px;background:var(--line)}
+  .cite-card{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:14px;margin-bottom:10px}
+  .cite-card h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
+  .cite-text{font-size:13.5px;line-height:1.65;word-break:break-word}
+  .paper-doc{font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.8;color:var(--text)}
+  .paper-doc h2{font-size:17px;text-align:center;margin:0 0 4px}
+  .kop{text-align:center;border-bottom:3px double var(--line2);padding-bottom:10px;margin-bottom:16px}
+  .kop .t{font-weight:800;letter-spacing:.03em;font-size:15px}
+  @media print{.paper-doc{color:#000}.kop{border-color:#000}}
+</style>
+</head>
+<body data-accent="violet">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="logo">S</span><span>SkripsiFlow<small>Milestone &amp; bimbingan skripsi</small></span></div>
+    <div class="spacer"></div>
+    <nav class="topnav">
+      <a href="../index.html">← Semua alat</a>
+      <a href="#" class="tab-link active" data-tab="milestone">Milestone</a>
+      <a href="#" class="tab-link" data-tab="berita">Berita Acara</a>
+      <a href="#" class="tab-link" data-tab="sitasi">Sitasi</a>
+      <a href="#" class="tab-link" data-tab="paper">Ringkas Paper</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <h1>SkripsiFlow</h1>
+    <p>Pecah skripsi menjadi 40 micro-task terukur, catat bimbingan jadi Berita Acara resmi 1-klik, dan susun sitasi tanpa pusing format. Data tersimpan di perangkat Anda.</p>
+  </div>
+
+  <!-- ============ TAB: MILESTONE ============ -->
+  <section id="tab-milestone">
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-h"><span class="icon-chip">🎯</span><h2>Buat roadmap skripsi</h2></div>
+      <div class="form-row">
+        <div class="field"><label class="label">Nama mahasiswa</label><input class="input" id="ms-nama" placeholder="Nama lengkap"></div>
+        <div class="field"><label class="label">Target sidang</label><input class="input" type="date" id="ms-target"></div>
+      </div>
+      <div class="field"><label class="label">Topik / judul skripsi</label><input class="input" id="ms-topik" placeholder="Contoh: Pengaruh literasi digital terhadap perilaku belajar mahasiswa"></div>
+      <button class="btn" id="ms-generate">Generate 40 micro-task</button>
+      <button class="btn ghost" id="ms-reset">Reset</button>
+      <p class="tiny muted" style="margin:10px 0 0">Deadline tiap tugas dibagi merata dari hari ini sampai 2 minggu sebelum sidang (buffer revisi).</p>
+    </div>
+
+    <div class="card" id="ms-board" style="display:none">
+      <div class="card-h">
+        <span class="icon-chip">📈</span>
+        <div style="flex:1"><h2 id="ms-board-title">Roadmap</h2><div class="sub" id="ms-board-sub"></div></div>
+        <span class="badge accent" id="ms-pct">0%</span>
+      </div>
+      <div class="progress" style="margin-bottom:6px"><i id="ms-bar" style="width:0%"></i></div>
+      <div class="small muted" id="ms-count" style="margin-bottom:8px"></div>
+      <div id="ms-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: BERITA ACARA ============ -->
+  <section id="tab-berita" style="display:none">
+    <div class="grid g2">
+      <div class="card no-print">
+        <div class="card-h"><span class="icon-chip">📝</span><h2>Catat bimbingan</h2></div>
+        <div class="form-row">
+          <div class="field"><label class="label">Tanggal bimbingan</label><input class="input" type="date" id="ba-tanggal"></div>
+          <div class="field"><label class="label">Bab / fokus</label><input class="input" id="ba-bab" placeholder="Contoh: Bab 3 — Metodologi"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label class="label">Nama mahasiswa</label><input class="input" id="ba-nama" placeholder="Nama lengkap"></div>
+          <div class="field"><label class="label">NIM</label><input class="input" id="ba-nim" placeholder="NIM"></div>
+        </div>
+        <div class="field"><label class="label">Dosen pembimbing</label><input class="input" id="ba-dosen" placeholder="Nama dosen"></div>
+        <div class="field"><label class="label">Ringkasan hasil bimbingan</label><textarea class="input" id="ba-ringkas" placeholder="Contoh: Pembahasan instrumen penelitian dan uji validitas"></textarea></div>
+        <div class="field"><label class="label">Poin revisi (1 baris = 1 poin)</label><textarea class="input" id="ba-revisi" placeholder="Perjelas definisi operasional variabel&#10;Tambahkan tabel kisi-kisi instrumen&#10;Ganti sumber referensi &gt; 10 tahun"></textarea></div>
+        <div class="form-row">
+          <div class="field"><label class="label">Tindak lanjut</label><input class="input" id="ba-tindak" placeholder="Revisi dikumpulkan minggu depan"></div>
+          <div class="field"><label class="label">Tenggat revisi</label><input class="input" type="date" id="ba-tenggat"></div>
+        </div>
+        <button class="btn" id="ba-generate">Buat dokumen</button>
+        <button class="btn ghost" id="ba-print">🖨 Print / PDF</button>
+      </div>
+
+      <div class="card">
+        <div class="card-h no-print"><span class="icon-chip">📄</span><h2>Pratinjau Berita Acara</h2></div>
+        <div class="paper-doc" id="ba-preview"><p class="muted">Isi formulir di sebelah kiri, lalu klik <b>Buat dokumen</b>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: SITASI ============ -->
+  <section id="tab-sitasi" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📚</span><h2>Sumber referensi</h2></div>
+        <div class="form-row">
+          <div class="field"><label class="label">Jenis sumber</label>
+            <select class="input" id="cit-jenis">
+              <option value="jurnal">Artikel jurnal</option>
+              <option value="buku">Buku</option>
+              <option value="web">Website / berita</option>
+            </select>
+          </div>
+          <div class="field"><label class="label">Tahun</label><input class="input" id="cit-tahun" placeholder="2024"></div>
+        </div>
+        <div class="field"><label class="label">Penulis (pisahkan dengan titik koma)</label><input class="input" id="cit-penulis" placeholder="Budi Santoso; Rina Wati; Ani Lestari"></div>
+        <div class="field"><label class="label">Judul</label><input class="input" id="cit-judul" placeholder="Judul artikel / buku"></div>
+        <div class="form-row" id="cit-jurnal-fields">
+          <div class="field"><label class="label">Nama jurnal</label><input class="input" id="cit-jurnal" placeholder="Jurnal Psikologi Indonesia"></div>
+          <div class="field"><label class="label">Volume (Halaman) / Edisi</label><input class="input" id="cit-vol" placeholder="12(3), 45–58"></div>
+        </div>
+        <div class="field"><label class="label">DOI / URL</label><input class="input" id="cit-url" placeholder="https://doi.org/..."></div>
+        <button class="btn" id="cit-generate">Generate sitasi</button>
+        <button class="btn ghost" id="cit-copyall">Copy semua</button>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">✍️</span><h2>Hasil</h2></div>
+        <div id="cit-out"><div class="empty">Belum ada sitasi.</div></div>
+        <button class="btn ghost sm" id="cit-save" style="margin-top:10px">💾 Simpan ke daftar pustaka lokal</button>
+        <div id="cit-list" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: PAPER ============ -->
+  <section id="tab-paper" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🔎</span><h2>Ringkas paper / abstrak</h2></div>
+        <p class="small muted" style="margin-top:0">Tempel abstrak atau teks paper (Indonesia/Inggris). Alat ini melakukan <b>perangkuman ekstraktif lokal</b> — memilih kalimat paling informatif, bukan terjemahan mesin.</p>
+        <div class="field"><label class="label">Teks paper</label><textarea class="input" id="pp-text" style="min-height:220px" placeholder="Tempel abstrak di sini..."></textarea></div>
+        <div class="field"><label class="label">Jumlah kalimat ringkasan</label>
+          <select class="input" id="pp-n"><option>3</option><option selected>5</option><option>7</option></select>
+        </div>
+        <button class="btn" id="pp-go">Ringkas sekarang</button>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🧠</span><h2>Inti sari</h2></div>
+        <div id="pp-out"><div class="empty">Hasil ringkasan muncul di sini.</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ---------------- Tabs ---------------- */
+$$('.tab-link').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const tab = a.dataset.tab;
+  $$('.tab-link').forEach(x => x.classList.toggle('active', x === a));
+  ['milestone','berita','sitasi','paper'].forEach(t => {
+    $('#tab-' + t).style.display = (t === tab) ? '' : 'none';
+  });
+}));
+
+/* ---------------- Milestone ---------------- */
+const PHASES = [
+  ['Tahap 1 · Proposal & Studi Pustaka', [
+    'Tentukan topik & rumusan masalah','Kumpulkan 5 jurnal referensi awal','Susun latar belakang penelitian',
+    'Identifikasi research gap','Tulis tujuan & manfaat penelitian','Rancang kerangka teori awal',
+    'Ajukan dosen pembimbing','Konsultasi draf proposal','Susun instrumen/metode awal','Finalisasi proposal & ACC'
+  ]],
+  ['Tahap 2 · Bab 1–3', [
+    'Tulis Bab 1 lengkap','Revisi Bab 1','Tulis tinjauan pustaka bagian 1','Lengkapi matriks penelitian terdahulu',
+    'Tulis Bab 2 lengkap','Revisi Bab 2','Tulis metode penelitian (Bab 3)','Susun instrumen pengumpulan data',
+    'Revisi Bab 3','ACC Bab 1–3 untuk pengambilan data'
+  ]],
+  ['Tahap 3 · Pengumpulan Data', [
+    'Uji validitas & reliabilitas instrumen','Pengumpulan data tahap 1','Pengumpulan data tahap 2',
+    'Bersihkan & koding data','Cek kelengkapan responden','Rekap data siap analisis'
+  ]],
+  ['Tahap 4 · Analisis & Bab 4', [
+    'Uji asumsi / prasyarat analisis','Analisis deskriptif','Uji hipotesis / analisis utama',
+    'Susun tabel & grafik hasil','Tulis Bab 4','Revisi Bab 4','Interpretasi hasil vs teori'
+  ]],
+  ['Tahap 5 · Bab 5 & Finishing', [
+    'Tulis kesimpulan','Tulis saran','Tulis abstrak (ID + EN)','Rapikan daftar pustaka & sitasi','Cek Turnitin / plagiarisme'
+  ]],
+  ['Tahap 6 · Persiapan Sidang', [
+    'Bimbingan pra-sidang & ACC sidang','Latihan presentasi + antisipasi pertanyaan penguji'
+  ]]
+];
+
+let ms = store.get('sf.ms', null);
+
+function buildTasks(topik, target) {
+  const start = new Date(); start.setHours(0,0,0,0);
+  const end = new Date(target); end.setDate(end.getDate() - 14);
+  const total = PHASES.reduce((n,p)=>n+p[1].length,0);
+  const span = Math.max(1, Math.ceil((end - start) / 86400000));
+  let k = 0; const tasks = [];
+  PHASES.forEach(([phase, items]) => {
+    items.forEach(name => {
+      const d = new Date(start); d.setDate(d.getDate() + Math.round(span * (k / Math.max(1,total-1))));
+      tasks.push({ id: 't' + k, phase, name, due: d.toISOString().slice(0,10), done: false });
+      k++;
+    });
+  });
+  return tasks;
+}
+
+function renderMilestone() {
+  if (!ms || !ms.tasks.length) { $('#ms-board').style.display = 'none'; return; }
+  $('#ms-board').style.display = '';
+  $('#ms-board-title').textContent = ms.topik || 'Roadmap skripsi';
+  $('#ms-board-sub').textContent = 'Target sidang: ' + fmtDate(ms.target) + (ms.nama ? ' · ' + ms.nama : '');
+  const done = ms.tasks.filter(t => t.done).length;
+  const pct = Math.round(done / ms.tasks.length * 100);
+  $('#ms-bar').style.width = pct + '%';
+  $('#ms-pct').textContent = pct + '%';
+  $('#ms-count').textContent = done + ' dari ' + ms.tasks.length + ' tugas selesai';
+
+  const today = todayISO();
+  let html = '', lastPhase = '';
+  ms.tasks.forEach(t => {
+    if (t.phase !== lastPhase) {
+      html += `<div class="phase-title">${esc(t.phase)} <span class="line"></span></div>`;
+      lastPhase = t.phase;
+    }
+    const late = !t.done && t.due < today;
+    html += `<div class="item ${t.done ? 'done' : ''}">
+      <label class="check" style="flex:1;padding:0">
+        <input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''}>
+        <span class="t">${esc(t.name)}</span>
+      </label>
+      <span class="badge ${late ? 'bad' : (t.done ? 'ok' : '')}" style="white-space:nowrap">${late ? '⚠ ' : ''}${fmtDate(t.due)}</span>
+    </div>`;
+  });
+  $('#ms-list').innerHTML = html;
+}
+
+$('#ms-generate').addEventListener('click', () => {
+  const topik = $('#ms-topik').value.trim();
+  const target = $('#ms-target').value;
+  const nama = $('#ms-nama').value.trim();
+  if (!target) return toast('Isi target sidang dulu');
+  if (new Date(target) <= new Date()) return toast('Target sidang harus di masa depan');
+  ms = { topik, target, nama, tasks: buildTasks(topik, target) };
+  store.set('sf.ms', ms);
+  renderMilestone();
+  toast('Roadmap 40 micro-task dibuat');
+});
+
+$('#ms-reset').addEventListener('click', () => {
+  if (!confirm('Hapus roadmap dan semua progres?')) return;
+  ms = null; localStorage.removeItem('sf.ms'); renderMilestone(); toast('Roadmap direset');
+});
+
+$('#ms-list').addEventListener('change', e => {
+  if (e.target.type !== 'checkbox') return;
+  const t = ms.tasks.find(x => x.id === e.target.dataset.id);
+  if (!t) return;
+  t.done = e.target.checked;
+  store.set('sf.ms', ms);
+  renderMilestone();
+});
+
+// prefill
+if (ms) { $('#ms-topik').value = ms.topik || ''; $('#ms-target').value = ms.target || ''; $('#ms-nama').value = ms.nama || ''; }
+renderMilestone();
+$('#ba-tanggal').value = todayISO();
+
+/* ---------------- Berita Acara ---------------- */
+function buildBerita() {
+  const get = id => $('#' + id).value.trim();
+  const revisi = get('ba-revisi').split('\n').map(s => s.trim()).filter(Boolean);
+  const d = {
+    tanggal: get('ba-tanggal') || todayISO(), bab: get('ba-bab'), nama: get('ba-nama') || (ms && ms.nama) || '',
+    nim: get('ba-nim'), dosen: get('ba-dosen'), ringkas: get('ba-ringkas'),
+    revisi, tindak: get('ba-tindak'), tenggat: get('ba-tenggat')
+  };
+  const revisiHtml = revisi.length
+    ? '<ol style="padding-left:20px;margin:8px 0">' + revisi.map(r => `<li>${esc(r)}</li>`).join('') + '</ol>'
+    : '<p class="muted">-</p>';
+  $('#ba-preview').innerHTML = `
+    <div class="kop">
+      <div class="t">BERITA ACARA BIMBINGAN SKRIPSI</div>
+      <div style="font-size:12px;color:var(--muted)">Dokumen catatan bimbingan akademik</div>
+    </div>
+    <table style="width:100%;font-size:13.5px;margin-bottom:12px">
+      <tr><td style="width:130px;padding:3px 0">Hari/Tanggal</td><td>: ${esc(fmtDate(d.tanggal))}</td></tr>
+      <tr><td style="padding:3px 0">Nama Mahasiswa</td><td>: ${esc(d.nama || '-')}</td></tr>
+      <tr><td style="padding:3px 0">NIM</td><td>: ${esc(d.nim || '-')}</td></tr>
+      <tr><td style="padding:3px 0">Dosen Pembimbing</td><td>: ${esc(d.dosen || '-')}</td></tr>
+      <tr><td style="padding:3px 0">Fokus Bimbingan</td><td>: ${esc(d.bab || '-')}</td></tr>
+    </table>
+    <p style="margin:10px 0 4px"><b>Ringkasan hasil bimbingan:</b></p>
+    <p style="margin:0 0 10px">${esc(d.ringkas || '-')}</p>
+    <p style="margin:10px 0 4px"><b>Poin revisi / arahan dosen:</b></p>
+    ${revisiHtml}
+    <p style="margin:10px 0 4px"><b>Tindak lanjut:</b> ${esc(d.tindak || '-')}</p>
+    <p style="margin:0 0 24px"><b>Tenggat revisi:</b> ${d.tenggat ? esc(fmtDate(d.tenggat)) : '-'}</p>
+    <table style="width:100%;font-size:13.5px;margin-top:30px;text-align:center">
+      <tr>
+        <td style="width:50%">Dosen Pembimbing,<br><br><br><br>( ${esc(d.dosen || '................')} )</td>
+        <td style="width:50%">Mahasiswa,<br><br><br><br>( ${esc(d.nama || '................')} )</td>
+      </tr>
+    </table>`;
+  store.set('sf.lastBerita', d);
+}
+$('#ba-generate').addEventListener('click', () => { buildBerita(); toast('Dokumen dibuat'); });
+$('#ba-print').addEventListener('click', () => { buildBerita(); setTimeout(() => window.print(), 150); });
+if (store.get('sf.lastBerita', null)) { /* biarkan kosong, form manual */ }
+
+/* ---------------- Sitasi ---------------- */
+function initials(fullName) {
+  const parts = fullName.trim().split(/\s+/);
+  if (!parts[0]) return { sur: '', ini: '' };
+  const sur = parts[parts.length - 1];
+  const ini = parts.slice(0, -1).map(p => p[0] ? p[0].toUpperCase() + '.' : '').join(' ');
+  return { sur, ini };
+}
+function authors(style) {
+  const raw = $('#cit-penulis').value.split(';').map(s => s.trim()).filter(Boolean);
+  const list = raw.map(initials);
+  if (!list.length) return 'Anonim';
+  if (style === 'apa') {
+    if (list.length === 1) return `${list[0].sur}, ${list[0].ini}`;
+    if (list.length === 2) return `${list[0].sur}, ${list[0].ini}, & ${list[1].sur}, ${list[1].ini}`;
+    return list.slice(0, -1).map(a => `${a.sur}, ${a.ini}`).join(', ') + ', & ' + list[list.length-1].sur + ', ' + list[list.length-1].ini;
+  }
+  if (style === 'ieee') {
+    const names = list.map(a => `${a.ini} ${a.sur}`);
+    return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ', and ' + names[names.length-1];
+  }
+  const names = list.map(a => `${a.sur}, ${a.ini}`);
+  return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length-1];
+}
+
+function buildCitation(style) {
+  const jenis = $('#cit-jenis').value, tahun = $('#cit-tahun').value.trim(),
+        judul = $('#cit-judul').value.trim(), jurnal = $('#cit-jurnal').value.trim(),
+        vol = $('#cit-vol').value.trim(), url = $('#cit-url').value.trim();
+  if (!judul) return null;
+  const a = authors(style), y = tahun || 'n.d.';
+  if (jenis === 'jurnal') {
+    if (style === 'apa') return `${a} (${y}). ${judul}. ${jurnal}${vol ? ', ' + vol : ''}. ${url}`.replace(/\s+/g,' ').trim();
+    if (style === 'ieee') return `${a}, "${judul}," ${jurnal}${vol ? ', vol. ' + vol.split('(')[0].trim() : ''}, ${y}${url ? ', doi: ' + url : ''}.`.replace(/\s+/g,' ');
+    return `${a} (${y}) '${judul}', ${jurnal}${vol ? ', ' + vol : ''}. ${url ? 'Available at: ' + url : ''}`.replace(/\s+/g,' ').trim();
+  }
+  if (jenis === 'buku') {
+    if (style === 'apa') return `${a} (${y}). ${judul}. ${url || 'Penerbit'}.`;
+    if (style === 'ieee') return `${a}, ${judul}. ${y}.`;
+    return `${a} (${y}) ${judul}. ${url || 'Penerbit'}.`;
+  }
+  if (style === 'apa') return `${a} (${y}). ${judul}. Diakses dari ${url}`;
+  if (style === 'ieee') return `${a}, "${judul}," ${y}. [Online]. Available: ${url}`;
+  return `${a} (${y}) ${judul}. Available at: ${url}`;
+}
+
+let lastCitations = [];
+$('#cit-generate').addEventListener('click', () => {
+  const out = {};
+  ['apa','ieee','harvard'].forEach(s => out[s] = buildCitation(s));
+  if (!out.apa) return toast('Isi judul dulu');
+  lastCitations = [
+    { label: 'APA 7', text: out.apa },
+    { label: 'IEEE', text: out.ieee },
+    { label: 'Harvard', text: out.harvard }
+  ];
+  $('#cit-out').innerHTML = lastCitations.map(c => `
+    <div class="cite-card">
+      <h4>${c.label} <button class="btn ghost sm no-print" data-copy="${esc(c.text)}" style="float:right;margin-top:-3px">Copy</button></h4>
+      <div class="cite-text">${esc(c.text)}</div>
+    </div>`).join('');
+});
+$('#cit-out').addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]');
+  if (b) copyText(b.dataset.copy);
+});
+$('#cit-copyall').addEventListener('click', () => {
+  if (!lastCitations.length) return toast('Generate dulu');
+  copyText(lastCitations.map(c => c.label + ':\n' + c.text).join('\n\n'));
+});
+
+function renderCiteList() {
+  const list = store.get('sf.cites', []);
+  $('#cit-list').innerHTML = list.length
+    ? `<div class="small muted" style="margin-bottom:6px">Daftar pustaka tersimpan (${list.length})</div>` +
+      list.map((c,i) => `<div class="item"><span class="t">${esc(c)}</span><button class="btn ghost sm" data-delcite="${i}">✕</button></div>`).join('') +
+      `<button class="btn ghost sm" id="cit-clearlist" style="margin-top:8px">Kosongkan</button>`
+    : '';
+}
+$('#cit-save').addEventListener('click', () => {
+  if (!lastCitations.length) return toast('Generate dulu');
+  const list = store.get('sf.cites', []);
+  list.push(lastCitations[0].text);
+  store.set('sf.cites', list);
+  renderCiteList();
+  toast('Ditambahkan ke daftar pustaka');
+});
+$('#cit-list').addEventListener('click', e => {
+  const del = e.target.closest('[data-delcite]');
+  if (del) {
+    const list = store.get('sf.cites', []);
+    list.splice(+del.dataset.delcite, 1);
+    store.set('sf.cites', list);
+    renderCiteList();
+  }
+  if (e.target.id === 'cit-clearlist') {
+    store.set('sf.cites', []); renderCiteList();
+  }
+});
+renderCiteList();
+
+/* ---------------- Paper summarizer (extractive) ---------------- */
+const STOP = new Set(('yang dan di ke dari untuk pada dengan dalam ini itu adalah atau juga akan oleh tidak bisa telah sebagai lebih agar para karena sehingga dapat harus sudah namun tetapi serta antara secara terhadap tanpa adanya menjadi merupakan berdasarkan penelitian hasil data mahasiswa menggunakan digunakan this that with from were was are is the and for with into their also such have has been which these those study research results using based between among analysis data paper article provide provides suggest shows shown can could may might not however therefore thus than then there here would should its it its we our they them he she his her as at by on in of to a an or be been being do does did more most other some any each own same so only very just about above after again all am an and any are aren also because before being below between both but by cannot could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just me more most my myself no nor not now of off on once only or other ought our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why with would you your yours yourself yourselves yang dan atau dengan untuk pada dari ke di sebagai juga karena agar dalam adalah ini itu tidak bisa akan oleh telah secara lebih antara terhadap tanpa adanya menjadi bagi para saat setelah sebelum sudah masih hanya saja setiap semua beberapa banyak sedikit sangat paling cukup perlu harus dapat mampu mereka kita kami saya anda dia ia nya tersebut berikut yaitu yakni hingga sampai tentang seperti kepada bahwa apabila jika maka namun tetapi sedangkan sementara serta maupun baik maupun berikutnya sebelumnya kemudian lalu terus masih belum pernah sedang ketika waktu selama sejak hingga antara melalui menurut berdasarkan hasil data penelitian ini penulis tujuan metode kesimpulan').split(/\s+/));
+
+function summarize(text, n) {
+  const sentences = text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(s => s.length > 25);
+  if (sentences.length <= n) return { summary: sentences, keywords: [] };
+  const freq = {};
+  const words = text.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+  words.forEach(w => { if (w.length > 3 && !STOP.has(w)) freq[w] = (freq[w] || 0) + 1; });
+  const scored = sentences.map((s, i) => {
+    const ws = s.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+    let score = 0;
+    ws.forEach(w => { if (freq[w]) score += freq[w]; });
+    score = score / Math.sqrt(ws.length || 1);
+    if (i === 0) score *= 1.25; // kalimat pertama biasanya paling informatif
+    return { s, i, score };
+  });
+  const top = scored.slice().sort((a,b) => b.score - a.score).slice(0, +n).sort((a,b) => a.i - b.i);
+  const keywords = Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0, 8).map(x => x[0]);
+  return { summary: top.map(x => x.s), keywords };
+}
+
+$('#pp-go').addEventListener('click', () => {
+  const text = $('#pp-text').value.trim();
+  if (text.length < 80) return toast('Teks terlalu pendek (min. ~80 karakter)');
+  const { summary, keywords } = summarize(text, $('#pp-n').value);
+  $('#pp-out').innerHTML = `
+    <p class="tiny muted" style="margin-top:0">Ringkasan ekstraktif lokal · ${summary.length} kalimat terpilih</p>
+    <div class="out">${esc(summary.map((s,i) => (i+1) + '. ' + s).join('\n\n'))}</div>
+    ${keywords.length ? `<div style="margin-top:10px">${keywords.map(k => `<span class="badge accent" style="margin:2px">${esc(k)}</span>`).join('')}</div>` : ''}
+    <button class="btn ghost sm" id="pp-copy" style="margin-top:10px">Copy ringkasan</button>`;
+  $('#pp-copy').addEventListener('click', () => copyText(summary.join(' ')));
+  toast('Ringkasan dibuat');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamGuard & CareerBridge — Anti Free-Rider, CV ATS & Cashflow Kos</title>
+  <style>
+    :root {
+      --bg: #f0fdf4;
+      --surface: #ffffff;
+      --dark: #0f172a;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #dcfce7;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f8fafc; color: var(--body); line-height: 1.6; }
+    nav {
+      background: var(--dark); color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: #fff; text-decoration: none; }
+    .brand span { color: #4ade80; }
+    .hero {
+      background: linear-gradient(135deg, #052e16 0%, #15803d 100%);
+      color: #fff; padding: 40px 24px; text-align: center;
+    }
+    .hero h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; margin-bottom: 10px; }
+    .hero p { max-width: 740px; margin: 0 auto; color: #dcfce7; font-size: 15px; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; min-width: 200px; padding: 11px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--muted); font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--green); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .card h2 { font-size: 17px; color: var(--text); margin-bottom: 6px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    .member-row {
+      padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: #fff;
+    }
+    .bar-bg { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .alert-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .ats-box {
+      background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--green);
+      border-radius: 8px; padding: 16px; margin-top: 12px; font-size: 13px;
+    }
+    .budget-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="../index.html">TeamGuard<span>&amp;Career</span> <small style="font-size:11px;color:#94a3b8;font-weight:500;">Kolaborasi &amp; Karier</small></a>
+    <a href="../index.html" style="color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:600;">&larr; Portal 5 Web</a>
+  </nav>
+
+  <section class="hero">
+    <div style="font-size:12px;font-weight:700;color:#bbf7d0;margin-bottom:8px;">SOLUSI ARTIKEL #5 (1 JUTA SARJANA MENGANGGUR), #6 (FREE-RIDER 80% BEBAN), &amp; #7 (ANAK RANTAU)</div>
+    <h1>Akhiri Free-Rider Tugas Kelompok &amp; Ubah Tugas Kuliah Jadi CV ATS Siap Kerja</h1>
+    <p>Platform audit kontribusi tim transparan untuk dosen, generator portofolio karier berstandar industri, dan penjaga cashflow anak kos anti-pinjol.</p>
+  </section>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('team', this)">1. TeamGuard (Anti Free-Rider)</button>
+      <button class="tab-btn" onclick="switchTab('career', this)">2. CareerBridge (Skripsi ke CV ATS)</button>
+      <button class="tab-btn" onclick="switchTab('kos', this)">3. Cashflow Anak Rantau</button>
+    </div>
+
+    <!-- TAB 1: TEAMGUARD -->
+    <section id="tab-team" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Catat Log Kontribusi Tugas Kelompok</h2>
+          <p class="sub">Setiap tugas yang diselesaikan tercatat bobotnya agar tidak ada anggota yang sekadar "numpang nama" (Art #6).</p>
+          <label for="m-name">Nama Anggota Kelompok</label>
+          <select id="m-name">
+            <option>Kayla Shafa (Ketua)</option>
+            <option>Raka Pratama</option>
+            <option>Dina Aulia</option>
+            <option>Bagas Putra</option>
+          </select>
+          <label for="m-task">Deskripsi Kontribusi Nyata</label>
+          <input id="m-task" type="text" placeholder="Contoh: Menyusun Bab 2, membuat 10 slide PPT, atau analisis data">
+          <label for="m-weight">Bobot Poin Kontribusi</label>
+          <select id="m-weight">
+            <option value="10">10 Poin — Tugas Ringan (Rapikan format / daftar pustaka)</option>
+            <option value="25" selected>25 Poin — Tugas Sedang (1 Bab / Slide Presentasi)</option>
+            <option value="40">40 Poin — Tugas Berat (Olah Data / Coding / Riset Lapangan)</option>
+          </select>
+          <button class="btn btn-green" style="width:100%;margin-top:14px;" onclick="addContribution()">+ Catat Kontribusi ke Audit Trail</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2>Papan Audit Kontribusi &amp; Deteksi Free-Rider</h2>
+            <button class="btn btn-outline" style="padding:6px 10px;font-size:12px;" onclick="window.print()">Cetak Laporan Dosen</button>
+          </div>
+          <p class="sub">Otomatis menandai anggota dengan kontribusi di bawah 15% sebagai indikasi <em>social loafing / free-rider</em>.</p>
+          <div id="team-board"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CAREERBRIDGE -->
+    <section id="tab-career" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Konverter Tugas Kuliah / Skripsi ke Portofolio Industri</h2>
+          <p class="sub">Mengatasi <em>skill mismatch</em> (Art #5) dengan mengubah proyek kampus menjadi bahasa rekruter &amp; lolos skrining CV ATS.</p>
+          <label for="proj-title">Topik Proyek / Skripsi</label>
+          <input id="proj-title" type="text" value="Riset Pasar &amp; Perancangan Produk SaaS Akademia AI untuk Mahasiswa">
+          <label for="proj-role">Peran Kamu</label>
+          <input id="proj-role" type="text" value="Product Researcher &amp; UI Designer">
+          <label for="proj-tools">Tools / Metodologi yang Dikuasai</label>
+          <input id="proj-tools" type="text" value="Market Sizing (TAM/SAM/SOM), SPSS, Figma, JavaScript">
+          <label for="proj-impact">Hasil Terukur / Pencapaian</label>
+          <input id="proj-impact" type="text" value="10 literatur tervalidasi, 5 prototipe web fungsional, potensi ARR Rp 25,8 M">
+          <button class="btn btn-green" style="width:100%;margin-top:14px;" onclick="buildAtsCv()">Generate Bullet CV ATS &amp; LinkedIn</button>
+        </div>
+
+        <div class="card">
+          <h2>Hasil Output Siap Lamar Magang / Kerja</h2>
+          <div id="ats-output" class="ats-box"></div>
+          <button class="btn btn-outline" style="margin-top:12px;" onclick="navigator.clipboard?.writeText(document.getElementById('ats-output').innerText); alert('Tersalin ke clipboard!')">Salin Hasil CV &amp; LinkedIn</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANAK RANTAU CASHFLOW -->
+    <section id="tab-kos" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Kalkulator Cashflow Anak Rantau Anti-Pinjol</h2>
+          <p class="sub">Mengatasi 68% masalah pengelolaan uang saku anak kos (Art #7) dan mencegah ketergantungan pinjol/paylater (Art #4).</p>
+          <label for="income">Total Uang Saku / Side-Hustle per Bulan (Rp)</label>
+          <input id="income" type="number" value="2200000" oninput="calcKos()">
+          <label for="rent">Biaya Sewa Kos &amp; Listrik Bulanan (Rp)</label>
+          <input id="rent" type="number" value="800000" oninput="calcKos()">
+          <div style="margin-top:14px;padding:12px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12.5px;">
+            <strong>Prinsip Aman Anak Rantau:</strong> Biaya kos ideal maksimal 35–40% dari uang masuk bulanan, dan wajib menyisihkan dana darurat sebelum konsumsi gaya hidup.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Rekomendasi Pos Anggaran Bulanan</h2>
+          <div id="kos-output" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const members = {
+      'Kayla Shafa (Ketua)': { pts: 55, logs: ['Riset 10 artikel & desain struktur Bab 1-3', 'Integrasi tabel dan finalisasi presentasi'] },
+      'Raka Pratama': { pts: 35, logs: ['Pengumpulan data 100 responden & cleaning Excel'] },
+      'Dina Aulia': { pts: 25, logs: ['Membuat kuesioner dan sitasi APA 7th'] },
+      'Bagas Putra': { pts: 5, logs: ['Hanya memperbaiki ukuran font sampul'] }
+    };
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function renderTeam() {
+      const total = Object.values(members).reduce((acc, m) => acc + m.pts, 0) || 1;
+      const html = Object.entries(members).map(([name, data]) => {
+        const pct = Math.round((data.pts / total) * 100);
+        const isFreeRider = pct < 15;
+        const isOverloaded = pct >= 45;
+        let badge = '<span class="alert-pill" style="background:#dcfce7;color:#166534;">Kontribusi Seimbang</span>';
+        let color = '#16a34a';
+        if (isFreeRider) {
+          badge = '<span class="alert-pill" style="background:#fee2e2;color:#991b1b;">Indikasi Free-Rider (&lt;15%)</span>';
+          color = '#dc2626';
+        } else if (isOverloaded) {
+          badge = '<span class="alert-pill" style="background:#fef3c7;color:#92400e;">Beban Berlebih (&ge;45%)</span>';
+          color = '#2563eb';
+        }
+        return `
+          <div class="member-row">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13.5px;color:var(--text);">${name} (${pct}% &bull; ${data.pts} pts)</strong>
+              ${badge}
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+            <div style="font-size:11.5px;color:var(--muted);">Log terakhir: ${data.logs[data.logs.length - 1]}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('team-board').innerHTML = html;
+    }
+
+    function addContribution() {
+      const name = document.getElementById('m-name').value;
+      const task = document.getElementById('m-task').value.trim();
+      const weight = parseInt(document.getElementById('m-weight').value, 10);
+      if (!task) { alert('Tuliskan deskripsi kontribusi terlebih dahulu.'); return; }
+      members[name].pts += weight;
+      members[name].logs.push(task);
+      document.getElementById('m-task').value = '';
+      renderTeam();
+    }
+
+    function buildAtsCv() {
+      const title = document.getElementById('proj-title').value.trim();
+      const role = document.getElementById('proj-role').value.trim();
+      const tools = document.getElementById('proj-tools').value.trim();
+      const impact = document.getElementById('proj-impact').value.trim();
+
+      document.getElementById('ats-output').innerHTML = `
+        <p style="font-weight:800;color:var(--green-dark);margin-bottom:6px;">1. FORMAT BULLET POINT CV ATS-FRIENDLY</p>
+        <p style="margin-bottom:4px;"><strong>${role} — ${title}</strong></p>
+        <ul style="padding-left:18px;margin-bottom:14px;">
+          <li>Merancang dan mengeksekusi riset pasar berbasis data menggunakan <em>${tools}</em> untuk memvalidasi kebutuhan pengguna secara terstruktur.</li>
+          <li>Mengidentifikasi celah masalah dan merumuskan solusi produk digital yang menghasilkan dampak: <em>${impact}</em>.</li>
+          <li>Menyusun dokumentasi teknis dan laporan eksekutif yang siap dipresentasikan kepada pemangku kepentingan.</li>
+        </ul>
+        <p style="font-weight:800;color:var(--green-dark);margin-bottom:6px;">2. RINGKASAN PORTOFOLIO LINKEDIN</p>
+        <p>"Baru saja menyelesaikan studi kasus &amp; prototipe <strong>${title}</strong> sebagai ${role}. Melalui pendekatan ${tools}, proyek ini berhasil menghasilkan ${impact}. Terbuka untuk peluang magang dan kolaborasi di bidang terkait!"</p>
+      `;
+    }
+
+    function calcKos() {
+      const inc = Math.max(0, parseFloat(document.getElementById('income').value) || 0);
+      const rent = Math.max(0, parseFloat(document.getElementById('rent').value) || 0);
+      const rem = inc - rent;
+      const box = document.getElementById('kos-output');
+
+      if (rem <= 0) {
+        box.innerHTML = `<div style="padding:14px;background:var(--red-soft);color:var(--red);border-radius:8px;font-weight:700;">Peringatan Defisit! Biaya kos melebihi uang masuk bulanan. Segera cari sumber penghasilan aman (misal SurveyPool) atau evaluasi tempat kos.</div>`;
+        return;
+      }
+
+      const food = Math.round(rem * 0.55);
+      const dailyFood = Math.round(food / 30);
+      const study = Math.round(rem * 0.20);
+      const saving = Math.round(rem * 0.15);
+      const lifestyle = rem - food - study - saving;
+      const fmt = (n) => 'Rp ' + n.toLocaleString('id-ID');
+
+      box.innerHTML = `
+        <div class="budget-item"><span><strong>Makan Bergizi (55% sisa)</strong><br><small style="color:var(--muted);">Batas aman harian: ${fmt(dailyFood)} / hari</small></span><strong style="color:var(--green);">${fmt(food)}</strong></div>
+        <div class="budget-item"><span><strong>Kuota, Print &amp; Kebutuhan Kuliah (20%)</strong></span><strong>${fmt(study)}</strong></div>
+        <div class="budget-item"><span><strong>Dana Darurat Anti-Pinjol (15%)</strong><br><small style="color:var(--muted);">Wajib disisihkan di awal bulan</small></span><strong style="color:var(--blue);">${fmt(saving)}</strong></div>
+        <div class="budget-item"><span><strong>Nongkrong &amp; Hiburan Terkontrol (10%)</strong></span><strong style="color:var(--amber);">${fmt(lifestyle)}</strong></div>
+      `;
+    }
+
+    renderTeam();
+    buildAtsCv();
+    calcKos();
+  </script>
+</body>
+</html>

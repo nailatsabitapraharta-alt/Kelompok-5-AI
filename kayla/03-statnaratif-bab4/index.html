@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StatNaratif — Penerjemah Output SPSS & SmartPLS ke Narasi Bab 4</title>
+  <style>
+    :root {
+      --bg: #fffbeb;
+      --surface: #ffffff;
+      --dark: #0f172a;
+      --amber: #d97706;
+      --amber-dark: #b45309;
+      --amber-soft: #fef3c7;
+      --green: #16a34a;
+      --red: #dc2626;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f8fafc; color: var(--body); line-height: 1.6; }
+    nav {
+      background: var(--dark); color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: #fff; text-decoration: none; }
+    .brand span { color: #fbbf24; }
+    .hero {
+      background: linear-gradient(135deg, #451a03 0%, #b45309 100%);
+      color: #fff; padding: 40px 24px; text-align: center;
+    }
+    .hero h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; margin-bottom: 10px; }
+    .hero p { max-width: 720px; margin: 0 auto; color: #fef3c7; font-size: 15px; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 28px 20px 60px; }
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; min-width: 220px; padding: 11px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--muted); font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--amber); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 20px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .card h2 { font-size: 17px; color: var(--text); margin-bottom: 6px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--text); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover { background: var(--amber-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    .narrative-box {
+      background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid var(--amber);
+      border-radius: 8px; padding: 16px; margin-top: 12px; font-size: 13.5px; color: var(--text);
+    }
+    .narrative-box p { margin-bottom: 10px; text-align: justify; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #1e293b; color: #fff; }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    .badge-no { background: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .stat-mini { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+    .stat-mini .v { font-size: 20px; font-weight: 800; color: var(--amber-dark); }
+    .stat-mini .k { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="../index.html">Stat<span>Naratif</span> <small style="font-size:11px;color:#94a3b8;font-weight:500;">Bab 4 AI Explainer</small></a>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <a href="../index.html" style="color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:600;">&larr; Portal 5 Web</a>
+      <button class="btn btn-amber" onclick="window.print()">Cetak Laporan Bab 4</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div style="font-size:12px;font-weight:700;color:#fde68a;margin-bottom:8px;">SOLUSI ARTIKEL #1: MINIMNYA LITERASI SPSS / SMARTPLS &amp; KEBUNTUAN BAB 4</div>
+    <h1>Ubah Angka Statistik SPSS &amp; SmartPLS Menjadi Narasi Bab 4 Otomatis</h1>
+    <p>Masukkan nilai hasil olah data Anda—StatNaratif memvalidasi signifikansi statistik secara akurat dan menyusun paragraf pembahasan ilmiah berkaidah PUEBI.</p>
+  </section>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('uji', this)">1. Interpreter Uji Hipotesis (SPSS / SmartPLS)</button>
+      <button class="tab-btn" onclick="switchTab('desk', this)">2. Kalkulator Statistik Deskriptif Data Mentah</button>
+    </div>
+
+    <!-- PANEL 1: UJI STATISTIK -->
+    <section id="tab-uji" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Input Parameter Output SPSS / SmartPLS</h2>
+          <p class="sub">Isi nilai variabel penelitian Anda atau gunakan data sampel bawaan untuk melihat hasilnya.</p>
+          <label for="var-y">Nama Variabel Terikat (Y)</label>
+          <input id="var-y" type="text" value="Kepuasan Mahasiswa / Kinerja Belajar">
+
+          <div class="row-2">
+            <div>
+              <label for="alpha-val">Cronbach's Alpha (Reliabilitas)</label>
+              <input id="alpha-val" type="number" step="0.001" value="0.842">
+            </div>
+            <div>
+              <label for="r2-val">Adjusted R-Square (R&sup2;)</label>
+              <input id="r2-val" type="number" step="0.001" value="0.618">
+            </div>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);">
+          <label for="x1-name">Variabel Bebas 1 (X1)</label>
+          <input id="x1-name" type="text" value="Kualitas Bimbingan Akademik">
+          <div class="row-2">
+            <div>
+              <label for="x1-t">Nilai t-hitung / t-statistic</label>
+              <input id="x1-t" type="number" step="0.001" value="4.215">
+            </div>
+            <div>
+              <label for="x1-p">Nilai Sig. (p-value)</label>
+              <input id="x1-p" type="number" step="0.001" value="0.000">
+            </div>
+          </div>
+
+          <label for="x2-name">Variabel Bebas 2 (X2)</label>
+          <input id="x2-name" type="text" value="Beban Stres Akademik">
+          <div class="row-2">
+            <div>
+              <label for="x2-t">Nilai t-hitung / t-statistic</label>
+              <input id="x2-t" type="number" step="0.001" value="1.412">
+            </div>
+            <div>
+              <label for="x2-p">Nilai Sig. (p-value)</label>
+              <input id="x2-p" type="number" step="0.001" value="0.162">
+            </div>
+          </div>
+
+          <div style="margin-top:16px;display:flex;gap:10px;">
+            <button class="btn btn-amber" style="flex:1;" onclick="generateBab4()">Generate Narasi Bab 4</button>
+            <button class="btn btn-outline" onclick="loadSampleStats()">Reset Contoh</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tabel Ringkasan &amp; Draf Pembahasan Bab 4</h2>
+          <p class="sub">Siap disalin ke dokumen Word/LaTeX Bab IV Hasil dan Pembahasan.</p>
+          <div id="table-summary"></div>
+          <div id="bab4-narrative" class="narrative-box"></div>
+          <button class="btn btn-outline" style="margin-top:12px;" onclick="copyNarrative()">Salin Seluruh Narasi Bab 4</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: STATISTIK DESKRIPTIF -->
+    <section id="tab-desk" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Input Data Skor Kuesioner Mentah</h2>
+          <p class="sub">Tempel skor total responden (dipisahkan dengan koma atau spasi) untuk menghitung statistik deskriptif otomatis.</p>
+          <label for="raw-scores">Deret Angka Data Responden</label>
+          <textarea id="raw-scores" style="min-height:140px;">4, 5, 4, 3, 5, 4, 4, 5, 2, 4, 5, 3, 4, 5, 5, 4, 3, 4, 5, 4</textarea>
+          <button class="btn btn-amber" style="margin-top:12px;width:100%;" onclick="calcDescriptive()">Hitung Statistik Deskriptif</button>
+        </div>
+
+        <div class="card">
+          <h2>Hasil Analisis Deskriptif</h2>
+          <div class="stat-grid">
+            <div class="stat-mini"><div class="v" id="d-n">20</div><div class="k">Jumlah (N)</div></div>
+            <div class="stat-mini"><div class="v" id="d-mean">4.10</div><div class="k">Rata-rata (Mean)</div></div>
+            <div class="stat-mini"><div class="v" id="d-med">4.00</div><div class="k">Median</div></div>
+            <div class="stat-mini"><div class="v" id="d-sd">0.85</div><div class="k">Std. Deviasi</div></div>
+            <div class="stat-mini"><div class="v" id="d-min">2</div><div class="k">Nilai Min</div></div>
+            <div class="stat-mini"><div class="v" id="d-max">5</div><div class="k">Nilai Max</div></div>
+          </div>
+          <div id="desk-narrative" class="narrative-box" style="margin-top:16px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function generateBab4() {
+      const y = document.getElementById('var-y').value.trim() || 'Variabel Dependen';
+      const alpha = parseFloat(document.getElementById('alpha-val').value) || 0;
+      const r2 = parseFloat(document.getElementById('r2-val').value) || 0;
+      const x1 = document.getElementById('x1-name').value.trim() || 'X1';
+      const t1 = parseFloat(document.getElementById('x1-t').value) || 0;
+      const p1 = parseFloat(document.getElementById('x1-p').value) || 0;
+      const x2 = document.getElementById('x2-name').value.trim() || 'X2';
+      const t2 = parseFloat(document.getElementById('x2-t').value) || 0;
+      const p2 = parseFloat(document.getElementById('x2-p').value) || 0;
+
+      const relOk = alpha >= 0.7;
+      const h1Ok = p1 < 0.05;
+      const h2Ok = p2 < 0.05;
+      const r2Pct = (r2 * 100).toFixed(1);
+      const remPct = (100 - r2 * 100).toFixed(1);
+
+      document.getElementById('table-summary').innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Pengujian</th><th>Nilai Output</th><th>Keterangan</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Reliabilitas (Cronbach's Alpha)</td><td>${alpha.toFixed(3)}</td><td><span class="${relOk ? 'badge-ok' : 'badge-no'}">${relOk ? 'Reliabel (>= 0.70)' : 'Kurang Reliabel'}</span></td></tr>
+            <tr><td>Koefisien Determinasi (Adj. R&sup2;)</td><td>${r2.toFixed(3)} (${r2Pct}%)</td><td>Kontribusi Simultan</td></tr>
+            <tr><td>Hipotesis 1 (${x1})</td><td>t = ${t1.toFixed(3)} | p = ${p1.toFixed(3)}</td><td><span class="${h1Ok ? 'badge-ok' : 'badge-no'}">${h1Ok ? 'Diterima (Signifikan)' : 'Ditolak (p >= 0.05)'}</span></td></tr>
+            <tr><td>Hipotesis 2 (${x2})</td><td>t = ${t2.toFixed(3)} | p = ${p2.toFixed(3)}</td><td><span class="${h2Ok ? 'badge-ok' : 'badge-no'}">${h2Ok ? 'Diterima (Signifikan)' : 'Ditolak (p >= 0.05)'}</span></td></tr>
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('bab4-narrative').innerHTML = `
+        <p><strong>4.1 Uji Reliabilitas Instrumen:</strong> Berdasarkan hasil pengujian statistik, diperoleh nilai <em>Cronbach's Alpha</em> sebesar <strong>${alpha.toFixed(3)}</strong>. Nilai tersebut ${relOk ? 'berada di atas ambang batas kritis 0,70 sehingga seluruh butir pernyataan instrumen dinyatakan reliabel dan konsisten untuk mengukur variabel penelitian' : 'masih berada di bawah batas 0,70 sehingga peneliti disarankan mengevaluasi kembali butir pernyataan yang memiliki korelasi item-total rendah'}.</p>
+        <p><strong>4.2 Uji Hipotesis Parsial (Uji t):</strong> Pengujian hipotesis pertama menunjukkan bahwa variabel <em>${x1}</em> memiliki nilai t-hitung sebesar <strong>${t1.toFixed(3)}</strong> dengan tingkat signifikansi <em>p-value</em> sebesar <strong>${p1.toFixed(3)}</strong> (${h1Ok ? '&lt; 0,05' : '&ge; 0,05'}). Dengan demikian, H1 <strong>${h1Ok ? 'diterima' : 'ditolak'}</strong>, yang mengindikasikan bahwa ${x1} ${h1Ok ? 'berpengaruh secara signifikan' : 'tidak memiliki pengaruh yang signifikan secara statistik'} terhadap ${y}. Sementara itu, variabel <em>${x2}</em> menghasilkan nilai t-hitung sebesar <strong>${t2.toFixed(3)}</strong> dengan <em>p-value</em> <strong>${p2.toFixed(3)}</strong>, sehingga H2 <strong>${h2Ok ? 'diterima' : 'ditolak'}</strong>.</p>
+        <p><strong>4.3 Koefisien Determinasi (R&sup2;):</strong> Nilai <em>Adjusted R-Square</em> tercatat sebesar <strong>${r2.toFixed(3)}</strong>. Angka ini bermakna bahwa sebesar <strong>${r2Pct}%</strong> variasi perubahan pada ${y} dapat dijelaskan secara simultan oleh variabel ${x1} dan ${x2}, sedangkan sisanya sebesar <strong>${remPct}%</strong> dipengaruhi oleh faktor eksternal lain di luar model penelitian ini.</p>
+      `;
+    }
+
+    function loadSampleStats() {
+      document.getElementById('alpha-val').value = '0.842';
+      document.getElementById('r2-val').value = '0.618';
+      document.getElementById('x1-t').value = '4.215';
+      document.getElementById('x1-p').value = '0.000';
+      document.getElementById('x2-t').value = '1.412';
+      document.getElementById('x2-p').value = '0.162';
+      generateBab4();
+    }
+
+    function copyNarrative() {
+      const text = document.getElementById('bab4-narrative').innerText;
+      navigator.clipboard?.writeText(text);
+      alert('Narasi Bab 4 berhasil disalin ke clipboard!');
+    }
+
+    function calcDescriptive() {
+      const raw = document.getElementById('raw-scores').value;
+      const nums = raw.split(/[\s,;]+/).map(Number).filter(n => !isNaN(n));
+      if (nums.length === 0) { alert('Masukkan angka yang valid.'); return; }
+      const n = nums.length;
+      const sorted = [...nums].sort((a, b) => a - b);
+      const mean = nums.reduce((a, b) => a + b, 0) / n;
+      const mid = Math.floor(n / 2);
+      const median = n % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      const variance = n > 1 ? nums.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / (n - 1) : 0;
+      const sd = Math.sqrt(variance);
+      const min = sorted[0];
+      const max = sorted[n - 1];
+
+      document.getElementById('d-n').textContent = n;
+      document.getElementById('d-mean').textContent = mean.toFixed(2);
+      document.getElementById('d-med').textContent = median.toFixed(2);
+      document.getElementById('d-sd').textContent = sd.toFixed(2);
+      document.getElementById('d-min').textContent = min;
+      document.getElementById('d-max').textContent = max;
+
+      document.getElementById('desk-narrative').innerHTML = `
+        <p><strong>Interpretasi Statistik Deskriptif:</strong> Berdasarkan data dari <strong>N = ${n} responden</strong>, diperoleh nilai rata-rata (<em>mean</em>) sebesar <strong>${mean.toFixed(2)}</strong> dengan nilai tengah (<em>median</em>) <strong>${median.toFixed(2)}</strong> dan standar deviasi sebesar <strong>${sd.toFixed(2)}</strong> (rentang nilai minimum ${min} hingga maksimum ${max}). Karena nilai standar deviasi lebih kecil daripada nilai rata-rata (${sd.toFixed(2)} &lt; ${mean.toFixed(2)}), sebaran data responden tergolong homogen dan layak dilanjutkan ke pengujian inferensial.</p>
+      `;
+    }
+
+    generateBab4();
+    calcDescriptive();
+  </script>
+</body>
+</html>

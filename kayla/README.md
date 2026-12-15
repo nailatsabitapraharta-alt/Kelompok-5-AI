@@ -34,6 +34,14 @@ Dari hasil sintesis masalah tersebut, dirumuskan ide produk Micro-SaaS komersial
 3. **`generate_deck.js` & `slide_deck_pdf.js`**  
    Script Node.js generator murni untuk merender slide presentasi PDF secara presisi tanpa ketergantungan library eksternal.
 
+4. **Portal & 5 Website SaaS Mahasiswa (`index.html` + 5 subfolder):**
+   - **`index.html`** — Portal hub yang menghubungkan seluruh 5 website.
+   - **`01-akademia-ai-copilot/index.html`** — *Akademia AI (SkripsiMate)*: Generator Research Gap & Judul, Ethical Paraphraser + Sitasi APA/IEEE, Log Revisi & Chat Dosen.
+   - **`02-surveypool-hub/index.html`** — *SurveyPool Hub*: Kalkulator sampel Slovin, order paket responden terverifikasi KTM, dan mode Earn isi survei dapat saldo.
+   - **`03-statnaratif-bab4/index.html`** — *StatNaratif*: Interpreter output SPSS/SmartPLS menjadi narasi Bab 4 otomatis + kalkulator statistik deskriptif.
+   - **`04-sidangsiap-simulator/index.html`** — *SidangSiap*: Simulator sidang skripsi suara/teks (AI Mock Defense), pemecah target anti-begadang, & latihan napas 4-7-8.
+   - **`05-teamguard-careerbridge/index.html`** — *TeamGuard & CareerBridge*: Audit kontribusi tim anti *free-rider*, konverter proyek kuliah ke CV ATS, & kalkulator cashflow anak kos.
+
 ---
 
 ## 🔍 Tinjauan 10 Artikel Problematika Mahasiswa

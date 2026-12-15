@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SidangSiap — Simulator Sidang Skripsi & Anti-Burnout Mahasiswa</title>
+  <style>
+    :root {
+      --bg: #fff1f2;
+      --surface: #ffffff;
+      --dark: #0f172a;
+      --rose: #e11d48;
+      --rose-dark: #be123c;
+      --rose-soft: #ffe4e6;
+      --teal: #0d9488;
+      --green: #16a34a;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f8fafc; color: var(--body); line-height: 1.6; }
+    nav {
+      background: var(--dark); color: #fff; padding: 14px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .brand { font-weight: 800; font-size: 18px; color: #fff; text-decoration: none; }
+    .brand span { color: #fb7185; }
+    .hero {
+      background: linear-gradient(135deg, #4c0519 0%, #9f1239 100%);
+      color: #fff; padding: 40px 24px; text-align: center;
+    }
+    .hero h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; margin-bottom: 10px; }
+    .hero p { max-width: 720px; margin: 0 auto; color: #ffe4e6; font-size: 15px; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; min-width: 210px; padding: 11px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--muted); font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--rose); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 22px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    }
+    .card h2 { font-size: 17px; color: var(--text); margin-bottom: 6px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-rose:hover { background: var(--rose-dark); }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+
+    .question-box {
+      background: #0f172a; color: #fff; border-radius: 12px; padding: 20px; margin-bottom: 14px;
+    }
+    .feedback-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid var(--green);
+      border-radius: 8px; padding: 14px; margin-top: 12px; font-size: 13px;
+    }
+    .score-badge {
+      display: inline-block; background: var(--rose-soft); color: var(--rose-dark);
+      font-weight: 800; padding: 4px 10px; border-radius: 999px; font-size: 12px;
+    }
+
+    .breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 18px 10px; }
+    .breath-circle {
+      width: 140px; height: 140px; border-radius: 50%;
+      background: radial-gradient(circle, #5eead4, #0d9488);
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      color: #fff; font-weight: 800; font-size: 14px; transition: transform 1s ease-in-out;
+      box-shadow: 0 10px 30px rgba(13,148,136,0.3); margin: 14px 0;
+    }
+    .task-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="../index.html">Sidang<span>Siap</span> <small style="font-size:11px;color:#94a3b8;font-weight:500;">Mock Defense &amp; Calm</small></a>
+    <a href="../index.html" style="color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:600;">&larr; Portal 5 Web</a>
+  </nav>
+
+  <section class="hero">
+    <div style="font-size:12px;font-weight:700;color:#fecdd3;margin-bottom:8px;">SOLUSI ARTIKEL #3 (1 DARI 3 MAHASISWA CEMAS/BURNOUT &amp; 60% KURANG TIDUR) + ARTIKEL #2</div>
+    <h1>Latihan Sidang Skripsi Real-Time &amp; Manajemen Anti-Burnout</h1>
+    <p>Taklukkan demam panggung menghadapi dosen penguji melalui simulator tanya-jawab suara/teks interaktif dan pemecah target harian yang sehat.</p>
+  </section>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('defense', this)">1. AI Mock Defense Simulator</button>
+      <button class="tab-btn" onclick="switchTab('calm', this)">2. Anti-Burnout Breaker &amp; Relaksasi 4-7-8</button>
+    </div>
+
+    <!-- PANEL 1: MOCK DEFENSE -->
+    <section id="tab-defense" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Pengaturan Sesi Simulasi Penguji</h2>
+          <p class="sub">Pilih tahapan sidang dan tipe karakter dosen penguji.</p>
+          <label for="stage">Tahap Sidang</label>
+          <select id="stage" onchange="loadQuestion()">
+            <option value="sempro">Seminar Proposal (Bab 1–3)</option>
+            <option value="akhir">Sidang Skripsi Akhir (Bab 1–5)</option>
+          </select>
+          <label for="examiner">Karakter Dosen Penguji</label>
+          <select id="examiner" onchange="loadQuestion()">
+            <option value="metode">Penguji Metodologi Kritis</option>
+            <option value="praktis">Penguji Substansi &amp; Dampak Praktis</option>
+          </select>
+          <label for="thesis-topic">Judul Singkat Skripsimu</label>
+          <input id="thesis-topic" type="text" value="Adopsi AI Co-Pilot Mahasiswa untuk Meningkatkan Ketepatan Lulus">
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-rose" onclick="nextQuestion()">Pertanyaan Berikutnya</button>
+            <button class="btn btn-outline" onclick="speakQuestion()">Bacakan Suara (TTS)</button>
+          </div>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:10px;">Gunakan tombol suara (Web Speech API) untuk melatih respons verbal layaknya ruang sidang asli.</p>
+        </div>
+
+        <div class="card">
+          <div class="question-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:11px;font-weight:700;color:#fda4af;" id="q-label">PERTANYAAN 1 / 4</span>
+              <span style="font-size:11px;color:#94a3b8;" id="q-timer">Siap Menjawab</span>
+            </div>
+            <div id="q-text" style="font-size:15.5px;font-weight:700;line-height:1.45;"></div>
+          </div>
+
+          <label for="user-answer">Jawaban Anda (Ketik atau Rekam Suara)</label>
+          <textarea id="user-answer" style="min-height:95px;" placeholder="Tuliskan argumen pertahananmu secara terstruktur (Latar belakang, data/metode, alasan ilmiah)..."></textarea>
+          <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-rose" onclick="evaluateAnswer()">Evaluasi Jawaban &amp; Skor</button>
+            <button class="btn btn-outline" id="mic-btn" onclick="startVoiceInput()">Rekam Suara (Mic)</button>
+          </div>
+          <div id="eval-output" class="feedback-box" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: ANTI-BURNOUT & BREATHING -->
+    <section id="tab-calm" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Anti-Burnout Milestone Breaker</h2>
+          <p class="sub">Ubah beban skripsi raksasa menjadi target harian 45 menit agar tidak begadang dan terhindar dari burnout (Art #3).</p>
+          <label for="days-left">Sisa Hari Menuju Target Sidang</label>
+          <input id="days-left" type="number" value="21" min="3" max="120">
+          <label for="rem-chapters">Fokus Penyelesaian</label>
+          <select id="rem-chapters">
+            <option value="bab34">Bab 3 (Kuesioner) + Bab 4 (Olah Data)</option>
+            <option value="revisi">Revisi Akhir + Persiapan PPT Sidang</option>
+          </select>
+          <button class="btn btn-teal" style="margin-top:12px;width:100%;" onclick="buildMilestones()">Susun Rencana Sehat Bebas Begadang</button>
+          <div id="milestone-list" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Latihan Pernapasan 4-7-8 (Redakan Cemas Sebelum Sidang)</h2>
+          <p class="sub">Teknik klinis untuk menurunkan detak jantung dan kecemasan sebelum masuk ruang ujian atau saat panik menghadapi revisi.</p>
+          <div class="breath-wrap">
+            <div id="breath-circle" class="breath-circle">Siap<br>Mulai</div>
+            <div id="breath-status" style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:12px;">Klik tombol di bawah untuk memulai 1 siklus tenang</div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-teal" onclick="toggleBreathing()" id="breath-btn">Mulai Relaksasi 4-7-8</button>
+            </div>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);">
+          <h3 style="font-size:14px;color:var(--text);margin-bottom:6px;">Cek Tingkat Kelelahan Akademik</h3>
+          <label for="sleep-hrs">Rata-rata jam tidur 3 hari terakhir:</label>
+          <select id="sleep-hrs" onchange="checkBurnout()">
+            <option value="ok">7–8 Jam (Sehat &amp; Optimal)</option>
+            <option value="warn">5–6 Jam (Mulai Lelah)</option>
+            <option value="danger">&lt; 5 Jam (Risiko Burnout Tinggi)</option>
+          </select>
+          <div id="burnout-advice" style="margin-top:10px;font-size:12.5px;padding:10px;border-radius:8px;background:#f0fdfa;color:#0f766e;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const qBank = {
+      sempro_metode: [
+        { q: 'Mengapa Anda memilih metode kuantitatif dan berapa jumlah sampel minimal serta teknik sampling yang digunakan?', tips: 'Sebutkan alasan objektif (menguji hubungan antarvariabel), jelaskan rumus Slovin/Lemeshow atau rule of thumb 5-10x indikator, serta teknik purposive sampling.' },
+        { q: 'Apa research gap utama yang membedakan proposal Anda dengan penelitian terdahulu dalam 3 tahun terakhir?', tips: 'Tunjukkan celah spesifik: perbedaan objek/populasi mahasiswa Indonesia, variabel moderasi baru, atau kebaruan fenomena terkini.' },
+        { q: 'Bagaimana Anda memastikan responden kuesioner Anda benar-benar valid dan bukan diisi asal-asalan atau bot?', tips: 'Jelaskan penggunaan screening question di awal form, verifikasi identitas mahasiswa (KTM/NIM), serta uji validitas & reliabilitas.' }
+      ],
+      sempro_praktis: [
+        { q: 'Jika penelitian Anda selesai, manfaat konkret apa yang bisa langsung dirasakan oleh pihak kampus atau industri?', tips: 'Hubungkan temuan riset dengan rekomendasi kebijakan prodi, pengurangan angka keterlambatan lulus, atau efisiensi sistem.' },
+        { q: 'Apa batasan masalah yang Anda tetapkan agar penelitian ini realistis diselesaikan dalam satu semester?', tips: 'Tegaskan ruang lingkup populasi, periode waktu pengumpulan data, dan jumlah variabel agar tetap fokus.' }
+      ],
+      akhir_metode: [
+        { q: 'Di Bab 4 ada variabel yang nilai p-value-nya di atas 0,05 (tidak signifikan). Mengapa fenomena ini terjadi di lapangan?', tips: 'Jangan panik! Hasil tidak signifikan tetap valid secara ilmiah. Jelaskan faktor kontekstual responden, ukuran sampel, atau teori pendukung yang sejalan.' },
+        { q: 'Nilai R-Square Anda sebesar 61,8%. Apa yang menjelaskan sisa 38,2% di luar model penelitian Anda?', tips: 'Sebutkan variabel potensial lain dari literatur (misal: motivasi intrinsik, dukungan keluarga, atau kondisi finansial) sebagai saran riset mendatang di Bab 5.' }
+      ],
+      akhir_praktis: [
+        { q: 'Apakah kesimpulan Anda di Bab 5 benar-benar menjawab seluruh rumusan masalah yang Anda tulis di Bab 1?', tips: 'Pastikan sinkronisasi 1-on-1: jika ada 3 rumusan masalah di Bab 1, maka Bab 5 wajib menyajikan 3 poin kesimpulan yang langsung menjawabnya.' },
+        { q: 'Apa keterbatasan paling jujur dari penelitian Anda selama proses pengambilan data?', tips: 'Akui keterbatasan metodologis secara profesional (misal: dominasi responden dari fakultas tertentu) dan berikan solusi untuk peneliti berikutnya.' }
+      ]
+    };
+
+    let qIdx = 0;
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function getList() {
+      const key = document.getElementById('stage').value + '_' + document.getElementById('examiner').value;
+      return qBank[key] || qBank.sempro_metode;
+    }
+
+    function loadQuestion() {
+      const list = getList();
+      qIdx = qIdx % list.length;
+      document.getElementById('q-label').textContent = `PERTANYAAN ${qIdx + 1} / ${list.length}`;
+      document.getElementById('q-text').textContent = list[qIdx].q;
+      document.getElementById('eval-output').style.display = 'none';
+    }
+
+    function nextQuestion() {
+      qIdx += 1;
+      document.getElementById('user-answer').value = '';
+      loadQuestion();
+    }
+
+    function speakQuestion() {
+      if (!('speechSynthesis' in window)) { alert('Browser ini belum mendukung Text-to-Speech.'); return; }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(document.getElementById('q-text').textContent);
+      utter.lang = 'id-ID';
+      utter.rate = 0.98;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) { alert('Fitur dikte suara membutuhkan browser berbasis Chromium/Edge. Silakan ketik jawaban Anda di kotak teks.'); return; }
+      const rec = new SpeechRec();
+      rec.lang = 'id-ID';
+      document.getElementById('mic-btn').textContent = 'Mendengarkan...';
+      rec.onresult = (e) => {
+        document.getElementById('user-answer').value = e.results[0][0].transcript;
+        document.getElementById('mic-btn').textContent = 'Rekam Suara (Mic)';
+      };
+      rec.onerror = () => { document.getElementById('mic-btn').textContent = 'Rekam Suara (Mic)'; };
+      rec.start();
+    }
+
+    function evaluateAnswer() {
+      const ans = document.getElementById('user-answer').value.trim();
+      const list = getList();
+      const item = list[qIdx];
+      if (ans.length < 15) { alert('Tuliskan atau ucapkan jawaban minimal 1 kalimat lengkap terlebih dahulu.'); return; }
+
+      const words = ans.split(/\s+/).length;
+      const hasKeywords = /(data|sampel|variabel|metode|penelitian|hasil|valid|teori|bab|responden|signifikan|karena)/i.test(ans);
+      let score = 68 + Math.min(20, Math.floor(words / 2)) + (hasKeywords ? 10 : 0);
+      score = Math.min(98, score);
+
+      const box = document.getElementById('eval-output');
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>Evaluasi Kesiapan Sidang</strong>
+          <span class="score-badge">Skor: ${score} / 100</span>
+        </div>
+        <p style="margin-bottom:6px;"><strong>Analisis Jawabanmu:</strong> Panjang argumen ${words} kata. ${hasKeywords ? 'Sudah menggunakan terminologi ilmiah yang relevan.' : 'Disarankan menambah istilah metodologi spesifik (sampel, variabel, teori).'}</p>
+        <p><strong>Panduan Jawaban Ideal Penguji:</strong> ${item.tips}</p>
+      `;
+    }
+
+    function buildMilestones() {
+      const days = Math.max(3, parseInt(document.getElementById('days-left').value, 10) || 21);
+      const focus = document.getElementById('rem-chapters').value;
+      const tasks = focus === 'bab34'
+        ? [
+            { d: `Hari 1–${Math.max(2, Math.floor(days * 0.25))}`, t: 'Finalisasi kisi-kisi kuesioner & uji coba 15 responden awal', dur: '45 mnt/hari' },
+            { d: `Hari ${Math.floor(days * 0.25)+1}–${Math.floor(days * 0.55)}`, t: 'Sebar kuesioner via SurveyPool hingga kuota terpenuhi', dur: '30 mnt/hari' },
+            { d: `Hari ${Math.floor(days * 0.55)+1}–${Math.floor(days * 0.85)}`, t: 'Olah data SPSS/SmartPLS & susun narasi Bab 4 dengan StatNaratif', dur: '60 mnt/hari' },
+            { d: `Hari ${Math.floor(days * 0.85)+1}–${days}`, t: 'Review Bab 5 Kesimpulan + 2x simulasi Mock Defense', dur: '45 mnt/hari' }
+          ]
+        : [
+            { d: `Hari 1–${Math.max(2, Math.floor(days * 0.4))}`, t: 'Selesaikan seluruh checklist matriks revisi dosen per bab', dur: '45 mnt/hari' },
+            { d: `Hari ${Math.floor(days * 0.4)+1}–${Math.floor(days * 0.75)}`, t: 'Buat 10-12 slide presentasi visual yang ringkas', dur: '45 mnt/hari' },
+            { d: `Hari ${Math.floor(days * 0.75)+1}–${days}`, t: 'Latihan Mock Defense + tidur cukup minimal 7 jam sebelum hari-H', dur: '30 mnt/hari' }
+          ];
+
+      document.getElementById('milestone-list').innerHTML = tasks.map(x => `
+        <div class="task-row">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--teal);">${x.d}</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--text);">${x.t}</div>
+          </div>
+          <span style="font-size:11px;font-weight:700;background:#f0fdfa;color:#0f766e;padding:4px 8px;border-radius:6px;white-space:nowrap;">${x.dur}</span>
+        </div>
+      `).join('');
+    }
+
+    let breathingInterval = null;
+    function toggleBreathing() {
+      const circle = document.getElementById('breath-circle');
+      const status = document.getElementById('breath-status');
+      const btn = document.getElementById('breath-btn');
+      if (breathingInterval) {
+        clearInterval(breathingInterval);
+        breathingInterval = null;
+        circle.style.transform = 'scale(1)';
+        circle.innerHTML = 'Siap<br>Mulai';
+        status.textContent = 'Sesi relaksasi dihentikan.';
+        btn.textContent = 'Mulai Relaksasi 4-7-8';
+        return;
+      }
+      btn.textContent = 'Hentikan';
+      let sec = 0;
+      const runStep = () => {
+        const phase = sec % 19;
+        if (phase < 4) {
+          circle.style.transform = 'scale(1.22)';
+          circle.innerHTML = `Tarik Napas<br>${4 - phase}s`;
+          status.textContent = 'Tarik napas perlahan lewat hidung (4 detik)...';
+        } else if (phase < 11) {
+          circle.style.transform = 'scale(1.22)';
+          circle.innerHTML = `Tahan<br>${11 - phase}s`;
+          status.textContent = 'Tahan napas dengan rileks (7 detik)...';
+        } else {
+          circle.style.transform = 'scale(0.92)';
+          circle.innerHTML = `Hembuskan<br>${19 - phase}s`;
+          status.textContent = 'Hembuskan perlahan lewat mulut (8 detik)...';
+        }
+        sec++;
+      };
+      runStep();
+      breathingInterval = setInterval(runStep, 1000);
+    }
+
+    function checkBurnout() {
+      const val = document.getElementById('sleep-hrs').value;
+      const el = document.getElementById('burnout-advice');
+      if (val === 'ok') {
+        el.style.background = '#f0fdf4'; el.style.color = '#166534';
+        el.textContent = 'Pola tidur Anda optimal! Pertahankan durasi kerja maksimal 2-3 jam fokus per hari tanpa lembur.';
+      } else if (val === 'warn') {
+        el.style.background = '#fffbeb'; el.style.color = '#92400e';
+        el.textContent = 'Waspada kelelahan ringan. Ambil istirahat 20 menit dan pecah target revisi hari ini menjadi 1 sub-bab saja.';
+      } else {
+        el.style.background = '#fef2f2'; el.style.color = '#991b1b';
+        el.textContent = 'Peringatan Burnout (Sesuai Temuan 60% Kurang Tidur): Hentikan menatap layar malam ini, tidur minimal 7 jam, dan manfaatkan unit konseling sebaya kampus jika stres berlanjut.';
+      }
+    }
+
+    loadQuestion();
+    buildMilestones();
+    checkBurnout();
+  </script>
+</body>
+</html>

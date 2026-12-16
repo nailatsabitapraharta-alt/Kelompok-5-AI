@@ -378,13 +378,19 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
       <p><b>ResponMatch™</b> by Akademia.id — Platform Barter & Marketplace Responden Skripsi Indonesia.</p>
       <p class="mt-1">Dibuat untuk mengatasi krisis metodologi & prokrastinasi skripsi (Hasil Riset Pasar Kelompok 5 AI).</p>
+      <div class="mt-3">
+        <button type="button" onclick="resetDemoState()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-500 hover:text-slate-700 transition">
+          <span>↺ Reset Demo</span>
+        </button>
+      </div>
     </div>
   </footer>
 
   <script>
-    // State
-    let userCoins = 4;
-    let surveys = [
+    const STORAGE_KEY = 'responmatch_demo_state_v1';
+    const DEFAULT_COINS = 4;
+
+    const DEFAULT_SURVEYS = [
       {
         id: 1,
         title: "Pengaruh Kemudahan E-Wallet & FOMO terhadap Perilaku Konsumtif Mahasiswa Kos",
@@ -476,6 +482,68 @@
         completed: false
       }
     ];
+
+    function getDefaultSurveys() {
+      return DEFAULT_SURVEYS.map(s => ({ ...s }));
+    }
+
+    // State
+    let userCoins = DEFAULT_COINS;
+    let surveys = getDefaultSurveys();
+
+    function updateCoinsDisplay() {
+      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          userCoins,
+          surveys
+        }));
+      } catch (err) {
+        // Abaikan jika localStorage tidak tersedia
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.userCoins === 'number' && Number.isFinite(parsed.userCoins)) {
+          userCoins = parsed.userCoins;
+        }
+        if (Array.isArray(parsed.surveys) && parsed.surveys.length > 0) {
+          surveys = parsed.surveys.map(s => ({
+            ...s,
+            completed: Boolean(s.completed),
+            formUrl: s.formUrl || 'https://docs.google.com/forms/',
+            verificationCode: s.verificationCode || 'VERIF-SKRIPSI'
+          }));
+        }
+      } catch (err) {
+        userCoins = DEFAULT_COINS;
+        surveys = getDefaultSurveys();
+      }
+    }
+
+    function resetDemoState() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Abaikan jika localStorage tidak tersedia
+      }
+      userCoins = DEFAULT_COINS;
+      surveys = getDefaultSurveys();
+      updateCoinsDisplay();
+      closeSurveyModal();
+      closePostModal();
+      closeBoostModal();
+      resetFeedFilters();
+      renderSurveys();
+      showToast('↺ Data demo berhasil direset ke kondisi awal.');
+    }
 
     let currentSelectedSurveyId = null;
     let currentCategoryFilter = 'all';
@@ -637,10 +705,11 @@
 
       errorEl.classList.add('hidden');
       userCoins += 1;
-      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
+      updateCoinsDisplay();
 
       survey.progress += 1;
       survey.completed = true;
+      saveState();
 
       closeSurveyModal();
       renderSurveys();
@@ -770,7 +839,8 @@
 
       surveys.unshift(newSurvey);
       userCoins -= 1;
-      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
+      updateCoinsDisplay();
+      saveState();
 
       e.target.reset();
       document.getElementById('postTarget').value = 100;
@@ -847,7 +917,8 @@
       const targetSurveyTitle = targetSelect && targetSelect.selectedOptions[0] ? targetSelect.selectedOptions[0].text : 'Kuesioner Skripsi Aktif';
 
       userCoins += pkg.bonusCoins;
-      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
+      updateCoinsDisplay();
+      saveState();
 
       document.getElementById('paymentArea').classList.add('hidden');
       document.getElementById('boostReceiptInvoice').innerText = `INV-RM-${String(Date.now()).slice(-6)} • Status: LUNAS`;
@@ -872,6 +943,8 @@
     }
 
     // Initialize
+    loadState();
+    updateCoinsDisplay();
     renderSurveys();
   </script>
 </body>

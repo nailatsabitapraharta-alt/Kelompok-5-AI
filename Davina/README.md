@@ -1,3 +1,10 @@
+## 🏆 Winning Product: ResponMatch™
+> **Produk Unggulan Utama** dari riset 10 masalah mahasiswa — memecahkan **Artikel #5 (*Response Rate Rendah & Survey Fatigue*)** serta **Artikel #1 (*Prokrastinasi Skripsi*)** dengan mekanisme barter kuesioner terverifikasi Google Forms (`VERIF-SKRIPSI`) dan layanan *Fast-Track Boost* berbayar.
+>
+> 👉 **Buka Aplikasi:** [web-apps/1-responmatch/index.html](web-apps/1-responmatch/index.html) | **Portal Hub:** [index.html](index.html)
+
+---
+
 # Riset Pasar: Masalah Mahasiswa & 5 Solusi Web Interaktif (Akademia.id)
 **Kontributor:** Davina Azhari Anwar  
 **Kategori:** Market Research & AI Digital Product Suite  
@@ -20,9 +27,9 @@ Dari temuan riset tersebut, dibangun **5 website aplikasi fungsional interaktif*
 * **Fitur Utama:**
   - Dompet koin barter (*Isi 1 kuesioner rekan = dapat +1 Koin*).
   - Feed pencarian kuesioner dengan filter kategori bidang studi dan kampus (UI, UGM, ITB, Undip, dll.).
-  - Simulasi pengisian survei interaktif dengan validasi data real-time.
-  - Fitur pasang kuesioner skripsi baru ke bursa mahasiswa.
-  - Simulasi pemesanan paket responden kilat (*Fast-Track Boost 48 jam*) dengan checkout QRIS.
+  - Tautan langsung ke Google Forms asli dengan input kode verifikasi konfirmasi (kode demo: `VERIF-SKRIPSI`) untuk klaim koin barter.
+  - Fitur pasang kuesioner skripsi baru ke bursa mahasiswa dengan validasi input lengkap.
+  - Simulasi pemesanan paket responden kilat (*Fast-Track Boost 48 jam*) dengan ringkasan konfirmasi pesanan, checkout QRIS, dan bukti lunas.
 
 ### 2. [TeamGuard™](web-apps/2-teamguard/index.html) — Anti-Free-Rider Workspace & Audit Dosen
 * **Menjawab:** *Artikel #3 (Social Loafing Tugas Kelompok) & Artikel #2 (Academic Burnout)*.

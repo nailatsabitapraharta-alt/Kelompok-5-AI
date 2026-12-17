@@ -8,7 +8,7 @@ Indonesia beserta desain solusi SaaS komersial (B2C & B2B kampus).
 | Folder | Kontributor | Isi |
 |---|---|---|
 | `Davina/` | Davina | Live Demo https://responmatch-davina.vercel.app Laporan riset (Markdown), slide presentasi (HTML), laporan PDF|
-| `kayla/` | Kayla | Laporan riset, slide deck (HTML & PDF) |
+| `kayla/` | Kayla | Link Website: https://skripsimate-kayla.vercel.app/ ,Laporan riset, slide deck (HTML & PDF) |
 | `naila/` | Naila | Laporan riset, slide presentasi, PDF |
 | `tools/` | — | `gh-sync.py` — utilitas sinkronisasi folder ke GitHub tanpa git CLI |
 

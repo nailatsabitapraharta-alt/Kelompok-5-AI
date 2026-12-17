@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ResponMatch — Marketplace Barter Kuesioner Mahasiswa</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -16,25 +17,25 @@
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-indigo-600 transition flex items-center gap-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-indigo-600 transition flex items-center gap-1 shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
           Kembali ke Hub
         </a>
-        <div class="h-4 w-px bg-slate-300"></div>
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">R</span>
-          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-600 bg-clip-text text-transparent">ResponMatch</span>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">Artikel #5 & #1</span>
+        <div class="h-4 w-px bg-slate-300 shrink-0"></div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0">R</span>
+          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-600 bg-clip-text text-transparent truncate">ResponMatch</span>
+          <span class="hidden lg:inline text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200 shrink-0">Artikel #5 & #1</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <!-- Coin Wallet Badge -->
-        <div class="flex items-center gap-1.5 sm:gap-2 bg-amber-50 border border-amber-200 px-2.5 sm:px-3 py-1.5 rounded-full shadow-sm">
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 sm:px-3 py-1.5 rounded-full shadow-sm">
           <span class="text-base sm:text-lg">🪙</span>
-          <span class="hidden md:inline text-xs font-semibold text-amber-800">Saldo Koin:</span>
+          <span class="hidden xl:inline text-xs font-semibold text-amber-800">Saldo Koin:</span>
           <span id="userCoins" class="text-xs sm:text-sm font-extrabold text-amber-900">4 Koin</span>
         </div>
 
@@ -44,14 +45,30 @@
           <span id="activityBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-indigo-100 text-indigo-700 font-extrabold">1</span>
         </button>
 
-        <button onclick="openPostModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+        <button type="button" onclick="handlePostButtonClick()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
           Pasang Survei
         </button>
 
-        <button onclick="openBoostModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs font-bold rounded-xl shadow transition">
-          ⚡ <span class="hidden sm:inline">Beli Responden Kilat</span><span class="sm:hidden">Boost</span>
+        <button type="button" onclick="handleBoostButtonClick()" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs font-bold rounded-xl shadow transition">
+          ⚡ <span class="hidden md:inline">Beli Responden Kilat</span><span class="md:hidden">Boost</span>
         </button>
+
+        <!-- Auth Status Area -->
+        <div id="authLoggedOutArea">
+          <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            <span>🔐</span>
+            <span>Masuk</span>
+          </button>
+        </div>
+
+        <div id="authLoggedInArea" class="hidden items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="authUserEmail" class="hidden lg:inline text-xs font-bold text-emerald-900 max-w-[140px] truncate"></span>
+          <button type="button" onclick="handleLogout()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition">
+            Keluar
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -93,7 +110,7 @@
 
   <!-- Main Content & Filters -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
-    
+
     <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
       <div class="flex flex-wrap gap-2 w-full md:w-auto">
@@ -114,7 +131,7 @@
           <option value="Universitas Airlangga">Universitas Airlangga</option>
           <option value="Telkom University">Telkom University</option>
         </select>
-        <button onclick="openPostModal()" class="sm:hidden px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">
+        <button type="button" onclick="handlePostButtonClick()" class="sm:hidden px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">
           + Pasang
         </button>
       </div>
@@ -125,6 +142,53 @@
       <!-- Cards rendered via JS -->
     </div>
   </main>
+
+  <!-- Modal: Login / Daftar Akun Supabase Auth -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 my-4">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Supabase Authentication</span>
+          <h3 id="authModalTitle" class="text-xl font-extrabold text-slate-900 mt-0.5">Masuk ke ResponMatch</h3>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <p id="authRequiredNotice" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-xs text-amber-900 font-semibold">
+        Silakan masuk terlebih dahulu untuk memasang survei baru atau membeli paket Boost responden.
+      </p>
+
+      <!-- Switch Login / Register -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl mb-4 text-xs font-bold">
+        <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition">
+          Masuk Akun
+        </button>
+        <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">
+          Daftar Baru
+        </button>
+      </div>
+
+      <div id="authMessageBox" class="hidden p-3 rounded-xl mb-3 text-xs font-semibold"></div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="authEmail" class="block font-semibold text-slate-700 mb-1">Email Mahasiswa / Pribadi</label>
+          <input id="authEmail" type="email" required autocomplete="email" placeholder="nama@kampus.ac.id" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label for="authPassword" class="block font-semibold text-slate-700 mb-1">Password (minimal 6 karakter)</label>
+          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 border rounded-xl font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button id="authSubmitBtn" type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-sm transition">
+            Masuk Sekarang
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal: Info Survei & Verifikasi Google Forms -->
   <div id="surveyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -444,6 +508,12 @@
   </footer>
 
   <script>
+    const SUPABASE_URL = 'https://wqlkxkrnqsrovsskfrrc.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_KwVDqvZrNDXTWsL7At9buw_lFSbpBT6';
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
     const STORAGE_KEY = 'responmatch_demo_state_v1';
     const DEFAULT_COINS = 4;
 
@@ -564,6 +634,203 @@
     let surveys = getDefaultSurveys();
     let coinHistory = getDefaultCoinHistory();
     let currentActivityTab = 'coins';
+
+    // Auth State
+    let currentUser = null;
+    let authMode = 'login';
+    let pendingAuthAction = null;
+
+    function updateAuthUI() {
+      const loggedOutEl = document.getElementById('authLoggedOutArea');
+      const loggedInEl = document.getElementById('authLoggedInArea');
+      const emailEl = document.getElementById('authUserEmail');
+
+      if (currentUser && currentUser.email) {
+        loggedOutEl.classList.add('hidden');
+        loggedInEl.classList.remove('hidden');
+        loggedInEl.classList.add('flex');
+        if (emailEl) {
+          emailEl.innerText = currentUser.email;
+        }
+      } else {
+        loggedOutEl.classList.remove('hidden');
+        loggedInEl.classList.add('hidden');
+        loggedInEl.classList.remove('flex');
+        if (emailEl) {
+          emailEl.innerText = '';
+        }
+      }
+    }
+
+    function openAuthModal(mode = 'login', requireNotice = false) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      switchAuthMode(authMode, false);
+
+      const noticeEl = document.getElementById('authRequiredNotice');
+      if (requireNotice) {
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      clearAuthMessage();
+      document.getElementById('authModal').classList.remove('hidden');
+      setTimeout(() => {
+        const emailInput = document.getElementById('authEmail');
+        if (emailInput) emailInput.focus();
+      }, 50);
+    }
+
+    function closeAuthModal() {
+      pendingAuthAction = null;
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function switchAuthMode(mode, clearMsg = true) {
+      authMode = mode;
+      const loginTab = document.getElementById('authTabLogin');
+      const regTab = document.getElementById('authTabRegister');
+      const titleEl = document.getElementById('authModalTitle');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const passInput = document.getElementById('authPassword');
+
+      if (mode === 'register') {
+        titleEl.innerText = 'Daftar Akun ResponMatch';
+        submitBtn.innerText = 'Daftar Akun';
+        passInput.setAttribute('autocomplete', 'new-password');
+        regTab.className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition';
+        loginTab.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+      } else {
+        titleEl.innerText = 'Masuk ke ResponMatch';
+        submitBtn.innerText = 'Masuk Sekarang';
+        passInput.setAttribute('autocomplete', 'current-password');
+        loginTab.className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition';
+        regTab.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+      }
+
+      if (clearMsg) {
+        clearAuthMessage();
+      }
+    }
+
+    function showAuthMessage(msg, isError = true) {
+      const box = document.getElementById('authMessageBox');
+      box.innerText = msg;
+      box.className = isError
+        ? 'p-3 rounded-xl mb-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700'
+        : 'p-3 rounded-xl mb-3 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+      box.classList.remove('hidden');
+    }
+
+    function clearAuthMessage() {
+      const box = document.getElementById('authMessageBox');
+      box.innerText = '';
+      box.classList.add('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthMessage('SDK Supabase belum termuat. Periksa koneksi internet Anda.');
+        return;
+      }
+
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (!email || password.length < 6) {
+        showAuthMessage('Masukkan email valid dan password minimal 6 karakter.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const originalText = submitBtn.innerText;
+      submitBtn.innerText = 'Memproses...';
+      clearAuthMessage();
+
+      try {
+        if (authMode === 'register') {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) {
+            showAuthMessage(error.message || 'Gagal mendaftarkan akun.');
+            return;
+          }
+          if (data && data.session && data.user) {
+            currentUser = data.user;
+            updateAuthUI();
+            const actionToRun = pendingAuthAction;
+            closeAuthModal();
+            showToast(`🎉 Akun ${email} berhasil dibuat dan masuk!`);
+            if (typeof actionToRun === 'function') actionToRun();
+          } else {
+            showAuthMessage('Pendaftaran berhasil! Silakan cek email untuk konfirmasi lalu klik tab Masuk Akun.', false);
+          }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            showAuthMessage(error.message || 'Email atau password salah.');
+            return;
+          }
+          currentUser = (data && data.user) ? data.user : null;
+          updateAuthUI();
+          const actionToRun = pendingAuthAction;
+          closeAuthModal();
+          showToast(`👋 Selamat datang kembali, ${email}!`);
+          if (typeof actionToRun === 'function') actionToRun();
+        }
+      } catch (err) {
+        showAuthMessage('Terjadi kesalahan saat menghubungi server Supabase.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+      }
+    }
+
+    async function handleLogout() {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.auth.signOut();
+        currentUser = null;
+        updateAuthUI();
+        showToast('Anda telah keluar dari akun.');
+      } catch (err) {
+        showToast('Gagal keluar dari akun.');
+      }
+    }
+
+    function requireAuth(actionFn) {
+      if (currentUser) {
+        actionFn();
+        return;
+      }
+      pendingAuthAction = actionFn;
+      openAuthModal('login', true);
+    }
+
+    function handlePostButtonClick() {
+      requireAuth(() => openPostModal());
+    }
+
+    function handleBoostButtonClick() {
+      requireAuth(() => openBoostModal());
+    }
+
+    async function initSupabaseAuth() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        currentUser = (data && data.session && data.session.user) ? data.session.user : null;
+        updateAuthUI();
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentUser = (session && session.user) ? session.user : null;
+          updateAuthUI();
+        });
+      } catch (err) {
+        // Biarkan state tetap null jika gagal memuat sesi awal
+      }
+    }
 
     function formatTimestamp() {
       const now = new Date();
@@ -862,6 +1129,11 @@
 
     function handlePostSurvey(e) {
       e.preventDefault();
+      if (!currentUser) {
+        closePostModal();
+        openAuthModal('login', true);
+        return;
+      }
       if (userCoins < 1) {
         showPostError('Saldo koin tidak mencukupi (minimal 1 Koin Barter).');
         return;
@@ -1017,6 +1289,11 @@
     }
 
     function confirmPaymentSuccess() {
+      if (!currentUser) {
+        closeBoostModal();
+        openAuthModal('login', true);
+        return;
+      }
       const pkg = selectedBoostPackage || { name: 'Paket Skripsi', respondents: 100, price: 'Rp 89.000', estimate: 'Filter Jurusan', bonusCoins: 20 };
       const targetSelect = document.getElementById('boostTargetSurvey');
       const targetSurveyTitle = targetSelect && targetSelect.selectedOptions[0] ? targetSelect.selectedOptions[0].text : 'Kuesioner Skripsi Aktif';
@@ -1186,7 +1463,9 @@
     // Initialize
     loadState();
     updateCoinsDisplay();
+    updateAuthUI();
     renderSurveys();
+    initSupabaseAuth();
   </script>
 </body>
 </html>

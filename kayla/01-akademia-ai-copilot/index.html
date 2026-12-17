@@ -1,487 +1,462 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Akademia AI (SkripsiMate) — Asisten Skripsi Etis & Anti-Joki</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --dark: #0f172a;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --teal: #0d9488;
-      --green: #16a34a;
-      --green-soft: #f0fdf4;
-      --amber: #d97706;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --body: #334155;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--body); line-height: 1.6; }
-    nav {
-      background: var(--dark); color: #fff; padding: 14px 24px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-      position: sticky; top: 0; z-index: 50; border-bottom: 1px solid #1e293b;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: #fff; text-decoration: none; }
-    .brand span { color: #60a5fa; }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .nav-link { color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
-    .nav-link:hover { background: #1e293b; color: #fff; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 13.5px;
-      cursor: pointer; transition: all .15s ease; text-decoration: none;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-green { background: var(--green); color: #fff; }
-
-    .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #fff; padding: 48px 24px; text-align: center;
-    }
-    .hero-inner { max-width: 860px; margin: 0 auto; }
-    .pill {
-      display: inline-block; background: rgba(96,165,250,0.2); border: 1px solid rgba(96,165,250,0.4);
-      color: #bfdbfe; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 14px;
-    }
-    .hero h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 800; line-height: 1.2; margin-bottom: 12px; }
-    .hero p { color: #cbd5e1; font-size: 15px; max-width: 680px; margin: 0 auto 22px; }
-    .hero-metrics {
-      display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; font-size: 12.5px; color: #e2e8f0;
-    }
-    .hero-metrics span { background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 8px; }
-
-    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
-    .tabs {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px;
-      background: var(--surface); padding: 8px; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .tab-btn {
-      flex: 1; min-width: 190px; padding: 11px 14px; border: none; border-radius: 8px;
-      background: transparent; color: var(--muted); font-weight: 700; font-size: 13.5px; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px;
-      box-shadow: 0 2px 6px rgba(15,23,42,0.04);
-    }
-    .card h2 { font-size: 17px; color: var(--text); margin-bottom: 6px; }
-    .card .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
-
-    label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 6px; margin-top: 12px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 13.5px; color: var(--text); background: #fff;
-    }
-    textarea { min-height: 110px; resize: vertical; }
-    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(37,99,235,0.25); border-color: var(--primary); }
-
-    .result-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 12px;
-    }
-    .idea-item {
-      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary);
-      border-radius: 8px; padding: 14px; margin-bottom: 12px;
-    }
-    .idea-item h3 { font-size: 14.5px; color: var(--text); margin-bottom: 6px; }
-    .idea-item p { font-size: 12.5px; color: var(--body); margin-bottom: 4px; }
-    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: var(--primary-soft); color: var(--primary); margin-bottom: 6px; }
-
-    .log-item {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-      padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; margin-bottom: 10px;
-    }
-    .log-item.done { background: var(--green-soft); border-color: #bbf7d0; }
-    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; cursor: pointer; border: none; }
-
-    .pricing-section { margin-top: 40px; }
-    .pricing-title { text-align: center; margin-bottom: 20px; }
-    .pricing-title h2 { font-size: 24px; color: var(--text); }
-    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
-    .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
-    .price-card.featured { border: 2px solid var(--primary); position: relative; }
-    .price-val { font-size: 26px; font-weight: 800; color: var(--text); margin: 8px 0 4px; }
-    .price-list { list-style: none; margin: 14px 0 18px; font-size: 13px; }
-    .price-list li { margin-bottom: 6px; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.65); display: none;
-      align-items: center; justify-content: center; padding: 20px; z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; max-width: 440px; width: 100%; padding: 24px; }
-    .qris-box {
-      background: #f1f5f9; border: 2px dashed #94a3b8; border-radius: 10px;
-      padding: 18px; text-align: center; margin: 14px 0;
-    }
-  </style>
+  <meta name="description" content="SkripsiMate membantu mahasiswa tingkat akhir menyusun judul, merapikan tulisan, dan mengelola revisi bimbingan secara lebih terarah.">
+  <title>SkripsiMate — Skripsi lebih terarah, tetap karyamu sendiri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <nav>
-    <a class="brand" href="../index.html">Akademia<span>AI</span> <small style="font-size:11px;font-weight:500;color:#94a3b8;">SkripsiMate</small></a>
-    <div class="nav-actions">
-      <a class="nav-link" href="../index.html">&larr; Semua 5 Website</a>
-      <button class="btn btn-primary" onclick="openModal('Pro Semester (Rp 99.000)')">Upgrade Pro Rp 99k</button>
+  <!-- Navbar -->
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <div class="nav-inner">
+      <a class="brand" href="./index.html" aria-label="SkripsiMate beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+            <path d="M14 2v5h5"/>
+            <path d="M9 13h6"/>
+            <path d="M9 17h4"/>
+          </svg>
+        </span>
+        <span class="brand-name">
+          <strong>SkripsiMate</strong>
+          <span>oleh Akademia AI</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-controls="navMenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+
+      <div class="nav-menu" id="navMenu">
+        <a class="nav-link" href="#fitur">Fitur</a>
+        <a class="nav-link" href="#cara-kerja">Cara Kerja</a>
+        <a class="nav-link" href="#harga">Harga</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="nav-link" href="./auth.html" id="navAuthLink">Masuk</a>
+        <div class="nav-actions">
+          <a class="btn btn-primary btn-sm" href="./dashboard.html">Mulai cari judul</a>
+        </div>
+      </div>
     </div>
   </nav>
 
-  <section class="hero">
-    <div class="hero-inner">
-      <div class="pill">Solusi Masalah Artikel #1, #2 (91% Joki), #8 (Turnitin) &amp; #10 (Bimbingan Dosen)</div>
-      <h1>Selesaikan Skripsi 3x Lebih Cepat, 100% Legal &amp; Bebas Joki</h1>
-      <p>Co-Pilot riset akademik khusus standar perguruan tinggi Indonesia (PUEBI, APA 7th, Bab 1–5) untuk mengakhiri writer's block dan ketakutan deteksi AI.</p>
-      <div class="hero-metrics">
-        <span>100% Etis (Anti-Ghostwriting)</span>
-        <span>1/20 Harga Jasa Joki Ilegal</span>
-        <span>Siap Pakai Standar Sinta &amp; Dikti</span>
+  <!-- Hero -->
+  <header class="hero" id="beranda">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Pendamping skripsi mahasiswa</p>
+        <h1>Skripsi lebih terarah, tetap karyamu sendiri.</h1>
+        <p class="hero-lead">Dari bingung cari judul sampai revisi bimbingan, SkripsiMate membantu kamu menyusun langkah berikutnya dengan lebih rapi.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./dashboard.html">
+            Mulai cari judul
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="btn btn-outline" href="#cara-kerja">Lihat cara kerja</a>
+        </div>
+        <div class="hero-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="m9 12 2 2 4-5"/></svg>
+          <span>Alat bantu, bukan joki. Kamu tetap menulis, mengecek, dan bertanggung jawab atas skripsimu.</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Contoh draf skripsi dengan catatan revisi">
+        <div class="paper-sheet">
+          <div class="margin-note">
+            <p class="margin-note-title">Catatan dosen</p>
+            <p>Fokuskan dulu masalahnya. Referensi nanti dicek ulang ke jurnal asli ya.</p>
+          </div>
+
+          <div class="paper-topbar">
+            <span class="paper-label">Draf Bab 1 — Latar Belakang</span>
+            <span class="paper-status">Perlu revisi</span>
+          </div>
+
+          <div class="paper-content">
+            <p class="paper-heading">1.1 Latar Belakang</p>
+            <div class="paper-paragraph">
+              <div class="paper-line w-100"></div>
+              <div class="paper-line w-92"></div>
+              <div class="paper-line w-85"></div>
+            </div>
+            <div class="paper-paragraph">
+              <p style="font-size:14px; line-height:1.9; color:#3D4A45; margin-bottom:10px;">
+                Banyak mahasiswa tingkat akhir <span class="hl">kesulitan merumuskan judul</span> yang sesuai dengan minat, data, dan arah penelitian.
+                Selain itu, catatan revisi dari dosen sering <span class="hl">tersebar di chat dan dokumen berbeda</span>.
+              </p>
+              <div class="paper-line w-78"></div>
+              <div class="paper-line w-60"></div>
+            </div>
+
+            <div class="paper-revision">
+              <div class="revision-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                Revisi
+              </div>
+              <p>"Perjelas kalimat masalahnya. Tambahkan alasan kenapa topik ini penting diteliti."</p>
+            </div>
+
+            <div class="paper-footer">
+              <span>Terakhir diperbarui: draf mahasiswa</span>
+              <div class="paper-progress">
+                <span>Progres revisi</span>
+                <div class="mini-bar" aria-hidden="true"><div class="mini-bar-fill"></div></div>
+                <span>3/5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- Masalah -->
+  <section class="section-block alt" id="masalah">
+    <div class="container">
+      <div class="section-header">
+        <p class="section-label">Masalah yang sering dialami</p>
+        <h2 class="section-heading">Ngerjain skripsi itu berat, apalagi kalau jalannya nggak jelas.</h2>
+        <p class="section-desc">Bukan karena kamu malas. Sering kali yang bikin mentok adalah langkah awal yang kabur, revisi yang menumpuk, dan bingung harus mulai dari mana.</p>
+      </div>
+
+      <div class="problem-grid">
+        <article class="problem-card">
+          <div class="problem-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8 11h6"/></svg>
+          </div>
+          <h3>Judul mentok di awal</h3>
+          <p>"Aku punya topik, tapi belum yakin mau dibawa ke arah mana. Takut judulnya kepanjangan atau nggak jelas."</p>
+        </article>
+
+        <article class="problem-card">
+          <div class="problem-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </div>
+          <h3>Kalimat sudah ada, tapi terasa kurang ilmiah</h3>
+          <p>"Yang mau kusampaikan sudah ada di kepala, tapi waktu ditulis malah terdengar terlalu santai atau berputar-putar."</p>
+        </article>
+
+        <article class="problem-card">
+          <div class="problem-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><path d="M20 12a8 8 0 1 1-8-8"/><path d="M20 6v5h-5"/></svg>
+          </div>
+          <h3>Catatan revisi tercecer</h3>
+          <p>"Revisi ada di chat, ada di PDF, ada di catatan kecil. Pas mau lanjut, malah bingung mana yang sudah dikerjakan."</p>
+        </article>
+
+        <article class="problem-card">
+          <div class="problem-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3>Canggung mulai chat dosen</h3>
+          <p>"Mau kirim progres atau minta bimbingan, tapi ngetik pesannya lama karena takut terdengar kurang sopan."</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <main class="container">
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('gap', this)">1. Research Gap &amp; Judul AI</button>
-      <button class="tab-btn" onclick="switchTab('paraphrase', this)">2. Ethical Paraphraser &amp; Sitasi</button>
-      <button class="tab-btn" onclick="switchTab('supervisor', this)">3. Supervisor Sync &amp; Chat Dosen</button>
+  <!-- Cara kerja -->
+  <section class="section-block" id="cara-kerja">
+    <div class="container">
+      <div class="section-header centered">
+        <p class="section-label">Cara kerja</p>
+        <h2 class="section-heading">Tiga langkah, satu alur yang lebih rapi.</h2>
+        <p class="section-desc">Mulai dari yang paling bikin bingung, lalu rapikan tulisannya, dan simpan progres bimbingan di satu tempat.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-top">
+            <span class="step-num">Langkah 1</span>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
+            </div>
+          </div>
+          <h3>Cari Judul</h3>
+          <p>Masukkan jurusan, metode, dan kata kunci. Lihat beberapa arah judul sebagai bahan diskusi, lalu verifikasi lagi ke jurnal dan dosen pembimbing.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-top">
+            <span class="step-num">Langkah 2</span>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>
+            </div>
+          </div>
+          <h3>Rapikan Tulisan</h3>
+          <p>Tempel draf kalimatmu sendiri, lalu minta bantuan merapikan bahasanya agar lebih sesuai EYD tanpa mengubah makna atau menambah data.</p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-top">
+            <span class="step-num">Langkah 3</span>
+            <div class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            </div>
+          </div>
+          <h3>Bimbingan</h3>
+          <p>Catat revisi, tandai yang sudah selesai, dan siapkan pesan sopan saat ingin mengirim progres ke dosen.</p>
+        </article>
+      </div>
     </div>
-
-    <!-- TAB 1: RESEARCH GAP & JUDUL -->
-    <section id="tab-gap" class="tab-panel active">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Generator Research Gap &amp; Outline Skripsi</h2>
-          <p class="sub">Pilih jurusan dan topik minatmu untuk menyusun judul, celah riset, dan kerangka Bab 1–3.</p>
-          <label for="prodi">Program Studi / Rumpun Ilmu</label>
-          <select id="prodi">
-            <option value="informatika">Teknik Informatika / Sistem Informasi</option>
-            <option value="manajemen">Manajemen / Ekonomi &amp; Bisnis</option>
-            <option value="psikologi">Psikologi / Pendidikan</option>
-            <option value="komunikasi">Ilmu Komunikasi / Sosial</option>
-          </select>
-
-          <label for="metode">Pendekatan Metodologi</label>
-          <select id="metode">
-            <option value="Kuantitatif (Survei &amp; Regresi / SEM-PLS)">Kuantitatif (Survei &amp; Regresi / SEM-PLS)</option>
-            <option value="Kualitatif (Studi Kasus / Fenomenologi)">Kualitatif (Studi Kasus / Fenomenologi)</option>
-            <option value="R&D / Design Thinking (Pengembangan Sistem)">R&amp;D / Design Thinking (Pengembangan Sistem)</option>
-          </select>
-
-          <label for="topik">Kata Kunci Fenomena / Objek Penelitian</label>
-          <input id="topik" type="text" value="Adopsi AI di kalangan mahasiswa tingkat akhir" placeholder="Contoh: Paylater mahasiswa, UMKM digital, burnout kuliah">
-
-          <div style="margin-top: 16px; display: flex; gap: 10px;">
-            <button class="btn btn-primary" style="flex:1;" onclick="generateGap()">Generate Ide &amp; Gap Riset</button>
+  </section>
+  <!-- Fitur -->
+  <section class="section-block alt" id="fitur">
+    <div class="container">
+      <div class="feature-layout">
+        <div class="feature-intro">
+          <p class="section-label">Area fitur</p>
+          <h2 class="section-heading">Satu tempat untuk langkah-langkah yang paling sering bikin macet.</h2>
+          <p class="section-desc">Setiap alat dirancang untuk membantu kamu bergerak maju, tanpa mengambil alih proses menulis skripsimu.</p>
+          <div class="feature-points">
+            <div class="feature-point">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="m9 12 2 2 4-5"/></svg>
+              <span><strong>Berangkat dari tulisanmu.</strong> Kamu yang menentukan topik, isi, dan keputusan akhirnya.</span>
+            </div>
+            <div class="feature-point">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="m9 12 2 2 4-5"/></svg>
+              <span><strong>Ada catatan verifikasi.</strong> Judul, referensi, dan hasil parafrase tetap perlu kamu cek ulang.</span>
+            </div>
+            <div class="feature-point">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z"/><path d="m9 12 2 2 4-5"/></svg>
+              <span><strong>Mulai dari yang penting.</strong> Fokus ke judul, perapihan tulisan, dan bimbingan.</span>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <h2>Rekomendasi Judul &amp; Celah Penelitian</h2>
-          <p class="sub">Disesuaikan dengan format pengajuan judul dosen pembimbing Indonesia.</p>
-          <div id="gap-output" class="result-box"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: ETHICAL PARAPHRASER & CITATION -->
-    <section id="tab-paraphrase" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Ethical Academic Paraphraser (PUEBI-Safe)</h2>
-          <p class="sub">Ubah draf bahasa sehari-hari atau terjemahan kaku menjadi kalimat ilmiah natural agar aman dari <em>false-positive</em> Turnitin.</p>
-          <label for="draft-text">Tempel Kalimat Draf Awal</label>
-          <textarea id="draft-text">Banyak mahasiswa sekarang males ngerjain skripsi sendiri dan malah nyewa joki karena mereka bingung cari responden dan dosen pembimbingnya susah dihubungi.</textarea>
-          <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-primary" onclick="paraphraseText()">Rapikan ke Bahasa Ilmiah</button>
-            <button class="btn btn-outline" onclick="loadSampleDraft()">Muat Contoh Lain</button>
+        <div class="feature-panel">
+          <div class="feature-tabs" role="tablist" aria-label="Preview fitur">
+            <button class="feature-tab active" role="tab" aria-selected="true" aria-controls="preview-judul" id="tabbtn-judul" data-tab="preview-judul">Cari Judul</button>
+            <button class="feature-tab" role="tab" aria-selected="false" aria-controls="preview-tulisan" id="tabbtn-tulisan" data-tab="preview-tulisan" tabindex="-1">Rapikan Tulisan</button>
+            <button class="feature-tab" role="tab" aria-selected="false" aria-controls="preview-bimbingan" id="tabbtn-bimbingan" data-tab="preview-bimbingan" tabindex="-1">Bimbingan</button>
           </div>
-          <div id="para-output" class="result-box" style="display:none;"></div>
-        </div>
 
-        <div class="card">
-          <h2>Auto Citation Builder (APA 7th &amp; IEEE)</h2>
-          <p class="sub">Buat daftar pustaka rapi dalam 1 klik untuk mengurangi revisi teknis format penulisan.</p>
-          <label for="cit-author">Nama Penulis (Format: Belakang, Inisial)</label>
-          <input id="cit-author" type="text" value="Pratama, R., &amp; Wijaya, S.">
-          <label for="cit-year">Tahun Terbit</label>
-          <input id="cit-year" type="number" value="2024">
-          <label for="cit-title">Judul Artikel / Jurnal</label>
-          <input id="cit-title" type="text" value="Analisis Faktor Prokrastinasi Akademik pada Penyusunan Tugas Akhir Mahasiswa">
-          <label for="cit-journal">Nama Jurnal, Volume &amp; Halaman</label>
-          <input id="cit-journal" type="text" value="Jurnal Psikologi Pendidikan Indonesia, 12(2), 45-58">
-          <button class="btn btn-primary" style="margin-top: 14px;" onclick="buildCitation()">Buat Sitasi APA &amp; IEEE</button>
-          <div id="cit-output" class="result-box"></div>
+          <div class="feature-tab-panel active" role="tabpanel" id="preview-judul" aria-labelledby="tabbtn-judul">
+            <div class="tool-header">
+              <span class="tool-badge prototype">Prototype • AI</span>
+              <h3>Generator arah judul &amp; research gap</h3>
+              <p>Pilih jurusan, metode, dan kata kunci. Hasilnya berupa beberapa opsi arah judul yang bisa kamu jadikan bahan diskusi dengan dosen.</p>
+            </div>
+            <div class="result-card" style="margin-bottom:12px;">
+              <span class="tag">Contoh hasil</span>
+              <h4>Pengaruh Literasi Digital terhadap Kesiapan Mahasiswa Tingkat Akhir dalam Menggunakan Alat Bantu Penulisan Akademik</h4>
+              <p><strong>Research gap:</strong> Masih sedikit studi yang melihat kesiapan mahasiswa tingkat akhir di konteks kampus Indonesia dengan pendekatan kuantitatif.</p>
+              <p><strong>Langkah awal:</strong> tentukan variabel, susun pertanyaan penelitian, lalu cek jurnal terkait.</p>
+            </div>
+            <div class="verify-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              <span><strong>Penting:</strong> Research gap dan referensi dari alat ini tetap perlu diverifikasi ke jurnal asli, repository kampus, dan arahan dosen pembimbing.</span>
+            </div>
+            <div class="form-actions mt-16">
+              <a class="btn btn-primary btn-sm" href="./dashboard.html?tool=judul">Coba di dashboard</a>
+            </div>
+          </div>
+
+          <div class="feature-tab-panel" role="tabpanel" id="preview-tulisan" aria-labelledby="tabbtn-tulisan" hidden>
+            <div class="tool-header">
+              <span class="tool-badge prototype">Prototype • AI</span>
+              <h3>Rapikan tulisan ke bahasa akademik</h3>
+              <p>Tempel draf kalimatmu. Alat ini membantu merapikan gaya bahasa agar lebih sesuai EYD, tanpa mengubah makna dan tanpa menambah data baru.</p>
+            </div>
+            <div class="paraphrase-output" style="margin-bottom:12px;">
+              <span class="output-label">Contoh arah perapihan</span>
+              <p class="output-text" style="font-size:15px;">"Sebagian mahasiswa tingkat akhir mengalami kesulitan dalam merumuskan topik skripsi karena belum menemukan fokus penelitian yang sesuai dengan minat dan data yang tersedia."</p>
+              <p class="output-note"><strong>Catatan:</strong> Hasil parafrase perlu dibaca ulang. Pastikan makna tetap sama dan tidak ada fakta baru yang ditambahkan.</p>
+            </div>
+            <div class="form-actions mt-16">
+              <a class="btn btn-primary btn-sm" href="./dashboard.html?tool=parafrase">Coba di dashboard</a>
+            </div>
+          </div>
+
+          <div class="feature-tab-panel" role="tabpanel" id="preview-bimbingan" aria-labelledby="tabbtn-bimbingan" hidden>
+            <div class="tool-header">
+              <span class="tool-badge">Alat bantu</span>
+              <h3>Log revisi &amp; pesan bimbingan</h3>
+              <p>Catat masukan dosen per bab, tandai yang sudah selesai, dan siapkan draf pesan WhatsApp yang sopan saat mau mengirim progres.</p>
+            </div>
+            <div class="revision-list" style="margin-top:0;">
+              <div class="revision-item is-done">
+                <input class="revision-check" type="checkbox" checked disabled aria-label="Contoh selesai">
+                <div class="revision-body">
+                  <span class="revision-bab">Bab 1 — Latar Belakang</span>
+                  <p class="revision-note">Perjelas rumusan masalah dan alasan pemilihan topik.</p>
+                </div>
+                <span class="status-badge done">Selesai</span>
+              </div>
+              <div class="revision-item">
+                <input class="revision-check" type="checkbox" disabled aria-label="Contoh belum selesai">
+                <div class="revision-body">
+                  <span class="revision-bab">Bab 3 — Metode</span>
+                  <p class="revision-note">Jelaskan teknik pengambilan sampel dan alasan pemilihannya.</p>
+                </div>
+                <span class="status-badge todo">Belum</span>
+              </div>
+            </div>
+            <div class="form-actions mt-16">
+              <a class="btn btn-primary btn-sm" href="./dashboard.html?tool=bimbingan">Coba di dashboard</a>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- TAB 3: SUPERVISOR SYNC LOG -->
-    <section id="tab-supervisor" class="tab-panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Matriks Log Revisi Bimbingan Dosen</h2>
-          <p class="sub">Catat seluruh masukan dosen pembimbing agar progres jelas dan siap dicetak sebagai bukti bimbingan resmi.</p>
-          <label for="rev-bab">Bagian / Bab</label>
-          <select id="rev-bab">
-            <option>Bab 1 - Latar Belakang &amp; Gap</option>
-            <option>Bab 2 - Tinjauan Pustaka</option>
-            <option>Bab 3 - Metodologi &amp; Sampel</option>
-            <option>Bab 4 - Hasil &amp; Pembahasan</option>
-          </select>
-          <label for="rev-note">Catatan Revisi dari Dosen</label>
-          <input id="rev-note" type="text" placeholder="Contoh: Tambahkan sitasi jurnal Sinta 2 tahun 2022-2025">
-          <button class="btn btn-primary" style="margin-top: 12px;" onclick="addRevision()">+ Tambah ke Log Revisi</button>
-
-          <div id="rev-list" style="margin-top: 16px;"></div>
-        </div>
-
-        <div class="card">
-          <h2>Generator Chat WhatsApp Etis ke Dosen</h2>
-          <p class="sub">Mengatasi kecemasan menghubungi dosen pembimbing (Art #10) dengan tata bahasa santun &amp; terstruktur.</p>
-          <label for="wa-dosen">Nama &amp; Gelar Dosen</label>
-          <input id="wa-dosen" type="text" value="Bapak Dr. Hendra Kusuma, M.Kom.">
-          <label for="wa-mhs">Nama Lengkap &amp; NIM Kamu</label>
-          <input id="wa-mhs" type="text" value="Kayla Shafa (2210511045)">
-          <label for="wa-tujuan">Tujuan Pesan</label>
-          <select id="wa-tujuan">
-            <option value="submit">Mengirim Draf Revisi Bab Terbaru</option>
-            <option value="jadwal">Memohon Jadwal Bimbingan Tatap Muka / Zoom</option>
-            <option value="followup">Follow-up Sopan Setelah 7 Hari Belum Dibalas</option>
-          </select>
-          <button class="btn btn-primary" style="margin-top: 12px;" onclick="generateWa()">Buat Template Pesan</button>
-          <div id="wa-output" class="result-box"></div>
-        </div>
+    </div>
+  </section>
+  <!-- Harga -->
+  <section class="section-block" id="harga">
+    <div class="container">
+      <div class="section-header centered">
+        <p class="section-label">Harga</p>
+        <h2 class="section-heading">Mulai gratis. Upgrade kalau butuh lebih.</h2>
+        <p class="section-desc">Pilih paket yang sesuai dengan kebutuhanmu saat ini. Tanpa klaim berlebihan, tanpa paket yang membingungkan.</p>
       </div>
-    </section>
 
-    <!-- PRICING SECTION -->
-    <section class="pricing-section">
-      <div class="pricing-title">
-        <h2>Paket Berlangganan Akademia AI</h2>
-        <p style="font-size: 13.5px; color: var(--muted);">Alternatif etis 20x lebih hemat daripada biaya joki atau perpanjangan UKT semester.</p>
-      </div>
       <div class="pricing-grid">
-        <div class="price-card">
-          <div>
-            <span class="tag" style="background:#f1f5f9;color:#475569;">FREE TIER</span>
-            <div class="price-val">Rp 0</div>
-            <p style="font-size:12px;color:var(--muted);">Cocok untuk eksplorasi awal</p>
-            <ul class="price-list">
-              <li>&#10003; 3x Generator Judul &amp; Gap/hari</li>
-              <li>&#10003; Template Outline Bab 1–5</li>
-              <li>&#10003; Auto Citation APA &amp; IEEE</li>
-            </ul>
+        <article class="price-card">
+          <span class="price-badge">Gratis</span>
+          <h3>Mulai</h3>
+          <div class="price-amount">
+            <span class="price-value">Rp 0</span>
           </div>
-          <button class="btn btn-outline" onclick="alert('Kamu sedang menggunakan mode demo Free Tier!')">Aktif Sekarang</button>
-        </div>
+          <p class="price-desc">Untuk mencoba alur kerja dasar dan merapikan langkah awal skripsi.</p>
+          <div class="price-divider"></div>
+          <ul class="price-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Generator arah judul (alat bantu AI)</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Rapikan tulisan &amp; bantuan sitasi (alat bantu AI)</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Log revisi bimbingan</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Template pesan dosen</span>
+            </li>
+            <li class="muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>
+              <span>Batas pemakaian bantuan AI: 5 kali per hari untuk akun Gratis</span>
+            </li>
+          </ul>
+          <a class="btn btn-outline btn-full" href="./dashboard.html">Coba gratis</a>
+        </article>
 
-        <div class="price-card">
-          <div>
-            <span class="tag">PRO BULANAN</span>
-            <div class="price-val">Rp 39.000 <small style="font-size:13px;font-weight:500;">/bln</small></div>
-            <p style="font-size:12px;color:var(--muted);">Fleksibel saat kejar deadline</p>
-            <ul class="price-list">
-              <li>&#10003; Unlimited Research Gap AI</li>
-              <li>&#10003; Ethical Paraphraser PUEBI-Safe</li>
-              <li>&#10003; Ekspor Matriks Revisi PDF</li>
-            </ul>
+        <article class="price-card featured">
+          <span class="price-badge green">Pro</span>
+          <h3>Lebih leluasa</h3>
+          <div class="price-amount">
+            <span class="price-value">Rp 99.000</span>
+            <span class="price-unit">/ sekali bayar</span>
           </div>
-          <button class="btn btn-primary" onclick="openModal('Pro Bulanan (Rp 39.000)')">Pilih Paket Bulanan</button>
-        </div>
-
-        <div class="price-card featured">
-          <div>
-            <span class="tag" style="background:var(--green-soft);color:var(--green);">BEST VALUE &bull; PRO SEMESTER</span>
-            <div class="price-val">Rp 99.000 <small style="font-size:13px;font-weight:500;">/6 bln</small></div>
-            <p style="font-size:12px;color:var(--muted);">Hemat 57% untuk 1 periode skripsi</p>
-            <ul class="price-list">
-              <li>&#10003; Semua Fitur Pro Unlimited</li>
-              <li>&#10003; Bonus 50 Kredit SurveyPool</li>
-              <li>&#10003; Akses Penuh Simulasi Sidang</li>
-            </ul>
-          </div>
-          <button class="btn btn-green" onclick="openModal('Pro Semester (Rp 99.000)')">Checkout QRIS Sekarang</button>
-        </div>
+          <p class="price-desc">Untuk masa skripsi yang butuh lebih banyak ruang mencoba dan merapikan.</p>
+          <div class="price-divider"></div>
+          <ul class="price-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Semua fitur Gratis</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Bantuan AI tanpa batas harian (Pro)</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Prioritas pengembangan fitur bimbingan</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>Satu pembayaran untuk akses Pro</span>
+            </li>
+          </ul>
+          <a class="btn btn-primary btn-full" href="./dashboard.html?upgrade=1">Pilih Pro</a>
+          <p class="price-note">Pembayaran QRIS tersedia di dashboard untuk keperluan demo.</p>
+        </article>
       </div>
-    </section>
-  </main>
 
-  <!-- CHECKOUT MODAL -->
-  <div id="checkout-modal" class="modal-backdrop">
-    <div class="modal">
-      <h3 id="modal-plan" style="font-size: 18px; color: var(--text);">Aktivasi Paket</h3>
-      <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Simulasi pembayaran instan QRIS (Midtrans/Xendit Sandbox).</p>
-      <div class="qris-box">
-        <div style="font-weight: 800; font-size: 14px; color: var(--dark); margin-bottom: 6px;">QRIS AKADEMIA AI</div>
-        <div style="font-family: monospace; font-size: 12px; background:#fff; padding:12px; border-radius:6px; border:1px solid #cbd5e1;">
-          [ QR CODE SIMULASI ]<br>NMID: ID1020304050607
-        </div>
-        <p style="font-size: 11.5px; color: var(--muted); margin-top: 8px;">Mendukung GoPay, ShopeePay, OVO, DANA &amp; Mobile Banking</p>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <button class="btn btn-outline" style="flex:1;" onclick="closeModal()">Tutup</button>
-        <button class="btn btn-green" style="flex:1;" onclick="confirmPayment()">Simulasi Bayar Sukses</button>
+      <div class="payment-notice" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        <span><strong>Pembayaran QRIS.</strong> Alur Rp 99.000 bisa dicoba di dashboard. Status Pro aktif setelah konfirmasi pembayaran.</span>
       </div>
     </div>
-  </div>
+  </section>
 
-  <script>
-    function switchTab(name, btn) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + name).classList.add('active');
-      btn.classList.add('active');
-    }
+  <!-- FAQ -->
+  <section class="section-block alt" id="faq">
+    <div class="container">
+      <div class="section-header centered">
+        <p class="section-label">FAQ</p>
+        <h2 class="section-heading">Pertanyaan yang wajar sebelum mulai.</h2>
+        <p class="section-desc">Jawaban singkat supaya kamu tahu batasan alat ini sejak awal.</p>
+      </div>
 
-    function generateGap() {
-      const prodi = document.getElementById('prodi').value;
-      const metode = document.getElementById('metode').value;
-      const topik = document.getElementById('topik').value.trim() || 'Transformasi Digital Mahasiswa';
-
-      const bank = {
-        informatika: [
-          `Perancangan Model Prediktif dan Analisis Sentimen Terkait ${topik} Menggunakan Pendekatan Machine Learning`,
-          `Evaluasi User Experience (UX) dan Keamanan Data pada Platform ${topik} dengan Metode ${metode.split(' ')[0]}`,
-          `Analisis Faktor Penerimaan Teknologi (UTAUT2) terhadap ${topik} di Perguruan Tinggi Indonesia`
-        ],
-        manajemen: [
-          `Pengaruh Literasi Digital dan Persepsi Manfaat terhadap Minat Penggunaan ${topik} pada Generasi Z`,
-          `Analisis Biaya-Manfaat dan Willingness to Pay Layanan Berbasis ${topik} dengan Pendekatan ${metode.split(' ')[0]}`,
-          `Strategi Monetisasi dan Retensi Pengguna pada Ekosistem Bisnis ${topik}`
-        ],
-        psikologi: [
-          `Hubungan Stres Akademik dan Efikasi Diri terhadap Perilaku ${topik} pada Mahasiswa Tingkat Akhir`,
-          `Peran Dukungan Sosial Sebaya dalam Memoderasi Dampak ${topik} Menggunakan ${metode.split(' ')[0]}`,
-          `Studi Fenomenologi Kesejahteraan Psikologis Mahasiswa dalam Menghadapi Dinamika ${topik}`
-        ],
-        komunikasi: [
-          `Strategi Komunikasi Persuasif dan Viral Marketing dalam Kampanye ${topik} di Media Sosial TikTok`,
-          `Analisis Resepsi Mahasiswa terhadap Etika Penggunaan ${topik} dengan Pendekatan ${metode.split(' ')[0]}`,
-          `Konstruksi Makna Identitas Akademik Mahasiswa di Era ${topik}`
-        ]
-      };
-
-      const titles = bank[prodi];
-      const html = titles.map((t, i) => `
-        <div class="idea-item">
-          <span class="tag">OPSI JUDUL 0${i+1} &bull; ${metode.split(' ')[0].toUpperCase()}</span>
-          <h3>${t}</h3>
-          <p><strong>Research Gap:</strong> Studi terdahulu masih berfokus pada konteks umum di luar negeri; belum banyak yang memvalidasi variabel <em>${topik}</em> secara spesifik pada populasi mahasiswa Indonesia dengan metode ${metode}.</p>
-          <p><strong>Kerangka Bab 1–3:</strong> (1) Identifikasi fenomena &amp; data survei awal &rarr; (2) Grand theory relevan &amp; hipotesis &rarr; (3) Instrumen kuesioner/wawancara tervalidasi.</p>
-        </div>
-      `).join('');
-      document.getElementById('gap-output').innerHTML = html;
-    }
-
-    function paraphraseText() {
-      const txt = document.getElementById('draft-text').value.trim();
-      if (!txt) return;
-      const out = document.getElementById('para-output');
-      out.style.display = 'block';
-      out.innerHTML = `
-        <span class="tag" style="background:var(--green-soft);color:var(--green);">HASIL PARAFRASE AKADEMIS (PUEBI-SAFE)</span>
-        <p style="font-size:13.5px; color:var(--text); margin-bottom:10px;">
-          "Tingginya kecenderungan mahasiswa untuk memanfaatkan jasa pihak ketiga dalam penyelesaian tugas akhir sering kali dipicu oleh hambatan teknis dalam menjangkau responden penelitian yang relevan serta keterbatasan intensitas bimbingan akademik dengan dosen pembimbing."
-        </p>
-        <p style="font-size:11.5px; color:var(--muted);"><strong>Catatan Etika AI:</strong> Struktur kalimat diubah dari ragam lisan menjadi ragam ilmiah pasif-objektif. Tetap sertakan sumber primer (misal: Survei SPI KPK atau Populix) di akhir paragraf.</p>
-      `;
-    }
-
-    function loadSampleDraft() {
-      document.getElementById('draft-text').value = 'Banyak anak kos yang uang bulanannya habis duluan karena gaya hidup dan akhirnya pinjam pinjol untuk bayar UKT semester depan.';
-      paraphraseText();
-    }
-
-    function buildCitation() {
-      const a = document.getElementById('cit-author').value.trim();
-      const y = document.getElementById('cit-year').value.trim();
-      const t = document.getElementById('cit-title').value.trim();
-      const j = document.getElementById('cit-journal').value.trim();
-      document.getElementById('cit-output').innerHTML = `
-        <p style="font-size:12.5px; margin-bottom:8px;"><strong>Format APA 7th Edition:</strong><br>${a} (${y}). ${t}. <em>${j}</em>.</p>
-        <p style="font-size:12.5px;"><strong>Format IEEE:</strong><br>[1] ${a}, "${t}," <em>${j}</em>, ${y}.</p>
-      `;
-    }
-
-    const revisions = [
-      { bab: 'Bab 1 - Latar Belakang & Gap', note: 'Sertakan data kuantitatif jumlah mahasiswa aktif PDDikti dan fenomena gap riset.', done: true },
-      { bab: 'Bab 3 - Metodologi & Sampel', note: 'Jelaskan rumus penentuan sampel Slovin serta kriteria inklusi responden.', done: false }
-    ];
-
-    function renderRevisions() {
-      const list = document.getElementById('rev-list');
-      list.innerHTML = revisions.map((r, idx) => `
-        <div class="log-item ${r.done ? 'done' : ''}">
-          <div>
-            <div style="font-size:11.5px;font-weight:700;color:var(--primary);">${r.bab}</div>
-            <div style="font-size:13px;color:var(--text);">${r.note}</div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Apakah ini joki skripsi?</summary>
+          <div class="faq-answer">
+            <p>Bukan. SkripsiMate adalah alat bantu untuk merapikan proses: memberi arah judul, membantu merapikan bahasa drafmu sendiri, dan mencatat revisi bimbingan.</p>
+            <p>Kamu tetap yang menulis, memilih keputusan penelitian, dan bertanggung jawab atas isi skripsi.</p>
           </div>
-          <button class="status-pill" style="background:${r.done ? '#16a34a' : '#f59e0b'};color:#fff;" onclick="toggleRev(${idx})">
-            ${r.done ? 'Selesai' : 'Revisi'}
-          </button>
+        </details>
+
+        <details class="faq-item">
+          <summary>Apakah data saya disimpan?</summary>
+          <div class="faq-answer">
+            <p>Setelah kamu masuk dengan akun, data akun dan log revisi disimpan di Supabase per pengguna. Akses dibatasi dengan Row Level Security: kamu hanya bisa melihat dan mengubah datamu sendiri.</p>
+            <p>Hasil judul/parafrase/pesan dosen masih berupa alat bantu; tetap periksa dan sesuaikan sebelum dipakai.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Apakah hasilnya boleh langsung dipakai?</summary>
+          <div class="faq-answer">
+            <p>Jangan langsung dipakai mentah-mentah. Hasil dari alat ini perlu kamu baca ulang, sesuaikan dengan konteks penelitian, dan verifikasi.</p>
+            <p>Untuk judul/research gap, cek lagi ke jurnal asli dan diskusikan dengan dosen pembimbing. Untuk parafrase, pastikan makna tidak berubah dan tidak ada data yang ditambahkan.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Kenapa ada label “Prototype”?</summary>
+          <div class="faq-answer">
+            <p>Fitur judul, perapihan tulisan, dan pesan dosen memakai Gemini lewat server Supabase. Label “Prototype” tetap dipakai karena hasilnya adalah draf alat bantu, bukan hasil final yang siap dipakai tanpa verifikasi. Bila AI belum terhubung, website otomatis menampilkan contoh/template lokal agar fitur tetap bisa dicoba.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+            <path d="M14 2v5h5"/>
+            <path d="M9 13h6"/>
+            <path d="M9 17h4"/>
+          </svg>
+        </span>
+        <div>
+          <span class="footer-name">SkripsiMate</span>
+          <p class="footer-tagline">Alat bantu skripsi untuk mahasiswa tingkat akhir. Rapi, terarah, tetap karya sendiri.</p>
         </div>
-      `).join('');
-    }
+      </div>
+      <div class="footer-right">
+        <p class="footer-note">Prototype edukasi. Alur QRIS di dashboard adalah demo, bukan transaksi nyata. Hasil perlu diverifikasi. Bukan layanan joki skripsi, bukan pengganti bimbingan dosen, dan bukan jaminan hasil akademik.</p>
+        <p class="footer-copy">&copy; 2026 SkripsiMate / Akademia AI.</p>
+      </div>
+    </div>
+  </footer>
 
-    function addRevision() {
-      const bab = document.getElementById('rev-bab').value;
-      const note = document.getElementById('rev-note').value.trim();
-      if (!note) return;
-      revisions.unshift({ bab, note, done: false });
-      document.getElementById('rev-note').value = '';
-      renderRevisions();
-    }
-
-    function toggleRev(idx) {
-      revisions[idx].done = !revisions[idx].done;
-      renderRevisions();
-    }
-
-    function generateWa() {
-      const dosen = document.getElementById('wa-dosen').value.trim();
-      const mhs = document.getElementById('wa-mhs').value.trim();
-      const tujuan = document.getElementById('wa-tujuan').value;
-      let msg = '';
-      if (tujuan === 'submit') {
-        msg = `Assalamu'alaikum / Selamat pagi ${dosen}. Mohon maaf mengganggu waktu Bapak/Ibu. Saya ${mhs}, izin mengirimkan draf revisi terbaru sesuai matriks catatan bimbingan sebelumnya (terlampir file PDF & tabel ringkasan revisi). Besar harapan saya Bapak/Ibu berkenan meninjau apabila ada waktu luang. Terima kasih banyak atas bimbingannya, Bapak/Ibu.`;
-      } else if (tujuan === 'jadwal') {
-        msg = `Assalamu'alaikum / Selamat siang ${dosen}. Mohon maaf mengganggu aktivitas Bapak/Ibu. Saya ${mhs}, bermaksud memohon izin untuk menjadwalkan sesi bimbingan skripsi guna mendiskusikan kelanjutan Bab 3 dan instrumen kuesioner. Kiranya kapan waktu yang luang bagi Bapak/Ibu pada minggu ini? Terima kasih banyak sebelumnya, Bapak/Ibu.`;
-      } else {
-        msg = `Assalamu'alaikum / Selamat pagi ${dosen}. Mohon maaf mengganggu waktu Bapak/Ibu kembali. Saya ${mhs}, bermaksud menanyakan perkembangan peninjauan draf Bab 3 yang saya kirimkan pada minggu lalu. Apabila Bapak/Ibu sedang padat agenda, saya siap menyesuaikan jadwal bimbingan di waktu yang paling nyaman untuk Bapak/Ibu. Terima kasih banyak atas kesediaannya.`;
-      }
-      document.getElementById('wa-output').innerHTML = `
-        <span class="tag">TEMPLATE SIAP KIRIM</span>
-        <p id="wa-text" style="font-size:13px; color:var(--text);">${msg}</p>
-        <button class="btn btn-outline" style="margin-top:10px;padding:6px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText(document.getElementById('wa-text').innerText); alert('Template pesan tersalin!')">Salin Pesan</button>
-      `;
-    }
-
-    function openModal(plan) {
-      document.getElementById('modal-plan').textContent = 'Aktivasi ' + plan;
-      document.getElementById('checkout-modal').classList.add('open');
-    }
-    function closeModal() { document.getElementById('checkout-modal').classList.remove('open'); }
-    function confirmPayment() {
-      closeModal();
-      alert('Pembayaran QRIS terverifikasi! Akun Pro Akademia AI Anda aktif.');
-    }
-
-    generateGap();
-    buildCitation();
-    renderRevisions();
-    generateWa();
-  </script>
+  <script src="./app.js"></script>
 </body>
 </html>

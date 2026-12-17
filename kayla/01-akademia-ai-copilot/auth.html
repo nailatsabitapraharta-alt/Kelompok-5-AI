@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Masuk atau daftar ke SkripsiMate untuk menyimpan progres skripsimu.">
+  <title>Masuk — SkripsiMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <div class="nav-inner">
+      <a class="brand" href="./index.html" aria-label="SkripsiMate beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+            <path d="M14 2v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/>
+          </svg>
+        </span>
+        <span class="brand-name">
+          <strong>SkripsiMate</strong>
+          <span>oleh Akademia AI</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-controls="navMenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="nav-menu" id="navMenu">
+        <a class="nav-link" href="./index.html#fitur">Fitur</a>
+        <a class="nav-link" href="./index.html#cara-kerja">Cara Kerja</a>
+        <a class="nav-link" href="./index.html#harga">Harga</a>
+        <a class="nav-link" href="./index.html#faq">FAQ</a>
+        <a class="nav-link" href="./auth.html" id="navAuthLink">Masuk</a>
+        <div class="nav-actions">
+          <a class="btn btn-primary btn-sm" href="./dashboard.html">Mulai cari judul</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="auth-page">
+    <div class="container auth-layout">
+      <div class="auth-intro">
+        <p class="section-label">Akun SkripsiMate</p>
+        <h1 class="section-heading">Satu akun untuk menyimpan progres skripsimu.</h1>
+        <p class="section-desc">Masuk untuk menyimpan log revisi, melanjutkan pekerjaan, dan memakai fitur bantuan dengan lebih rapi.</p>
+        <div class="auth-benefits">
+          <div class="auth-benefit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Log revisi tersimpan per akun (bukan cuma di browser).</span>
+          </div>
+          <div class="auth-benefit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Fitur bantuan tersedia di dashboard setelah masuk.</span>
+          </div>
+          <div class="auth-benefit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>Kamu tetap mengontrol isi skripsi dan keputusan akhirnya.</span>
+          </div>
+        </div>
+        <p class="form-message info show mt-16" style="max-width:520px;" id="authSetupNote">
+          <strong>Setup belum selesai:</strong> Isi <code>config.js</code> dengan URL dan anon key Supabase supaya login bisa dipakai.
+        </p>
+      </div>
+
+      <div class="auth-card" aria-label="Form autentikasi">
+        <div class="auth-tabs" role="tablist" aria-label="Pilih aksi akun">
+          <button class="auth-tab active" role="tab" aria-selected="true" aria-controls="panel-masuk" id="tab-masuk" data-auth-tab="panel-masuk">Masuk</button>
+          <button class="auth-tab" role="tab" aria-selected="false" aria-controls="panel-daftar" id="tab-daftar" data-auth-tab="panel-daftar" tabindex="-1">Daftar</button>
+        </div>
+
+        <!-- Masuk -->
+        <div class="auth-panel active" role="tabpanel" id="panel-masuk" aria-labelledby="tab-masuk">
+          <h2>Masuk</h2>
+          <p class="auth-sub">Gunakan email dan kata sandi akunmu.</p>
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" name="email" autocomplete="email" placeholder="nama@email.com" required>
+            </div>
+            <div class="field">
+              <label for="loginPassword">Kata sandi</label>
+              <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-full">Masuk</button>
+            </div>
+            <p class="form-message" id="loginMessage" aria-live="polite"></p>
+          </form>
+          <p class="auth-alt">
+            <button type="button" class="link-btn" id="showForgotBtn">Lupa kata sandi?</button>
+          </p>
+        </div>
+
+        <!-- Daftar -->
+        <div class="auth-panel" role="tabpanel" id="panel-daftar" aria-labelledby="tab-daftar" hidden>
+          <h2>Buat akun</h2>
+          <p class="auth-sub">Daftar dengan email untuk mulai menyimpan progres skripsimu.</p>
+          <form id="registerForm" novalidate>
+            <div class="field">
+              <label for="registerName">Nama panggilan</label>
+              <input type="text" id="registerName" name="name" autocomplete="name" placeholder="Contoh: Nama panggilanmu">
+            </div>
+            <div class="field">
+              <label for="registerEmail">Email</label>
+              <input type="email" id="registerEmail" name="email" autocomplete="email" placeholder="nama@email.com" required>
+            </div>
+            <div class="field">
+              <label for="registerPassword">Kata sandi</label>
+              <input type="password" id="registerPassword" name="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required>
+              <span class="field-hint">Gunakan kata sandi yang mudah kamu ingat, tapi sulit ditebak.</span>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-full">Daftar</button>
+            </div>
+            <p class="form-message" id="registerMessage" aria-live="polite"></p>
+          </form>
+          <p class="auth-alt">Sudah punya akun? <button type="button" class="link-btn" data-switch-auth="panel-masuk">Masuk</button></p>
+        </div>
+
+        <!-- Lupa password -->
+        <div class="auth-panel" role="tabpanel" id="panel-lupa" aria-labelledby="tab-lupa" hidden>
+          <h2>Lupa kata sandi</h2>
+          <p class="auth-sub">Masukkan email akunmu. Nanti kami kirim tautan untuk mengatur ulang kata sandi.</p>
+          <form id="forgotForm" novalidate>
+            <div class="field">
+              <label for="forgotEmail">Email</label>
+              <input type="email" id="forgotEmail" name="email" autocomplete="email" placeholder="nama@email.com" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-full">Kirim tautan reset</button>
+            </div>
+            <p class="form-message" id="forgotMessage" aria-live="polite"></p>
+          </form>
+          <p class="auth-alt"><button type="button" class="link-btn" data-switch-auth="panel-masuk">Kembali ke masuk</button></p>
+        </div>
+
+        <!-- Ganti password (dibuka dari tautan reset Supabase) -->
+        <div class="auth-panel" role="tabpanel" id="panel-reset" aria-labelledby="tab-reset" hidden>
+          <h2>Atur ulang kata sandi</h2>
+          <p class="auth-sub">Tautan reset terdeteksi. Buat kata sandi baru untuk akunmu.</p>
+          <form id="resetForm" novalidate>
+            <div class="field">
+              <label for="resetPassword">Kata sandi baru</label>
+              <input type="password" id="resetPassword" autocomplete="new-password" placeholder="Minimal 8 karakter" required>
+            </div>
+            <div class="field">
+              <label for="resetConfirm">Ulangi kata sandi baru</label>
+              <input type="password" id="resetConfirm" autocomplete="new-password" placeholder="Ketik ulang kata sandi" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-full">Simpan kata sandi baru</button>
+            </div>
+            <p class="form-message" id="resetMessage" aria-live="polite"></p>
+          </form>
+          <p class="auth-alt"><button type="button" class="link-btn" data-switch-auth="panel-masuk">Kembali ke masuk</button></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg>
+        </span>
+        <div>
+          <span class="footer-name">SkripsiMate</span>
+          <p class="footer-tagline">Alat bantu skripsi untuk mahasiswa tingkat akhir.</p>
+        </div>
+      </div>
+      <div class="footer-right">
+        <p class="footer-note">Prototype edukasi. Bukan layanan joki skripsi.</p>
+        <p class="footer-copy">&copy; 2026 SkripsiMate / Akademia AI.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+  <script src="./auth.js"></script>
+</body>
+</html>

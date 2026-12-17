@@ -1,37 +1,81 @@
-# Riset Pasar: Masalah Mahasiswa & Solusi Produk SaaS (Akademia.id)
+## 🏆 Winning Product: ResponMatch™
+> **Produk Unggulan Utama** dari riset 10 masalah mahasiswa — memecahkan **Artikel #5 (*Response Rate Rendah & Survey Fatigue*)** serta **Artikel #1 (*Prokrastinasi Skripsi*)** dengan mekanisme barter kuesioner terverifikasi Google Forms (`VERIF-SKRIPSI`) dan layanan *Fast-Track Boost* berbayar.
+> Live Demo
+https://responmatch-davina.vercel.app
+> 👉 **Buka Aplikasi:** [web-apps/1-responmatch/index.html](web-apps/1-responmatch/index.html) | **Portal Hub:** [index.html](index.html)
+
+---
+
+# Riset Pasar: Masalah Mahasiswa & 5 Solusi Web Interaktif (Akademia.id)
 **Kontributor:** Davina Azhari Anwar  
-**Kategori:** Market Research & AI Product Ideation  
+**Kategori:** Market Research & AI Digital Product Suite  
+**Repositori:** Kelompok 5 AI  
 **Tanggal:** November 2026  
 
 ---
 
-## 📌 Ringkasan
-Folder ini berisi hasil riset pasar terhadap **10 artikel dan jurnal ilmiah** mengenai persoalan utama mahasiswa Indonesia (skripsi macet, kesulitan responden survei, kecemasan Turnitin, free-rider tugas kelompok, kesiapan CV ATS magang, hingga stres finansial & mental health), serta formulasi ide bisnis produk digital SaaS komersial bernama **Akademia.id** (*The All-in-One Academic Copilot & Research Exchange Platform*).
+## 📌 Ringkasan Proyek
+Proyek ini mengidentifikasi **10 artikel dan jurnal ilmiah** mengenai persoalan nyata yang dihadapi mahasiswa Indonesia (skripsi macet, kesulitan responden survei, kecemasan Turnitin, free-rider tugas kelompok, kegagalan CV ATS magang, stres finansial anak kos & malnutrisi).
+
+Dari temuan riset tersebut, dibangun **5 website aplikasi fungsional interaktif** yang menjawab 5 titik sakit utama, lengkap dengan **Portal Showcase Utama** dan **Slide Presentasi Riset Pasar (PDF 14 Halaman)**.
 
 ---
 
-## 📁 Daftar Berkas dalam Folder
-1. **`Laporan_Riset_Pasar_SaaS_Mahasiswa.pdf`**  
-   Slide presentasi laporan riset pasar profesional (14 slide, rasio 16:9 widescreen) dalam format PDF, memuat:
-   - Executive Summary & Statistik Pasar (TAM: 9,3 Juta Mahasiswa)
-   - Sintesis 10 Artikel Masalah Mahasiswa
-   - Validasi Willingness to Pay & Grey Market (Jasa Joki/Calo)
-   - Solusi Produk: Akademia.id (ResponMatch, PaperCraft AI, TeamGuard, CareerBridge)
-   - Analisis Ukuran Pasar (TAM, SAM, SOM) & Customer Persona
-   - Model Bisnis, Pricing Strategy, & Competitive Moat
-   - Go-to-Market (GTM) Strategy & Proyeksi Keuangan 3 Tahun (ARR Rp 4,2M Y1)
-   - Roadmap MVP 90 Hari
+## 🌐 5 Prototipe Website Solusi (Web-Apps)
 
-2. **`laporan_riset_pasar_saas_mahasiswa.md`**  
-   Dokumen teks lengkap laporan riset pasar komprehensif.
+### 1. [ResponMatch™](web-apps/1-responmatch/index.html) — Marketplace Barter Kuesioner Skripsi
+* **Menjawab:** *Artikel #5 (Response Rate Rendah Kuesioner) & Artikel #1 (Skripsi Macet)*.
+* **Fitur Utama:**
+  - Dompet koin barter (*Isi 1 kuesioner rekan = dapat +1 Koin*).
+  - Feed pencarian kuesioner dengan filter kategori bidang studi dan kampus (UI, UGM, ITB, Undip, dll.).
+  - Tautan langsung ke Google Forms asli dengan input kode verifikasi konfirmasi (kode demo: `VERIF-SKRIPSI`) untuk klaim koin barter.
+  - Fitur pasang kuesioner skripsi baru ke bursa mahasiswa dengan validasi input lengkap.
+  - Simulasi pemesanan paket responden kilat (*Fast-Track Boost 48 jam*) dengan ringkasan konfirmasi pesanan, checkout QRIS, dan bukti lunas.
 
-3. **`slides_riset_pasar.html`**  
-   Source code template HTML slide presentasi yang dapat dibuka langsung di browser.
+### 2. [TeamGuard™](web-apps/2-teamguard/index.html) — Anti-Free-Rider Workspace & Audit Dosen
+* **Menjawab:** *Artikel #3 (Social Loafing Tugas Kelompok) & Artikel #2 (Academic Burnout)*.
+* **Fitur Utama:**
+  - Papan tugas interaktif (To-Do, In-Progress, Done).
+  - Wajib menyertakan *Proof-of-Work* (link/catatan bukti pengerjaan nyata) sebelum tugas dinyatakan selesai.
+  - Kalkulator persentase kontribusi individu anggota tim secara real-time.
+  - Evaluasi sejawat (*Peer-Assessment*) terenkripsi bintang 1-5.
+  - **Generator Cetak Lembar Nilai Dosen (PDF):** Format dokumen formal rekap kontribusi tim yang siap dicetak dan diserahkan ke Dosen Pengampu.
+
+### 3. [PaperCraft AI™](web-apps/3-papercraft-ai/index.html) — Turnitin-Safe Academic Paraphraser
+* **Menjawab:** *Artikel #7 (Kecemasan Skor Plagiarisme Turnitin) & Artikel #1 (Writer's Block)*.
+* **Fitur Utama:**
+  - Dual-editor (Teks Asli vs Hasil Parafrase Ilmiah).
+  - 4 Mode Parafrase Ilmiah Bahasa Indonesia: *Turnitin-Safe*, *Akademik Formal (KBBI)*, *Ringkas (Abstrak)*, dan *Elaborasi (Pembahasan)*.
+  - Estimasi penurunan persentase similaritas Turnitin (menjadi <10%).
+  - Generator sitasi otomatis standar APA 7th, IEEE, dan Harvard dengan 1-klik salin.
+  - Tombol muat contoh paragraf skripsi instan.
+
+### 4. [CareerBridge ATS™](web-apps/4-careerbridge/index.html) — Skripsi to ATS Resume Converter
+* **Menjawab:** *Artikel #6 (70%+ CV Mahasiswa Gagal ATS) & Artikel #2 (Kecemasan Karir)*.
+* **Fitur Utama:**
+  - *Skripsi-to-ATS Converter:* Mengubah judul skripsi dan tugas besar menjadi poin pencapaian berbobot menggunakan formula XYZ Google (*Accomplished X, measured by Y, by doing Z*).
+  - Live ATS Compatibility Score Meter (92% - Sangat Siap Lolos Seleksi).
+  - Template resume 1-kolom bersih standar sistem rekrutmen global (Workday, Taleo).
+  - Tombol cetak dan simpan PDF CV yang ramah mesin ATS.
+
+### 5. [HematKost™](web-apps/5-hematkost/index.html) — Finansial Mahasiswa & Split Bill Kamar Kos
+* **Menjawab:** *Artikel #4 (Literasi Finansial & Risiko Pinjol), #8 (Konflik Roommate), & #9 (Gastritis Anak Kos)*.
+* **Fitur Utama:**
+  - Radar deteksi risiko defisit & bahaya pinjol ilegal berbasis alokasi uang saku.
+  - Kalkulator alokasi belanja makan harian agar tidak kehabisan uang di akhir bulan.
+  - *Smart Roommate Splitter:* Membagi tagihan bersama (WiFi, listrik, galon) dan menghitung otomatis skema transfer *"Siapa bayar ke siapa"*.
+  - Generator format pesan penagihan sopan untuk dikirim langsung ke grup WhatsApp kamar kos.
+  - Panduan *meal prep* hemat Rp 50.000 untuk 4 hari pencegah maag/gastritis saat ujian.
 
 ---
 
-## 💡 Konsep Inti Solusi: Akademia.id
-- **ResponMatch™:** Marketplace barter kuesioner terverifikasi kampus + paket responden survei kilat 24-48 jam.
-- **PaperCraft AI™:** Asisten parafrase ilmiah bahasa Indonesia berbasis fine-tuned LLM yang Turnitin-Safe dan sitasi otomatis.
-- **TeamGuard™:** Workspace tugas kelompok dengan audit trail kontribusi anggota dan cetak "Laporan Penilaian Sejawat" formal siap serah ke dosen pengampu.
-- **CareerBridge™:** Generator resume CV ATS yang mengonversi proyek tugas kuliah/skripsi menjadi portofolio siap magang.
+## 📁 Berkas Pendukung Riset
+- **`index.html`** : Portal Master Showcase untuk mendemokan kelima aplikasi web di atas.
+- **`Laporan_Riset_Pasar_SaaS_Mahasiswa.pdf`** : Slide presentasi deck eksekutif 14 slide format 16:9 widescreen.
+- **`laporan_riset_pasar_saas_mahasiswa.md`** : Dokumen riset pasar komprehensif (analisis 10 artikel, TAM/SAM/SOM, GTM strategy, unit economics).
+- **`slides_riset_pasar.html`** : Source code presentasi slide deck.
+
+---
+
+## 🚀 Cara Menjalankan
+Buka file **`Davina/index.html`** langsung menggunakan peramban (browser) apa saja (Google Chrome, Safari, Edge, Firefox). Seluruh web aplikasi berjalan 100% di sisi klien tanpa perlu instalasi server atau dependensi tambahan.

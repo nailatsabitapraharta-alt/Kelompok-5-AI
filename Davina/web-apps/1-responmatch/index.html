@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ResponMatch — Marketplace Barter Kuesioner Mahasiswa</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -16,36 +17,58 @@
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-indigo-600 transition flex items-center gap-1">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-indigo-600 transition flex items-center gap-1 shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
           Kembali ke Hub
         </a>
-        <div class="h-4 w-px bg-slate-300"></div>
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">R</span>
-          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-600 bg-clip-text text-transparent">ResponMatch</span>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200">Solusi Masalah #5</span>
+        <div class="h-4 w-px bg-slate-300 shrink-0"></div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shrink-0">R</span>
+          <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-cyan-600 bg-clip-text text-transparent truncate">ResponMatch</span>
+          <span class="hidden lg:inline text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200 shrink-0">Artikel #5 & #1</span>
         </div>
       </div>
 
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <!-- Coin Wallet Badge -->
-        <div class="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full shadow-sm">
-          <span class="text-lg">🪙</span>
-          <span class="text-xs font-semibold text-amber-800">Saldo Koin:</span>
-          <span id="userCoins" class="text-sm font-extrabold text-amber-900">4 Koin</span>
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 sm:px-3 py-1.5 rounded-full shadow-sm">
+          <span class="text-base sm:text-lg">🪙</span>
+          <span class="hidden xl:inline text-xs font-semibold text-amber-800">Saldo Koin:</span>
+          <span id="userCoins" class="text-xs sm:text-sm font-extrabold text-amber-900">4 Koin</span>
         </div>
 
-        <button onclick="openPostModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+        <button type="button" onclick="openActivityModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition">
+          <span>📋</span>
+          <span class="hidden sm:inline">Aktivitas Saya</span>
+          <span id="activityBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-indigo-100 text-indigo-700 font-extrabold">1</span>
+        </button>
+
+        <button type="button" onclick="handlePostButtonClick()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
           Pasang Survei
         </button>
 
-        <button onclick="openBoostModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs font-bold rounded-xl shadow transition">
-          ⚡ Beli Responden Kilat
+        <button type="button" onclick="handleBoostButtonClick()" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-gradient-to-r from-cyan-600 to-indigo-600 text-white text-xs font-bold rounded-xl shadow transition">
+          ⚡ <span class="hidden md:inline">Beli Responden Kilat</span><span class="md:hidden">Boost</span>
         </button>
+
+        <!-- Auth Status Area -->
+        <div id="authLoggedOutArea">
+          <button type="button" onclick="openAuthModal('login')" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-sm transition">
+            <span>🔐</span>
+            <span>Masuk</span>
+          </button>
+        </div>
+
+        <div id="authLoggedInArea" class="hidden items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="authUserEmail" class="hidden lg:inline text-xs font-bold text-emerald-900 max-w-[140px] truncate"></span>
+          <button type="button" onclick="handleLogout()" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition">
+            Keluar
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -87,7 +110,7 @@
 
   <!-- Main Content & Filters -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
-    
+
     <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
       <div class="flex flex-wrap gap-2 w-full md:w-auto">
@@ -108,7 +131,7 @@
           <option value="Universitas Airlangga">Universitas Airlangga</option>
           <option value="Telkom University">Telkom University</option>
         </select>
-        <button onclick="openPostModal()" class="sm:hidden px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">
+        <button type="button" onclick="handlePostButtonClick()" class="sm:hidden px-3 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl">
           + Pasang
         </button>
       </div>
@@ -120,53 +143,119 @@
     </div>
   </main>
 
-  <!-- Modal: Isi Survei (Take Survey Simulation) -->
+  <!-- Modal: Login / Daftar Akun Supabase Auth -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 my-4">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Supabase Authentication</span>
+          <h3 id="authModalTitle" class="text-xl font-extrabold text-slate-900 mt-0.5">Masuk ke ResponMatch</h3>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <p id="authRequiredNotice" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl mb-4 text-xs text-amber-900 font-semibold">
+        Silakan masuk terlebih dahulu untuk memasang survei baru atau membeli paket Boost responden.
+      </p>
+
+      <!-- Switch Login / Register -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl mb-4 text-xs font-bold">
+        <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition">
+          Masuk Akun
+        </button>
+        <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">
+          Daftar Baru
+        </button>
+      </div>
+
+      <div id="authMessageBox" class="hidden p-3 rounded-xl mb-3 text-xs font-semibold"></div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label for="authEmail" class="block font-semibold text-slate-700 mb-1">Email Mahasiswa / Pribadi</label>
+          <input id="authEmail" type="email" required autocomplete="email" placeholder="nama@kampus.ac.id" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label for="authPassword" class="block font-semibold text-slate-700 mb-1">Password (minimal 6 karakter)</label>
+          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeAuthModal()" class="px-4 py-2.5 border rounded-xl font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+          <button id="authSubmitBtn" type="submit" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-sm transition">
+            Masuk Sekarang
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Info Survei & Verifikasi Google Forms -->
   <div id="surveyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in duration-200">
       <div class="flex justify-between items-start mb-4">
-        <div>
-          <span id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Ekonomi & Bisnis</span>
-          <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mt-1">Judul Kuesioner</h3>
-          <p id="modalAuthor" class="text-xs text-slate-500">Oleh: Reza • Universitas Indonesia</p>
+        <div class="pr-4">
+          <div class="flex items-center gap-2">
+            <span id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-indigo-600">Ekonomi & Bisnis</span>
+            <span id="modalDuration" class="text-[11px] font-medium text-slate-400">• ⏱️ ~3 Menit</span>
+          </div>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mt-1 leading-snug">Judul Kuesioner</h3>
+          <p id="modalAuthor" class="text-xs text-slate-500 mt-0.5">Oleh: Reza • Universitas Indonesia</p>
         </div>
-        <button onclick="closeSurveyModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+        <button onclick="closeSurveyModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
       </div>
 
-      <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 mb-4 flex items-center gap-2 text-xs text-amber-800">
-        <span>💡</span>
-        <span>Jawab pertanyaan berikut secara jujur. Selesai mengisi, saldo koinmu otomatis bertambah <b>+1 Koin</b>!</span>
-      </div>
-
-      <!-- Simulated Questions -->
-      <form id="activeSurveyForm" onsubmit="submitSurveyResponse(event)" class="space-y-4">
+      <!-- Detail Info Survei -->
+      <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 mb-4 space-y-2 text-xs">
+        <div class="flex justify-between items-center">
+          <span class="text-slate-500">Progres Responden:</span>
+          <span id="modalProgress" class="font-bold text-slate-800">74 / 100 Responden</span>
+        </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">1. Seberapa sering Anda menggunakan aplikasi digital penunjang tugas/skripsi?</label>
-          <div class="grid grid-cols-3 gap-2 text-xs">
-            <label class="p-2 border rounded-xl flex items-center gap-2 cursor-pointer hover:bg-slate-50"><input type="radio" name="q1" required checked> Jarang</label>
-            <label class="p-2 border rounded-xl flex items-center gap-2 cursor-pointer hover:bg-slate-50"><input type="radio" name="q1"> Sering</label>
-            <label class="p-2 border rounded-xl flex items-center gap-2 cursor-pointer hover:bg-slate-50"><input type="radio" name="q1"> Setiap Hari</label>
+          <span class="text-slate-500">Kriteria Responden:</span>
+          <p id="modalCriteria" class="font-semibold text-slate-700 mt-0.5">Mahasiswa S1 Aktif</p>
+        </div>
+      </div>
+
+      <!-- Langkah 1: Buka Google Forms Asli -->
+      <div class="mb-4">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Langkah 1 — Isi Kuesioner di Google Forms</div>
+        <a id="modalFormLink" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer" onclick="markFormOpened()" class="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white rounded-2xl text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+          <span>Buka Google Forms Asli ↗</span>
+        </a>
+        <p id="formLinkPreview" class="text-[11px] text-slate-400 mt-1.5 text-center truncate"></p>
+      </div>
+
+      <!-- Langkah 2: Petunjuk Kode Verifikasi -->
+      <div class="p-3.5 bg-amber-50 rounded-2xl border border-amber-200 mb-4 text-xs text-amber-900 space-y-1.5">
+        <div class="font-bold flex items-center gap-1.5">
+          <span>🔑</span>
+          <span>Langkah 2 — Petunjuk Kode Verifikasi</span>
+        </div>
+        <p class="text-amber-800 leading-relaxed">
+          Setelah menekan tombol <b>Kirim / Submit</b> pada Google Forms, salin kode verifikasi yang muncul di halaman konfirmasi akhir dan masukkan di bawah ini.
+        </p>
+        <div class="pt-1 flex items-center justify-between gap-2 bg-white/80 border border-amber-200/80 rounded-xl px-3 py-2">
+          <span class="text-[11px] font-semibold text-amber-800">Kode Demo:</span>
+          <div class="flex items-center gap-2">
+            <code id="demoCodeDisplay" class="font-mono font-extrabold text-xs text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200">VERIF-SKRIPSI</code>
+            <button type="button" onclick="fillDemoCode()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">Pakai Kode Demo</button>
           </div>
         </div>
+      </div>
 
+      <!-- Langkah 3: Input Kode Verifikasi & Klaim -->
+      <form id="activeSurveyForm" onsubmit="submitSurveyResponse(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">2. Apa hambatan terbesar saat menyebarkan kuesioner skripsi Anda?</label>
-          <select class="w-full text-xs p-2.5 border rounded-xl bg-slate-50 text-slate-700">
-            <option>Diabaikan di grup WhatsApp (Survey fatigue)</option>
-            <option>Target responden tidak sesuai kriteria</option>
-            <option>Butuh waktu berminggu-minggu</option>
-            <option>Tidak ada biaya untuk hadiah voucher</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Berikan saran/opini singkat terkait topik riset ini:</label>
-          <textarea rows="2" required placeholder="Tulis opini singkat Anda..." class="w-full text-xs p-2.5 border rounded-xl bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">Sangat relevan dan bermanfaat untuk mahasiswa.</textarea>
+          <label for="verificationCodeInput" class="block text-xs font-bold text-slate-700 mb-1.5">Masukkan Kode Verifikasi</label>
+          <input id="verificationCodeInput" type="text" required autocomplete="off" placeholder="Contoh: VERIF-SKRIPSI" class="w-full text-xs font-mono uppercase p-3 border border-slate-300 rounded-xl bg-slate-50 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <p id="verificationError" class="hidden text-[11px] font-semibold text-rose-600 mt-1.5"></p>
         </div>
 
         <div class="pt-3 border-t flex justify-end gap-2">
           <button type="button" onclick="closeSurveyModal()" class="px-4 py-2 border rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
-          <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-1.5">
-            <span>Kirim & Klaim +1 Koin</span> 🪙
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-1.5">
+            <span>Klaim +1 Koin</span> 🪙
           </button>
         </div>
       </form>
@@ -174,8 +263,8 @@
   </div>
 
   <!-- Modal: Pasang Survei Baru (Post New Survey) -->
-  <div id="postModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+  <div id="postModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 my-4">
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-lg font-bold text-slate-900">Pasang Kuesioner Skripsi Baru</h3>
         <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
@@ -185,25 +274,27 @@
         Biaya pasang survei: <b>1 Koin Barter</b>. Survei Anda akan langsung tampil di urutan teratas feed!
       </div>
 
-      <form onsubmit="handlePostSurvey(event)" class="space-y-3 text-xs">
+      <div id="postFormError" class="hidden p-3 bg-rose-50 border border-rose-200 rounded-xl mb-3 text-xs text-rose-700 font-semibold"></div>
+
+      <form id="postSurveyForm" novalidate onsubmit="handlePostSurvey(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Judul Riset / Skripsi</label>
-          <input id="postTitle" type="text" required placeholder="Contoh: Pengaruh FOMO terhadap Keputusan Pembelian..." class="w-full p-2.5 border rounded-xl bg-slate-50">
+          <label class="block font-semibold text-slate-700 mb-1">Judul Riset / Skripsi <span class="text-rose-500">*</span></label>
+          <input id="postTitle" type="text" required minlength="10" placeholder="Contoh: Pengaruh FOMO terhadap Keputusan Pembelian..." class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Nama Peneliti</label>
-            <input id="postAuthor" type="text" required placeholder="Nama Anda" class="w-full p-2.5 border rounded-xl bg-slate-50">
+            <label class="block font-semibold text-slate-700 mb-1">Nama Peneliti <span class="text-rose-500">*</span></label>
+            <input id="postAuthor" type="text" required minlength="2" placeholder="Nama Anda" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Universitas</label>
-            <input id="postCampus" type="text" required placeholder="Contoh: Universitas Diponegoro" class="w-full p-2.5 border rounded-xl bg-slate-50">
+            <label class="block font-semibold text-slate-700 mb-1">Universitas <span class="text-rose-500">*</span></label>
+            <input id="postCampus" type="text" required minlength="3" placeholder="Contoh: Universitas Diponegoro" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Bidang Studi</label>
-            <select id="postCategory" class="w-full p-2.5 border rounded-xl bg-slate-50">
+            <select id="postCategory" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option>Ekonomi & Bisnis</option>
               <option>Teknologi & Sains</option>
               <option>Psikologi & Sosial</option>
@@ -211,17 +302,21 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Target Responden</label>
-            <input id="postTarget" type="number" value="100" min="20" class="w-full p-2.5 border rounded-xl bg-slate-50">
+            <label class="block font-semibold text-slate-700 mb-1">Target Responden (20–1000) <span class="text-rose-500">*</span></label>
+            <input id="postTarget" type="number" value="100" min="20" max="1000" required class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Kriteria Responden</label>
-          <input id="postCriteria" type="text" required placeholder="Contoh: Mahasiswa S1 Aktif, pengguna E-Wallet" class="w-full p-2.5 border rounded-xl bg-slate-50">
+          <label class="block font-semibold text-slate-700 mb-1">Kriteria Responden <span class="text-rose-500">*</span></label>
+          <input id="postCriteria" type="text" required minlength="5" placeholder="Contoh: Mahasiswa S1 Aktif, pengguna E-Wallet" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Tautan Google Forms / Kuesioner</label>
-          <input id="postLink" type="url" required placeholder="https://forms.gle/..." class="w-full p-2.5 border rounded-xl bg-slate-50">
+          <label class="block font-semibold text-slate-700 mb-1">Tautan Google Forms / Kuesioner <span class="text-rose-500">*</span></label>
+          <input id="postLink" type="url" required placeholder="https://forms.gle/... atau https://docs.google.com/forms/..." class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Kode Verifikasi Konfirmasi (Opsional)</label>
+          <input id="postVerifyCode" type="text" placeholder="Default: VERIF-SKRIPSI" class="w-full p-2.5 border border-slate-300 rounded-xl bg-slate-50 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
 
         <div class="pt-3 border-t flex justify-end gap-2">
@@ -233,8 +328,8 @@
   </div>
 
   <!-- Modal: Beli Responden Kilat (Fast-Track Boost) -->
-  <div id="boostModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100">
+  <div id="boostModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 my-4">
       <div class="flex justify-between items-center mb-4">
         <div>
           <span class="text-xs font-bold text-cyan-600 uppercase">Layanan Kilat Skripsi</span>
@@ -247,42 +342,148 @@
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-        <div class="p-4 border rounded-2xl text-center hover:border-indigo-500 transition cursor-pointer bg-slate-50">
+        <div id="pkgCard-starter" class="pkg-card p-4 border border-slate-200 rounded-2xl text-center hover:border-indigo-500 transition bg-slate-50">
           <div class="text-xs font-semibold text-slate-500">Paket Starter</div>
           <div class="text-xl font-black text-slate-900 my-1">50 Resp</div>
           <div class="text-indigo-600 font-extrabold text-sm">Rp 49.000</div>
-          <div class="text-[10px] text-slate-400 mt-1">Selesai 24 Jam</div>
-          <button onclick="simulatePayment('50 Responden', 'Rp 49.000')" class="w-full mt-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold">Pilih</button>
+          <div class="text-[10px] text-slate-400 mt-1">Selesai 24 Jam • +10 Koin</div>
+          <button type="button" onclick="selectBoostPackage('starter', 'Paket Starter', 50, 'Rp 49.000', 'Target umum • Selesai 24 Jam', 10)" class="w-full mt-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">Pilih</button>
         </div>
 
-        <div class="p-4 border-2 border-indigo-600 rounded-2xl text-center bg-indigo-50/50 relative shadow-sm">
+        <div id="pkgCard-skripsi" class="pkg-card p-4 border-2 border-indigo-600 rounded-2xl text-center bg-indigo-50/50 relative shadow-sm transition">
           <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">POPULER</div>
           <div class="text-xs font-semibold text-indigo-900">Paket Skripsi</div>
           <div class="text-xl font-black text-slate-900 my-1">100 Resp</div>
           <div class="text-indigo-600 font-extrabold text-sm">Rp 89.000</div>
-          <div class="text-[10px] text-slate-400 mt-1">Filter Jurusan</div>
-          <button onclick="simulatePayment('100 Responden Skripsi', 'Rp 89.000')" class="w-full mt-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold">Pilih</button>
+          <div class="text-[10px] text-slate-400 mt-1">Filter Jurusan • +20 Koin</div>
+          <button type="button" onclick="selectBoostPackage('skripsi', 'Paket Skripsi', 100, 'Rp 89.000', 'Filter Jurusan • Selesai 24–48 Jam', 20)" class="w-full mt-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">Pilih</button>
         </div>
 
-        <div class="p-4 border rounded-2xl text-center hover:border-indigo-500 transition cursor-pointer bg-slate-50">
+        <div id="pkgCard-niche" class="pkg-card p-4 border border-slate-200 rounded-2xl text-center hover:border-indigo-500 transition bg-slate-50">
           <div class="text-xs font-semibold text-slate-500">Paket Niche</div>
           <div class="text-xl font-black text-slate-900 my-1">250 Resp</div>
           <div class="text-indigo-600 font-extrabold text-sm">Rp 199.000</div>
-          <div class="text-[10px] text-slate-400 mt-1">Filter Lintas Pulau</div>
-          <button onclick="simulatePayment('250 Responden Niche', 'Rp 199.000')" class="w-full mt-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold">Pilih</button>
+          <div class="text-[10px] text-slate-400 mt-1">Filter Lintas Pulau • +50 Koin</div>
+          <button type="button" onclick="selectBoostPackage('niche', 'Paket Niche', 250, 'Rp 199.000', 'Filter Lintas Pulau • Prioritas Utama', 50)" class="w-full mt-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition">Pilih</button>
         </div>
       </div>
 
-      <!-- Payment Simulated Modal Area -->
+      <!-- Step 1: Ringkasan & Konfirmasi Paket -->
+      <div id="boostSummaryArea" class="hidden p-4 bg-slate-50 border border-indigo-200 rounded-2xl mb-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+          <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">📋 Ringkasan & Konfirmasi Pesanan</span>
+          <span id="summaryPkgBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Paket Skripsi</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <span class="text-slate-500">Kuota Responden:</span>
+            <p id="summaryResp" class="font-bold text-slate-800">100 Responden Valid</p>
+          </div>
+          <div>
+            <span class="text-slate-500">Estimasi & Filter:</span>
+            <p id="summaryEstimate" class="font-bold text-slate-800">Filter Jurusan • 24–48 Jam</p>
+          </div>
+          <div>
+            <span class="text-slate-500">Bonus Saldo Barter:</span>
+            <p id="summaryBonusCoins" class="font-bold text-amber-700">+20 Koin Prioritas</p>
+          </div>
+          <div>
+            <span class="text-slate-500">Total Pembayaran:</span>
+            <p id="summaryPrice" class="font-extrabold text-indigo-600 text-sm">Rp 89.000</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="boostTargetSurvey" class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Survei yang Akan Di-Boost (Opsional):</label>
+          <select id="boostTargetSurvey" class="w-full text-xs p-2 border border-slate-300 rounded-xl bg-white text-slate-700"></select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="resetBoostSelection()" class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Ganti Paket</button>
+          <button type="button" onclick="proceedToQrisPayment()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+            Konfirmasi & Lanjut Bayar QRIS →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Payment Simulated Modal Area -->
       <div id="paymentArea" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-center">
         <div class="text-sm font-bold text-emerald-900">Simulasi Pembayaran QRIS / Instant Pay</div>
-        <p class="text-xs text-emerald-700 mt-1" id="paymentDetails">Paket 100 Responden — Rp 89.000</p>
+        <p class="text-xs text-emerald-700 mt-1" id="paymentDetails">Paket Skripsi (100 Responden) — Rp 89.000</p>
         <div class="w-32 h-32 bg-white border border-slate-200 mx-auto my-3 p-2 rounded-xl flex items-center justify-center font-mono text-[10px] text-slate-400">
           [QRIS CODE AKTIF]
         </div>
-        <button onclick="confirmPaymentSuccess()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">
-          Simulasikan Pembayaran Berhasil
+        <div class="flex justify-center gap-2">
+          <button type="button" onclick="backToBoostSummary()" class="px-3.5 py-2 border border-emerald-300 text-emerald-800 rounded-xl text-xs font-semibold hover:bg-emerald-100">← Kembali</button>
+          <button type="button" onclick="confirmPaymentSuccess()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm">
+            Simulasikan Pembayaran Berhasil
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Confirmation Receipt Area -->
+      <div id="boostSuccessArea" class="hidden p-5 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mx-auto">✅</div>
+        <div>
+          <h4 class="text-base font-extrabold text-emerald-900">Pesanan Boost Dikonfirmasi!</h4>
+          <p id="boostReceiptInvoice" class="text-[11px] font-mono text-emerald-700 mt-0.5">INV-RM-20261216 • Status: LUNAS</p>
+        </div>
+        <div id="boostReceiptDetails" class="p-3 bg-white rounded-xl border border-emerald-200 text-xs text-slate-700 text-left space-y-1"></div>
+        <button type="button" onclick="closeBoostModal()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm">
+          Selesai & Kembali ke Feed
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Aktivitas Saya & Riwayat Koin -->
+  <div id="activityModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 my-4">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Dasbor Personal Mahasiswa</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">Aktivitas Saya & Riwayat Koin</h3>
+        </div>
+        <button type="button" onclick="closeActivityModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <!-- Ringkasan Statistik -->
+      <div class="grid grid-cols-3 gap-3 mb-4">
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-center">
+          <div id="actTotalCoins" class="text-lg sm:text-xl font-black text-amber-900">4 Koin</div>
+          <div class="text-[11px] font-semibold text-amber-700">Saldo Koin Aktif</div>
+        </div>
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-center">
+          <div id="actFilledCount" class="text-lg sm:text-xl font-black text-emerald-800">0</div>
+          <div class="text-[11px] font-semibold text-emerald-700">Survei Diisi</div>
+        </div>
+        <div class="p-3 bg-indigo-50 border border-indigo-200 rounded-2xl text-center">
+          <div id="actPostedCount" class="text-lg sm:text-xl font-black text-indigo-800">0</div>
+          <div class="text-[11px] font-semibold text-indigo-700">Survei Dipasang</div>
+        </div>
+      </div>
+
+      <!-- Tab Navigasi -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-4">
+        <button type="button" id="actTab-coins" onclick="switchActivityTab('coins')" class="act-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+          🪙 Riwayat Koin (<span id="tabCountCoins">1</span>)
+        </button>
+        <button type="button" id="actTab-filled" onclick="switchActivityTab('filled')" class="act-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+          ✓ Survei Diisi (<span id="tabCountFilled">0</span>)
+        </button>
+        <button type="button" id="actTab-posted" onclick="switchActivityTab('posted')" class="act-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+          📢 Survei Dipasang (<span id="tabCountPosted">0</span>)
+        </button>
+      </div>
+
+      <!-- Konten Tab -->
+      <div id="activityContentArea" class="max-h-80 overflow-y-auto space-y-2.5 pr-1">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-100 flex justify-end">
+        <button type="button" onclick="closeActivityModal()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">Tutup</button>
       </div>
     </div>
   </div>
@@ -298,13 +499,25 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
       <p><b>ResponMatch™</b> by Akademia.id — Platform Barter & Marketplace Responden Skripsi Indonesia.</p>
       <p class="mt-1">Dibuat untuk mengatasi krisis metodologi & prokrastinasi skripsi (Hasil Riset Pasar Kelompok 5 AI).</p>
+      <div class="mt-3">
+        <button type="button" onclick="resetDemoState()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-500 hover:text-slate-700 transition">
+          <span>↺ Reset Demo</span>
+        </button>
+      </div>
     </div>
   </footer>
 
   <script>
-    // State
-    let userCoins = 4;
-    let surveys = [
+    const SUPABASE_URL = 'https://wqlkxkrnqsrovsskfrrc.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_KwVDqvZrNDXTWsL7At9buw_lFSbpBT6';
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    const STORAGE_KEY = 'responmatch_demo_state_v1';
+    const DEFAULT_COINS = 4;
+
+    const DEFAULT_SURVEYS = [
       {
         id: 1,
         title: "Pengaruh Kemudahan E-Wallet & FOMO terhadap Perilaku Konsumtif Mahasiswa Kos",
@@ -315,7 +528,10 @@
         progress: 74,
         target: 100,
         estMinutes: 3,
-        criteria: "Mahasiswa S1, pengguna GoPay/ShopeePay aktif"
+        criteria: "Mahasiswa S1, pengguna GoPay/ShopeePay aktif",
+        formUrl: "https://docs.google.com/forms/",
+        verificationCode: "VERIF-SKRIPSI",
+        completed: false
       },
       {
         id: 2,
@@ -327,7 +543,10 @@
         progress: 88,
         target: 120,
         estMinutes: 4,
-        criteria: "Sedang mengerjakan Skripsi / Tugas Akhir"
+        criteria: "Sedang mengerjakan Skripsi / Tugas Akhir",
+        formUrl: "https://docs.google.com/forms/",
+        verificationCode: "VERIF-SKRIPSI",
+        completed: false
       },
       {
         id: 3,
@@ -339,7 +558,10 @@
         progress: 42,
         target: 100,
         estMinutes: 2,
-        criteria: "Mahasiswa aktif yang pernah mengerjakan tugas kelompok"
+        criteria: "Mahasiswa aktif yang pernah mengerjakan tugas kelompok",
+        formUrl: "https://docs.google.com/forms/",
+        verificationCode: "VERIF-SKRIPSI",
+        completed: false
       },
       {
         id: 4,
@@ -351,7 +573,10 @@
         progress: 65,
         target: 100,
         estMinutes: 3,
-        criteria: "Mahasiswa yang tinggal di tempat indekos"
+        criteria: "Mahasiswa yang tinggal di tempat indekos",
+        formUrl: "https://docs.google.com/forms/",
+        verificationCode: "VERIF-SKRIPSI",
+        completed: false
       },
       {
         id: 5,
@@ -363,7 +588,10 @@
         progress: 91,
         target: 100,
         estMinutes: 5,
-        criteria: "Pernah mendaftar magang MSIB / Perusahaan"
+        criteria: "Pernah mendaftar magang MSIB / Perusahaan",
+        formUrl: "https://docs.google.com/forms/",
+        verificationCode: "VERIF-SKRIPSI",
+        completed: false
       },
       {
         id: 6,
@@ -375,12 +603,321 @@
         progress: 35,
         target: 150,
         estMinutes: 4,
-        criteria: "Pria/Wanita usia 18-24 tahun"
+        criteria: "Pria/Wanita usia 18-24 tahun",
+        formUrl: "https://docs.google.com/forms/",
+        verificationCode: "VERIF-SKRIPSI",
+        completed: false
       }
     ];
 
+    function getDefaultSurveys() {
+      return DEFAULT_SURVEYS.map(s => ({ ...s }));
+    }
+
+    const DEFAULT_COIN_HISTORY = [
+      {
+        id: 1,
+        type: 'earn',
+        amount: 4,
+        title: 'Bonus Koin Pendaftaran Mahasiswa',
+        detail: 'Saldo awal akun terverifikasi KTM untuk mulai barter kuesioner.',
+        timestamp: 'Saldo Awal'
+      }
+    ];
+
+    function getDefaultCoinHistory() {
+      return DEFAULT_COIN_HISTORY.map(item => ({ ...item }));
+    }
+
+    // State
+    let userCoins = DEFAULT_COINS;
+    let surveys = getDefaultSurveys();
+    let coinHistory = getDefaultCoinHistory();
+    let currentActivityTab = 'coins';
+
+    // Auth State
+    let currentUser = null;
+    let authMode = 'login';
+    let pendingAuthAction = null;
+
+    function updateAuthUI() {
+      const loggedOutEl = document.getElementById('authLoggedOutArea');
+      const loggedInEl = document.getElementById('authLoggedInArea');
+      const emailEl = document.getElementById('authUserEmail');
+
+      if (currentUser && currentUser.email) {
+        loggedOutEl.classList.add('hidden');
+        loggedInEl.classList.remove('hidden');
+        loggedInEl.classList.add('flex');
+        if (emailEl) {
+          emailEl.innerText = currentUser.email;
+        }
+      } else {
+        loggedOutEl.classList.remove('hidden');
+        loggedInEl.classList.add('hidden');
+        loggedInEl.classList.remove('flex');
+        if (emailEl) {
+          emailEl.innerText = '';
+        }
+      }
+    }
+
+    function openAuthModal(mode = 'login', requireNotice = false) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      switchAuthMode(authMode, false);
+
+      const noticeEl = document.getElementById('authRequiredNotice');
+      if (requireNotice) {
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      clearAuthMessage();
+      document.getElementById('authModal').classList.remove('hidden');
+      setTimeout(() => {
+        const emailInput = document.getElementById('authEmail');
+        if (emailInput) emailInput.focus();
+      }, 50);
+    }
+
+    function closeAuthModal() {
+      pendingAuthAction = null;
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function switchAuthMode(mode, clearMsg = true) {
+      authMode = mode;
+      const loginTab = document.getElementById('authTabLogin');
+      const regTab = document.getElementById('authTabRegister');
+      const titleEl = document.getElementById('authModalTitle');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const passInput = document.getElementById('authPassword');
+
+      if (mode === 'register') {
+        titleEl.innerText = 'Daftar Akun ResponMatch';
+        submitBtn.innerText = 'Daftar Akun';
+        passInput.setAttribute('autocomplete', 'new-password');
+        regTab.className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition';
+        loginTab.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+      } else {
+        titleEl.innerText = 'Masuk ke ResponMatch';
+        submitBtn.innerText = 'Masuk Sekarang';
+        passInput.setAttribute('autocomplete', 'current-password');
+        loginTab.className = 'py-2 rounded-xl bg-white text-indigo-700 shadow-sm transition';
+        regTab.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+      }
+
+      if (clearMsg) {
+        clearAuthMessage();
+      }
+    }
+
+    function showAuthMessage(msg, isError = true) {
+      const box = document.getElementById('authMessageBox');
+      box.innerText = msg;
+      box.className = isError
+        ? 'p-3 rounded-xl mb-3 text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700'
+        : 'p-3 rounded-xl mb-3 text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+      box.classList.remove('hidden');
+    }
+
+    function clearAuthMessage() {
+      const box = document.getElementById('authMessageBox');
+      box.innerText = '';
+      box.classList.add('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showAuthMessage('SDK Supabase belum termuat. Periksa koneksi internet Anda.');
+        return;
+      }
+
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (!email || password.length < 6) {
+        showAuthMessage('Masukkan email valid dan password minimal 6 karakter.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      const originalText = submitBtn.innerText;
+      submitBtn.innerText = 'Memproses...';
+      clearAuthMessage();
+
+      try {
+        if (authMode === 'register') {
+          const { data, error } = await supabaseClient.auth.signUp({ email, password });
+          if (error) {
+            showAuthMessage(error.message || 'Gagal mendaftarkan akun.');
+            return;
+          }
+          if (data && data.session && data.user) {
+            currentUser = data.user;
+            updateAuthUI();
+            const actionToRun = pendingAuthAction;
+            closeAuthModal();
+            showToast(`🎉 Akun ${email} berhasil dibuat dan masuk!`);
+            if (typeof actionToRun === 'function') actionToRun();
+          } else {
+            showAuthMessage('Pendaftaran berhasil! Silakan cek email untuk konfirmasi lalu klik tab Masuk Akun.', false);
+          }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            showAuthMessage(error.message || 'Email atau password salah.');
+            return;
+          }
+          currentUser = (data && data.user) ? data.user : null;
+          updateAuthUI();
+          const actionToRun = pendingAuthAction;
+          closeAuthModal();
+          showToast(`👋 Selamat datang kembali, ${email}!`);
+          if (typeof actionToRun === 'function') actionToRun();
+        }
+      } catch (err) {
+        showAuthMessage('Terjadi kesalahan saat menghubungi server Supabase.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = originalText;
+      }
+    }
+
+    async function handleLogout() {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.auth.signOut();
+        currentUser = null;
+        updateAuthUI();
+        showToast('Anda telah keluar dari akun.');
+      } catch (err) {
+        showToast('Gagal keluar dari akun.');
+      }
+    }
+
+    function requireAuth(actionFn) {
+      if (currentUser) {
+        actionFn();
+        return;
+      }
+      pendingAuthAction = actionFn;
+      openAuthModal('login', true);
+    }
+
+    function handlePostButtonClick() {
+      requireAuth(() => openPostModal());
+    }
+
+    function handleBoostButtonClick() {
+      requireAuth(() => openBoostModal());
+    }
+
+    async function initSupabaseAuth() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        currentUser = (data && data.session && data.session.user) ? data.session.user : null;
+        updateAuthUI();
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          currentUser = (session && session.user) ? session.user : null;
+          updateAuthUI();
+        });
+      } catch (err) {
+        // Biarkan state tetap null jika gagal memuat sesi awal
+      }
+    }
+
+    function formatTimestamp() {
+      const now = new Date();
+      return now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ', ' +
+             now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addCoinHistory(type, amount, title, detail) {
+      coinHistory.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type,
+        amount,
+        title,
+        detail,
+        timestamp: formatTimestamp()
+      });
+    }
+
+    function updateCoinsDisplay() {
+      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
+      const badgeEl = document.getElementById('activityBadge');
+      if (badgeEl) {
+        badgeEl.innerText = String(coinHistory.length);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          userCoins,
+          surveys,
+          coinHistory
+        }));
+      } catch (err) {
+        // Abaikan jika localStorage tidak tersedia
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.userCoins === 'number' && Number.isFinite(parsed.userCoins)) {
+          userCoins = parsed.userCoins;
+        }
+        if (Array.isArray(parsed.surveys) && parsed.surveys.length > 0) {
+          surveys = parsed.surveys.map(s => ({
+            ...s,
+            completed: Boolean(s.completed),
+            isUserPosted: Boolean(s.isUserPosted),
+            formUrl: s.formUrl || 'https://docs.google.com/forms/',
+            verificationCode: s.verificationCode || 'VERIF-SKRIPSI'
+          }));
+        }
+        if (Array.isArray(parsed.coinHistory) && parsed.coinHistory.length > 0) {
+          coinHistory = parsed.coinHistory;
+        }
+      } catch (err) {
+        userCoins = DEFAULT_COINS;
+        surveys = getDefaultSurveys();
+        coinHistory = getDefaultCoinHistory();
+      }
+    }
+
+    function resetDemoState() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Abaikan jika localStorage tidak tersedia
+      }
+      userCoins = DEFAULT_COINS;
+      surveys = getDefaultSurveys();
+      coinHistory = getDefaultCoinHistory();
+      updateCoinsDisplay();
+      closeSurveyModal();
+      closePostModal();
+      closeBoostModal();
+      closeActivityModal();
+      resetFeedFilters();
+      renderSurveys();
+      showToast('↺ Data demo berhasil direset ke kondisi awal.');
+    }
+
     let currentSelectedSurveyId = null;
     let currentCategoryFilter = 'all';
+    let hasOpenedActiveForm = false;
 
     function renderSurveys() {
       const grid = document.getElementById('surveyGrid');
@@ -404,14 +941,22 @@
 
       grid.innerHTML = filtered.map(s => {
         const pct = Math.min(100, Math.round((s.progress / s.target) * 100));
+        const buttonHtml = s.completed
+          ? `<button type="button" disabled class="w-full py-2 bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold rounded-xl text-xs cursor-not-allowed flex items-center justify-center gap-1.5">
+               <span>Sudah Diisi ✓</span>
+             </button>`
+          : `<button type="button" onclick="openSurveyModal(${s.id})" class="w-full py-2 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+               <span>Bantu Isi Survei (+1 Koin)</span> 🪙
+             </button>`;
+
         return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div class="bg-white rounded-2xl border ${s.completed ? 'border-emerald-200 bg-emerald-50/10' : 'border-slate-200'} p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between text-xs mb-2">
                 <span class="px-2.5 py-0.5 rounded-full font-bold bg-indigo-50 text-indigo-700">${s.category}</span>
                 <span class="text-slate-400 font-medium">⏱️ ~${s.estMinutes} Menit</span>
               </div>
-              <h3 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2 mb-2 hover:text-indigo-600 cursor-pointer" onclick="openSurveyModal(${s.id})">
+              <h3 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2 mb-2 ${s.completed ? '' : 'hover:text-indigo-600 cursor-pointer'}" ${s.completed ? '' : `onclick="openSurveyModal(${s.id})"`}>
                 ${s.title}
               </h3>
               <p class="text-xs text-slate-500 mb-3">
@@ -430,13 +975,11 @@
                   <span class="text-indigo-600">${pct}%</span>
                 </div>
                 <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                  <div class="bg-gradient-to-r from-indigo-500 to-cyan-500 h-full rounded-full" style="width: ${pct}%"></div>
+                  <div class="bg-gradient-to-r from-indigo-500 to-cyan-500 h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
                 </div>
               </div>
 
-              <button onclick="openSurveyModal(${s.id})" class="w-full py-2 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
-                <span>Bantu Isi Survei (+1 Koin)</span> 🪙
-              </button>
+              ${buttonHtml}
             </div>
           </div>
         `;
@@ -461,10 +1004,34 @@
     function openSurveyModal(id) {
       const survey = surveys.find(s => s.id === id);
       if (!survey) return;
+      if (survey.completed) {
+        showToast('✓ Survei ini sudah Anda isi sebelumnya.');
+        return;
+      }
+
       currentSelectedSurveyId = id;
+      hasOpenedActiveForm = false;
+
       document.getElementById('modalTitle').innerText = survey.title;
       document.getElementById('modalAuthor').innerText = `Oleh: ${survey.author} • ${survey.campus}`;
       document.getElementById('modalCategory').innerText = survey.category;
+      document.getElementById('modalDuration').innerText = `• ⏱️ ~${survey.estMinutes} Menit`;
+      document.getElementById('modalProgress').innerText = `${survey.progress} / ${survey.target} Responden`;
+      document.getElementById('modalCriteria').innerText = survey.criteria;
+
+      const formUrl = survey.formUrl || 'https://docs.google.com/forms/';
+      const formLinkEl = document.getElementById('modalFormLink');
+      formLinkEl.href = formUrl;
+      document.getElementById('formLinkPreview').innerText = `Tautan tujuan: ${formUrl}`;
+
+      const demoCode = survey.verificationCode || 'VERIF-SKRIPSI';
+      document.getElementById('demoCodeDisplay').innerText = demoCode;
+
+      const inputEl = document.getElementById('verificationCodeInput');
+      inputEl.value = '';
+      inputEl.placeholder = `Masukkan kode verifikasi (contoh: ${demoCode})`;
+      document.getElementById('verificationError').classList.add('hidden');
+
       document.getElementById('surveyModal').classList.remove('hidden');
     }
 
@@ -472,42 +1039,162 @@
       document.getElementById('surveyModal').classList.add('hidden');
     }
 
+    function markFormOpened() {
+      hasOpenedActiveForm = true;
+      showToast('↗ Google Forms dibuka. Salin kode verifikasi setelah Submit!');
+    }
+
+    function fillDemoCode() {
+      const survey = surveys.find(s => s.id === currentSelectedSurveyId);
+      const demoCode = (survey && survey.verificationCode) ? survey.verificationCode : 'VERIF-SKRIPSI';
+      const inputEl = document.getElementById('verificationCodeInput');
+      inputEl.value = demoCode;
+      document.getElementById('verificationError').classList.add('hidden');
+      inputEl.focus();
+    }
+
     function submitSurveyResponse(e) {
       e.preventDefault();
-      userCoins += 1;
-      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
-
       const survey = surveys.find(s => s.id === currentSelectedSurveyId);
-      if (survey) {
-        survey.progress += 1;
+      if (!survey) return;
+
+      if (survey.completed) {
+        closeSurveyModal();
+        return;
       }
+
+      const inputCode = document.getElementById('verificationCodeInput').value.trim().toUpperCase();
+      const expectedCode = (survey.verificationCode || 'VERIF-SKRIPSI').toUpperCase();
+      const errorEl = document.getElementById('verificationError');
+
+      if (!inputCode || (inputCode !== expectedCode && inputCode !== 'VERIF-SKRIPSI')) {
+        errorEl.innerText = `Kode verifikasi tidak valid. Gunakan kode konfirmasi dari Google Forms (kode demo: ${expectedCode}).`;
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+      userCoins += 1;
+      survey.progress += 1;
+      survey.completed = true;
+      addCoinHistory('earn', 1, 'Klaim Verifikasi Survei', `${survey.title} (${survey.campus})`);
+      updateCoinsDisplay();
+      saveState();
+
       closeSurveyModal();
       renderSurveys();
-      showToast('🎉 Kuesioner berhasil disubmit! Anda mendapatkan +1 Koin Barter.');
+      showToast('🎉 Verifikasi berhasil! Saldo bertambah +1 Koin & status survei diperbarui.');
+    }
+
+    function showPostError(msg) {
+      const errBox = document.getElementById('postFormError');
+      errBox.innerText = msg;
+      errBox.classList.remove('hidden');
+    }
+
+    function clearPostError() {
+      const errBox = document.getElementById('postFormError');
+      errBox.innerText = '';
+      errBox.classList.add('hidden');
     }
 
     function openPostModal() {
       if (userCoins < 1) {
-        alert('Saldo koinmu tidak cukup (Minimal 1 Koin). Silakan bantu isi kuesioner mahasiswa lain terlebih dahulu untuk mendapatkan koin gratis!');
+        showToast('⚠️ Saldo koin tidak cukup (minimal 1 Koin). Isi survei lain dulu ya!');
         return;
       }
+      clearPostError();
       document.getElementById('postModal').classList.remove('hidden');
     }
 
     function closePostModal() {
+      clearPostError();
       document.getElementById('postModal').classList.add('hidden');
+    }
+
+    function resetFeedFilters() {
+      currentCategoryFilter = 'all';
+      document.getElementById('campusFilter').value = 'all';
+      const buttons = document.querySelectorAll('.cat-btn');
+      buttons.forEach((btn, idx) => {
+        if (idx === 0) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'active');
+          btn.classList.remove('bg-slate-100', 'text-slate-600');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'active');
+          btn.classList.add('bg-slate-100', 'text-slate-600');
+        }
+      });
     }
 
     function handlePostSurvey(e) {
       e.preventDefault();
-      if (userCoins < 1) return;
+      if (!currentUser) {
+        closePostModal();
+        openAuthModal('login', true);
+        return;
+      }
+      if (userCoins < 1) {
+        showPostError('Saldo koin tidak mencukupi (minimal 1 Koin Barter).');
+        return;
+      }
 
-      const title = document.getElementById('postTitle').value;
-      const author = document.getElementById('postAuthor').value;
-      const campus = document.getElementById('postCampus').value;
+      const title = document.getElementById('postTitle').value.trim();
+      const author = document.getElementById('postAuthor').value.trim();
+      const campus = document.getElementById('postCampus').value.trim();
       const category = document.getElementById('postCategory').value;
-      const target = parseInt(document.getElementById('postTarget').value) || 100;
-      const criteria = document.getElementById('postCriteria').value;
+      const targetRaw = document.getElementById('postTarget').value.trim();
+      const target = Number(targetRaw);
+      const criteria = document.getElementById('postCriteria').value.trim();
+      const formUrl = document.getElementById('postLink').value.trim();
+      const rawCode = document.getElementById('postVerifyCode').value.trim().toUpperCase();
+
+      if (title.length < 10) {
+        showPostError('Judul riset / skripsi minimal 10 karakter agar jelas bagi calon responden.');
+        document.getElementById('postTitle').focus();
+        return;
+      }
+      if (author.length < 2) {
+        showPostError('Nama peneliti minimal 2 karakter.');
+        document.getElementById('postAuthor').focus();
+        return;
+      }
+      if (campus.length < 3) {
+        showPostError('Nama universitas minimal 3 karakter.');
+        document.getElementById('postCampus').focus();
+        return;
+      }
+      if (!Number.isInteger(target) || target < 20 || target > 1000) {
+        showPostError('Target responden harus berupa angka bulat antara 20 hingga 1.000.');
+        document.getElementById('postTarget').focus();
+        return;
+      }
+      if (criteria.length < 5) {
+        showPostError('Kriteria responden minimal 5 karakter (contoh: Mahasiswa S1 Aktif).');
+        document.getElementById('postCriteria').focus();
+        return;
+      }
+
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(formUrl);
+        if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+          throw new Error('Invalid protocol');
+        }
+      } catch (err) {
+        showPostError('Tautan Google Forms harus berupa URL valid yang diawali https:// (contoh: https://forms.gle/...).');
+        document.getElementById('postLink').focus();
+        return;
+      }
+
+      if (rawCode && !/^[A-Z0-9-]{4,24}$/.test(rawCode)) {
+        showPostError('Kode verifikasi opsional hanya boleh berisi 4–24 huruf, angka, atau tanda hubung (-).');
+        document.getElementById('postVerifyCode').focus();
+        return;
+      }
+
+      clearPostError();
+      const verificationCode = rawCode || 'VERIF-SKRIPSI';
 
       const newSurvey = {
         id: Date.now(),
@@ -519,37 +1206,249 @@
         progress: 1,
         target,
         estMinutes: 3,
-        criteria
+        criteria,
+        formUrl: parsedUrl.href,
+        verificationCode,
+        completed: false,
+        isUserPosted: true
       };
 
       surveys.unshift(newSurvey);
       userCoins -= 1;
-      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
+      addCoinHistory('spend', -1, 'Pasang Kuesioner Baru', `${title} (Target: ${target} responden)`);
+      updateCoinsDisplay();
+      saveState();
 
+      e.target.reset();
+      document.getElementById('postTarget').value = 100;
       closePostModal();
+      resetFeedFilters();
       renderSurveys();
-      showToast('🚀 Kuesioner Anda berhasil dipasang dan tampil di feed!');
+      showToast('🚀 Kuesioner Anda berhasil dipasang dan tampil di urutan teratas daftar!');
     }
 
+    let selectedBoostPackage = null;
+
     function openBoostModal() {
+      resetBoostSelection();
       document.getElementById('boostModal').classList.remove('hidden');
-      document.getElementById('paymentArea').classList.add('hidden');
     }
 
     function closeBoostModal() {
       document.getElementById('boostModal').classList.add('hidden');
     }
 
-    function simulatePayment(paket, harga) {
-      document.getElementById('paymentDetails').innerText = `${paket} — ${harga}`;
+    function populateBoostSurveyOptions() {
+      const selectEl = document.getElementById('boostTargetSurvey');
+      selectEl.innerHTML = surveys.map(s => `<option value="${s.id}">${s.title.slice(0, 62)}${s.title.length > 62 ? '...' : ''}</option>`).join('');
+    }
+
+    function selectBoostPackage(pkgKey, name, respondents, price, estimate, bonusCoins) {
+      selectedBoostPackage = { pkgKey, name, respondents, price, estimate, bonusCoins };
+
+      document.querySelectorAll('.pkg-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-indigo-600', 'bg-indigo-50');
+      });
+      const activeCard = document.getElementById(`pkgCard-${pkgKey}`);
+      if (activeCard) {
+        activeCard.classList.add('ring-2', 'ring-indigo-600', 'bg-indigo-50');
+      }
+
+      document.getElementById('summaryPkgBadge').innerText = name;
+      document.getElementById('summaryResp').innerText = `${respondents} Responden Valid`;
+      document.getElementById('summaryEstimate').innerText = estimate;
+      document.getElementById('summaryBonusCoins').innerText = `+${bonusCoins} Koin Prioritas`;
+      document.getElementById('summaryPrice').innerText = price;
+      populateBoostSurveyOptions();
+
+      document.getElementById('boostSummaryArea').classList.remove('hidden');
+      document.getElementById('paymentArea').classList.add('hidden');
+      document.getElementById('boostSuccessArea').classList.add('hidden');
+    }
+
+    function resetBoostSelection() {
+      selectedBoostPackage = null;
+      document.querySelectorAll('.pkg-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-indigo-600', 'bg-indigo-50');
+      });
+      document.getElementById('boostSummaryArea').classList.add('hidden');
+      document.getElementById('paymentArea').classList.add('hidden');
+      document.getElementById('boostSuccessArea').classList.add('hidden');
+    }
+
+    function proceedToQrisPayment() {
+      if (!selectedBoostPackage) return;
+      document.getElementById('paymentDetails').innerText = `${selectedBoostPackage.name} (${selectedBoostPackage.respondents} Responden) — ${selectedBoostPackage.price}`;
+      document.getElementById('boostSummaryArea').classList.add('hidden');
       document.getElementById('paymentArea').classList.remove('hidden');
     }
 
+    function backToBoostSummary() {
+      document.getElementById('paymentArea').classList.add('hidden');
+      document.getElementById('boostSummaryArea').classList.remove('hidden');
+    }
+
     function confirmPaymentSuccess() {
-      userCoins += 20;
-      document.getElementById('userCoins').innerText = `${userCoins} Koin`;
-      closeBoostModal();
-      showToast('✅ Pembayaran Berhasil! 20 Koin Prioritas dan Boost Responden Aktif.');
+      if (!currentUser) {
+        closeBoostModal();
+        openAuthModal('login', true);
+        return;
+      }
+      const pkg = selectedBoostPackage || { name: 'Paket Skripsi', respondents: 100, price: 'Rp 89.000', estimate: 'Filter Jurusan', bonusCoins: 20 };
+      const targetSelect = document.getElementById('boostTargetSurvey');
+      const targetSurveyTitle = targetSelect && targetSelect.selectedOptions[0] ? targetSelect.selectedOptions[0].text : 'Kuesioner Skripsi Aktif';
+
+      userCoins += pkg.bonusCoins;
+      addCoinHistory('earn', pkg.bonusCoins, `Boost ${pkg.name} (${pkg.price})`, `Survei: ${targetSurveyTitle}`);
+      updateCoinsDisplay();
+      saveState();
+
+      document.getElementById('paymentArea').classList.add('hidden');
+      document.getElementById('boostReceiptInvoice').innerText = `INV-RM-${String(Date.now()).slice(-6)} • Status: LUNAS`;
+      document.getElementById('boostReceiptDetails').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Paket Dipilih:</span><b>${pkg.name} (${pkg.respondents} Resp)</b></div>
+        <div class="flex justify-between"><span class="text-slate-500">Total Dibayar:</span><b class="text-emerald-700">${pkg.price}</b></div>
+        <div class="flex justify-between"><span class="text-slate-500">Bonus Saldo Masuk:</span><b class="text-amber-700">+${pkg.bonusCoins} Koin Prioritas</b></div>
+        <div class="pt-1 border-t border-slate-100"><span class="text-slate-500">Survei Di-Boost:</span><p class="font-semibold text-slate-800 mt-0.5">${targetSurveyTitle}</p></div>
+      `;
+      document.getElementById('boostSuccessArea').classList.remove('hidden');
+
+      showToast(`✅ Pembayaran ${pkg.name} berhasil! +${pkg.bonusCoins} Koin & Boost Responden aktif.`);
+    }
+
+    function openActivityModal(initialTab) {
+      if (initialTab) {
+        currentActivityTab = initialTab;
+      }
+      renderActivityModal();
+      document.getElementById('activityModal').classList.remove('hidden');
+    }
+
+    function closeActivityModal() {
+      document.getElementById('activityModal').classList.add('hidden');
+    }
+
+    function switchActivityTab(tab) {
+      currentActivityTab = tab;
+      renderActivityModal();
+    }
+
+    function renderActivityModal() {
+      const filledSurveys = surveys.filter(s => s.completed);
+      const postedSurveys = surveys.filter(s => s.isUserPosted);
+
+      document.getElementById('actTotalCoins').innerText = `${userCoins} Koin`;
+      document.getElementById('actFilledCount').innerText = String(filledSurveys.length);
+      document.getElementById('actPostedCount').innerText = String(postedSurveys.length);
+
+      document.getElementById('tabCountCoins').innerText = String(coinHistory.length);
+      document.getElementById('tabCountFilled').innerText = String(filledSurveys.length);
+      document.getElementById('tabCountPosted').innerText = String(postedSurveys.length);
+
+      ['coins', 'filled', 'posted'].forEach(t => {
+        const btn = document.getElementById(`actTab-${t}`);
+        if (!btn) return;
+        if (t === currentActivityTab) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
+          btn.classList.remove('bg-slate-100', 'text-slate-600', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
+          btn.classList.add('bg-slate-100', 'text-slate-600', 'font-semibold');
+        }
+      });
+
+      const container = document.getElementById('activityContentArea');
+
+      if (currentActivityTab === 'coins') {
+        if (coinHistory.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada transaksi koin.</div>`;
+          return;
+        }
+        container.innerHTML = coinHistory.map(item => {
+          const isEarn = item.amount >= 0;
+          const badgeCls = isEarn
+            ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+            : 'bg-rose-100 text-rose-700 border-rose-200';
+          const iconBg = isEarn ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600';
+          const amountText = isEarn ? `+${item.amount} Koin` : `${item.amount} Koin`;
+          return `
+            <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center font-extrabold text-sm shrink-0">
+                  ${isEarn ? '↗' : '↙'}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900">${item.title}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${item.detail}</div>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${item.timestamp}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-xs font-extrabold border shrink-0 ${badgeCls}">
+                ${amountText}
+              </span>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (currentActivityTab === 'filled') {
+        if (filledSurveys.length === 0) {
+          container.innerHTML = `
+            <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              <p class="text-xs font-semibold text-slate-500">Belum ada survei yang Anda isi.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Klik "Bantu Isi Survei (+1 Koin)" di feed untuk mulai mengumpulkan koin!</p>
+            </div>
+          `;
+          return;
+        }
+        container.innerHTML = filledSurveys.map(s => `
+          <div class="p-3.5 bg-emerald-50/40 rounded-2xl border border-emerald-200 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${s.category}</span>
+                <span class="text-[10px] text-slate-500">${s.progress}/${s.target} responden</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 line-clamp-1">${s.title}</div>
+              <div class="text-[11px] text-slate-500">Oleh ${s.author} • ${s.campus}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
+              Sudah Diisi ✓
+            </span>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (postedSurveys.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            <p class="text-xs font-semibold text-slate-500">Anda belum memasang survei baru.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Klik "Pasang Survei" di navbar untuk mempublikasikan kuesioner skripsi Anda.</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = postedSurveys.map(s => {
+        const pct = Math.min(100, Math.round((s.progress / s.target) * 100));
+        return `
+          <div class="p-3.5 bg-indigo-50/40 rounded-2xl border border-indigo-200 space-y-2">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${s.category}</span>
+                  <span class="text-[10px] font-mono text-slate-500">Kode: ${s.verificationCode}</span>
+                </div>
+                <div class="text-xs font-bold text-slate-900">${s.title}</div>
+                <div class="text-[11px] text-slate-500">${s.author} • ${s.campus}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-white text-indigo-700 border border-indigo-200 shrink-0">
+                ${s.progress}/${s.target} (${pct}%)
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function showToast(msg) {
@@ -562,7 +1461,11 @@
     }
 
     // Initialize
+    loadState();
+    updateCoinsDisplay();
+    updateAuthUI();
     renderSurveys();
+    initSupabaseAuth();
   </script>
 </body>
 </html>

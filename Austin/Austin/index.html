@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RadarKuliah — Satu Platform untuk 10 Masalah Mahasiswa</title>
+<meta name="claude:search" content="Website interaktif untuk mahasiswa yang memetakan sepuluh masalah kuliah dalam grafik radar, lalu menyediakan sepuluh alat: check-in suasana hati, pelacak skripsi, anggaran dan kalkulator pinjaman, peta kemampuan kerja, pencatat kontribusi kelompok, pelacak makan, rencana bersosialisasi, kalkulator waktu, pembagi tagihan kos, dan penyusun sitasi APA. Tampilan gelap dengan aksen sian. Mirip dasbor kesejahteraan mahasiswa atau student toolkit.">
+<meta name="description" content="RadarKuliah: cek kondisi 10 area kehidupan mahasiswa, lalu kelola dengan 10 alat interaktif. Proyek Kelompok 5 AI (Austin).">
+<style>
+:root{
+  --bg:#0a0e1a; --panel:#111827; --panel2:#0f172a; --line:#1f2937; --line2:#273244;
+  --text:#e5e7eb; --muted:#94a3b8; --muted2:#64748b;
+  --accent:#06b6d4; --accent-2:#22d3ee; --accent-soft:rgba(6,182,212,.14);
+  --ok:#10b981; --ok-soft:rgba(16,185,129,.14);
+  --warn:#f59e0b; --warn-soft:rgba(245,158,11,.14);
+  --bad:#ef4444; --bad-soft:rgba(239,68,68,.14);
+  --radius:16px; --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--text);min-height:100vh;
+  background:radial-gradient(900px 500px at 10% -10%,var(--accent-soft),transparent 60%),radial-gradient(700px 400px at 100% 0%,rgba(139,92,246,.07),transparent 60%),var(--bg)}
+a{color:var(--accent-2)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(10,14,26,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.brand .lg{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#8b5cf6);color:#fff;font-size:16px}
+.brand small{display:block;font-weight:500;color:var(--muted2);font-size:11px}
+.topnav{display:flex;gap:6px}
+.topnav button{background:none;border:1px solid transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer}
+.topnav button.on{color:#fff;background:var(--accent-soft);border-color:rgba(34,211,238,.35)}
+@media(max-width:640px){.brand small{display:none}.topnav button{padding:7px 8px;font-size:12.5px}}
+
+.hero{padding:42px 0 10px;text-align:center}
+.hero .pill{display:inline-block;font-size:12px;font-weight:700;color:var(--accent-2);background:var(--accent-soft);border:1px solid rgba(34,211,238,.3);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+.hero h1{font-size:clamp(28px,4.8vw,42px);line-height:1.12;letter-spacing:-.03em;margin:0 0 12px}
+.hero h1 .g{background:linear-gradient(90deg,var(--accent-2),#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:66ch;margin:0 auto;color:var(--muted);line-height:1.65}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+h2{font-size:22px;letter-spacing:-.02em;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.6}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+section.view{display:none;padding:26px 0 60px}
+section.view.on{display:block}
+
+label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 5px;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(34,211,238,.35);border-color:var(--accent)}
+input[type=range]{padding:0;accent-color:var(--accent)}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.row>div{flex:1;min-width:120px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:10px;color:#fff;background:linear-gradient(135deg,var(--accent),#0891b2)}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border:1px solid var(--line2);color:var(--muted)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.del{background:transparent;color:var(--muted2);border:1px solid var(--line2);padding:4px 8px;font-size:12px}
+
+/* Diagnostic */
+.q{padding:12px 0;border-bottom:1px dashed var(--line2)}
+.q:last-child{border-bottom:0}
+.q .t{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.q .t span.v{color:var(--accent-2);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+.q .h{font-size:12.5px;color:var(--muted2);margin:2px 0 6px}
+canvas#radar{width:100%;max-width:440px;display:block;margin:0 auto}
+.prio{list-style:none;padding:0;margin:0}
+.prio li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tag.b{background:var(--bad-soft);color:#fca5a5}.tag.w{background:var(--warn-soft);color:#fcd34d}.tag.o{background:var(--ok-soft);color:#6ee7b7}
+.note{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6}
+.note.info{background:var(--accent-soft);border:1px solid rgba(34,211,238,.3)}
+.note.warn{background:var(--warn-soft);border:1px solid rgba(245,158,11,.35)}
+.note.bad{background:var(--bad-soft);border:1px solid rgba(239,68,68,.35)}
+
+/* Module tabs */
+.mtabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.mtabs button{background:var(--panel);border:1px solid var(--line2);color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer}
+.mtabs button.on{background:var(--accent-soft);color:#fff;border-color:var(--accent)}
+.mtabs button .n{color:var(--accent-2);font-weight:800;margin-right:4px}
+.mod{display:none}.mod.on{display:block}
+.mhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.mhead .ic{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:grid;place-items:center;font-size:22px;flex:none}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{text-align:left;color:var(--muted2);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:7px 6px;border-bottom:1px solid var(--line2)}
+table.t td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.bar{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#8b5cf6);border-radius:99px;transition:width .3s}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .v{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.kpi .k{font-size:11.5px;color:var(--muted2);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.list-empty{color:var(--muted2);font-size:13px;padding:8px 0}
+.chk{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.chk:last-child{border-bottom:0}
+.moods{display:flex;gap:8px;flex-wrap:wrap}
+.moods button{font-size:26px;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:8px 12px;cursor:pointer}
+.moods button.on{border-color:var(--accent);background:var(--accent-soft)}
+.breath{width:150px;height:150px;border-radius:50%;margin:10px auto;display:grid;place-items:center;font-weight:800;background:radial-gradient(circle,var(--accent-soft),transparent 70%);border:2px solid var(--accent);transition:transform 4s ease-in-out}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quad{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:120px}
+.quad h4{margin:0 0 6px;font-size:13px}
+.quad ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+.out{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:12px;font-size:14px;line-height:1.6;white-space:pre-wrap;min-height:46px}
+.days{display:grid;grid-template-columns:120px repeat(7,1fr);gap:4px;font-size:12px;align-items:center}
+.days .hd{color:var(--muted2);text-align:center;font-weight:700}
+.days label.c{margin:0;text-align:center;text-transform:none}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted2);font-size:12.5px;line-height:1.7}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="lg">◎</span><div>RadarKuliah<small>Kelompok 5 · Proyek AI · Austin</small></div></div>
+    <nav class="topnav">
+      <button data-view="cek" class="on">Cek Kondisi</button>
+      <button data-view="alat">10 Alat</button>
+      <button data-view="tentang">Tentang</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= CEK KONDISI ================= -->
+<section class="view on" id="v-cek">
+  <div class="wrap">
+    <div class="hero">
+      <span class="pill">1 platform · 10 masalah mahasiswa</span>
+      <h1>Petakan dulu, <span class="g">baru selesaikan.</span></h1>
+      <p>Setiap mahasiswa menghadapi masalah yang berbeda. RadarKuliah membantu Anda menilai sepuluh area kehidupan kuliah, melihat area mana yang paling mendesak, lalu langsung mengelolanya dengan alat yang sesuai. Semua data tersimpan di perangkat Anda sendiri.</p>
+    </div>
+    <div class="grid2" style="margin-top:26px">
+      <div class="card">
+        <h3>Seberapa berat masalah ini bagi Anda saat ini?</h3>
+        <p class="sub small">Geser 0 (tidak terasa) sampai 10 (sangat mengganggu).</p>
+        <div id="qs"></div>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Radar Kondisi Anda</h3>
+          <canvas id="radar" width="880" height="760" aria-label="Grafik radar sepuluh area"></canvas>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>Urutan prioritas</h3>
+          <ul class="prio" id="prio"></ul>
+          <div class="note info small" style="margin-top:12px">Hasil ini adalah bahan pertimbangan, bukan diagnosis. Anda sendiri yang paling tahu kondisi Anda. Coba tanyakan: apakah urutan ini sesuai dengan yang Anda rasakan, dan apa alasannya?</div>
+          <div id="mhAlert"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 10 ALAT ================= -->
+<section class="view" id="v-alat">
+  <div class="wrap">
+    <h2>10 Alat Interaktif</h2>
+    <p class="sub">Satu alat untuk setiap masalah. Pilih area yang ingin Anda kelola.</p>
+    <div class="mtabs" id="mtabs"></div>
+
+    <!-- 1 Kesehatan mental -->
+    <div class="mod" id="m1">
+      <div class="mhead"><div class="ic">🧠</div><div><h2>Kesehatan Mental &amp; Stres Akademik</h2><p class="sub">Catat suasana hati setiap hari dan latih napas teratur saat merasa tertekan.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Check-in hari ini</h3>
+          <div class="moods" id="moods"></div>
+          <div style="margin-top:12px"><label>Apa yang paling membebani hari ini? (opsional)</label><textarea id="moodNote" rows="2" placeholder="Tulis singkat saja"></textarea></div>
+          <div style="margin-top:10px"><button class="btn" id="moodSave">Simpan check-in</button></div>
+          <div id="moodHelp" style="margin-top:12px"></div>
+          <h3 style="margin-top:18px">Riwayat 14 hari</h3>
+          <div id="moodHist"></div>
+        </div>
+        <div class="card">
+          <h3>Latihan napas 4–4–4</h3>
+          <p class="sub small">Tarik napas 4 detik, tahan 4 detik, buang 4 detik. Ulangi beberapa siklus.</p>
+          <div class="breath" id="breath">Mulai</div>
+          <div style="text-align:center"><button class="btn" id="breathBtn">Mulai latihan</button></div>
+          <div class="note info small" style="margin-top:16px"><b>Butuh teman bicara?</b> Layanan Healing119 dari Kementerian Kesehatan dapat dihubungi gratis di <b>119 ekstensi 8</b> atau melalui <a href="https://www.healing119.id" target="_blank" rel="noopener">healing119.id</a>. Layanan konseling kampus juga bisa menjadi pilihan pertama.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 Skripsi -->
+    <div class="mod" id="m2">
+      <div class="mhead"><div class="ic">📘</div><div><h2>Bimbingan Skripsi Macet</h2><p class="sub">Pecah skripsi menjadi tonggak kecil, catat setiap bimbingan, dan siapkan pesan ke dosen pembimbing.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Tonggak skripsi</h3>
+          <div class="bar" style="margin:6px 0 4px"><i id="thBar" style="width:0"></i></div>
+          <div class="small muted" id="thPct">0% selesai</div>
+          <div id="thList" style="margin-top:10px"></div>
+        </div>
+        <div class="card">
+          <h3>Log bimbingan</h3>
+          <div class="row"><div><label>Tanggal</label><input type="date" id="bgDate"></div><div><label>Bab</label><input id="bgBab" placeholder="mis. Bab II"></div></div>
+          <div style="margin-bottom:10px"><label>Masukan dosen</label><textarea id="bgNote" rows="2"></textarea></div>
+          <div style="margin-bottom:10px"><label>Tindak lanjut &amp; tenggat</label><input id="bgTodo" placeholder="mis. Revisi kerangka pemikiran, 3 hari"></div>
+          <button class="btn" id="bgAdd">Tambah catatan</button>
+          <div id="bgList" style="margin-top:12px"></div>
+          <div class="small muted" id="bgGap" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Penyusun pesan ke dosen pembimbing</h3>
+        <div class="row">
+          <div><label>Nama dosen</label><input id="dsNama" placeholder="mis. Dr. Sari"></div>
+          <div><label>Keperluan</label><select id="dsPerlu"><option value="jadwal">Meminta jadwal bimbingan</option><option value="kirim">Mengirim revisi</option><option value="tanya">Bertanya hal spesifik</option></select></div>
+          <div><label>Bab / topik</label><input id="dsBab" placeholder="mis. Bab III metode"></div>
+        </div>
+        <div class="out" id="dsOut"></div>
+        <div style="margin-top:8px"><button class="btn ghost sm" data-copy="dsOut">Salin pesan</button></div>
+      </div>
+    </div>
+
+    <!-- 3 Finansial -->
+    <div class="mod" id="m3">
+      <div class="mhead"><div class="ic">💸</div><div><h2>Krisis Finansial &amp; Pinjaman Online</h2><p class="sub">Susun anggaran bulanan dan hitung biaya sebenarnya sebelum meminjam.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Anggaran bulanan</h3>
+          <div class="row"><div><label>Uang masuk per bulan (Rp)</label><input type="number" id="fiIn" value="2000000" min="0" step="50000"></div></div>
+          <table class="t" id="fiTbl"><thead><tr><th>Pos pengeluaran</th><th style="width:140px">Rp / bulan</th></tr></thead><tbody></tbody></table>
+          <div class="grid3" style="margin-top:12px">
+            <div class="kpi"><div class="k">Pengeluaran</div><div class="v" id="fiOut">-</div></div>
+            <div class="kpi"><div class="k">Sisa</div><div class="v" id="fiLeft">-</div></div>
+            <div class="kpi"><div class="k">Per hari</div><div class="v" id="fiDay">-</div></div>
+          </div>
+          <div id="fiNote" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <h3>Kalkulator biaya pinjaman</h3>
+          <div class="row"><div><label>Pokok pinjaman (Rp)</label><input type="number" id="lnP" value="1000000" min="0" step="50000"></div><div><label>Tenor (hari)</label><input type="number" id="lnD" value="30" min="1"></div></div>
+          <div class="row"><div><label>Bunga per hari (%)</label><input type="number" id="lnR" value="0.3" min="0" step="0.01"></div><div><label>Biaya admin (Rp)</label><input type="number" id="lnA" value="50000" min="0" step="5000"></div></div>
+          <div class="grid3">
+            <div class="kpi"><div class="k">Total bayar</div><div class="v" id="lnTot">-</div></div>
+            <div class="kpi"><div class="k">Biaya pinjam</div><div class="v" id="lnCost">-</div></div>
+            <div class="kpi"><div class="k">Setara / tahun</div><div class="v" id="lnYr">-</div></div>
+          </div>
+          <div class="out small" id="lnSteps" style="margin-top:12px"></div>
+          <div class="note warn small" style="margin-top:12px">Sebelum meminjam, pastikan penyelenggara terdaftar dan berizin di situs resmi <a href="https://www.ojk.go.id" target="_blank" rel="noopener">OJK</a>. Bandingkan cicilan dengan angka "Sisa" pada anggaran Anda: jika cicilan melebihi sisa, pinjaman itu akan menambah masalah.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Skill -->
+    <div class="mod" id="m4">
+      <div class="mhead"><div class="ic">🎯</div><div><h2>Skill Mismatch &amp; Kesiapan Kerja</h2><p class="sub">Pilih bidang kerja yang dituju, nilai kemampuan Anda, lalu lihat kesenjangannya.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="row"><div><label>Bidang kerja tujuan</label><select id="skRole"></select></div></div>
+          <p class="small muted">Nilai kemampuan Anda saat ini: 0 = belum bisa, 4 = mahir dan punya bukti (proyek/sertifikat).</p>
+          <div id="skList"></div>
+        </div>
+        <div class="card">
+          <h3>Kesiapan</h3>
+          <div class="bar" style="margin:6px 0 4px"><i id="skBar" style="width:0"></i></div>
+          <div class="small muted" id="skPct"></div>
+          <h3 style="margin-top:16px">Tiga prioritas belajar</h3>
+          <div id="skGap"></div>
+          <div class="note info small" style="margin-top:14px">Daftar kemampuan ini adalah titik awal, bukan standar resmi. Bandingkan dengan lowongan nyata di bidang tujuan Anda dan sesuaikan.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 Free rider -->
+    <div class="mod" id="m5">
+      <div class="mhead"><div class="ic">🤝</div><div><h2>Free Rider Tugas Kelompok</h2><p class="sub">Catat pembagian tugas dan bobotnya, lalu lihat kontribusi setiap anggota secara terbuka.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Anggota</h3>
+          <div class="row"><div><input id="grName" placeholder="Nama anggota"></div><button class="btn" id="grAdd">Tambah</button></div>
+          <div id="grMembers" class="small muted"></div>
+          <h3 style="margin-top:16px">Tugas</h3>
+          <div class="row">
+            <div style="flex:2"><input id="tkName" placeholder="Nama tugas"></div>
+            <div><select id="tkWho"></select></div>
+            <div style="max-width:110px"><select id="tkW"><option value="1">Ringan</option><option value="2" selected>Sedang</option><option value="3">Berat</option></select></div>
+            <button class="btn" id="tkAdd">Tambah</button>
+          </div>
+          <table class="t"><thead><tr><th>Tugas</th><th>PJ</th><th>Bobot</th><th>Selesai</th><th></th></tr></thead><tbody id="tkBody"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Kontribusi (tugas selesai × bobot)</h3>
+          <div id="grChart"></div>
+          <div id="grNote" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 Makan -->
+    <div class="mod" id="m6">
+      <div class="mhead"><div class="ic">🍱</div><div><h2>Pola Makan &amp; Risiko Maag</h2><p class="sub">Pantau keteraturan jam makan selama seminggu. Fokusnya keteraturan, bukan menghitung kalori.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Pelacak makan 7 hari</h3>
+          <div class="days" id="mealGrid"></div>
+          <div class="grid3" style="margin-top:14px">
+            <div class="kpi"><div class="k">Makan tercatat</div><div class="v" id="mealCnt">-</div></div>
+            <div class="kpi"><div class="k">Sarapan</div><div class="v" id="mealBf">-</div></div>
+            <div class="kpi"><div class="k">Keteraturan</div><div class="v" id="mealPct">-</div></div>
+          </div>
+          <div style="margin-top:10px"><button class="btn ghost sm" id="mealReset">Mulai minggu baru</button></div>
+        </div>
+        <div class="card">
+          <h3>Pengingat jam makan</h3>
+          <div class="row"><div><label>Sarapan</label><input type="time" id="t1" value="07:00"></div><div><label>Siang</label><input type="time" id="t2" value="12:30"></div><div><label>Malam</label><input type="time" id="t3" value="18:30"></div></div>
+          <div class="out small" id="mealNext"></div>
+          <div class="note info small" style="margin-top:12px">Makan pada jam yang teratur dan tidak membiarkan perut kosong terlalu lama membantu menjaga lambung. Jika nyeri ulu hati sering kambuh, periksakan diri ke klinik kampus atau puskesmas.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 Loneliness -->
+    <div class="mod" id="m7">
+      <div class="mhead"><div class="ic">🫂</div><div><h2>Kesepian Mahasiswa Rantau</h2><p class="sub">Susun rencana kecil untuk terhubung dengan orang lain setiap minggu.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Rencana terhubung minggu ini</h3>
+          <div class="row"><div style="flex:2"><input id="cnText" placeholder="mis. Makan siang bareng teman sekelas"></div><button class="btn" id="cnAdd">Tambah</button></div>
+          <div id="cnList"></div>
+          <div class="bar" style="margin-top:12px"><i id="cnBar" style="width:0"></i></div>
+          <div class="small muted" id="cnPct" style="margin-top:4px"></div>
+        </div>
+        <div class="card">
+          <h3>Butuh ide?</h3>
+          <p class="sub small">Klik untuk menambahkan ide ke rencana Anda.</p>
+          <div id="cnIdeas"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 Waktu -->
+    <div class="mod" id="m8">
+      <div class="mhead"><div class="ic">⏳</div><div><h2>Manajemen Waktu &amp; Overcommitment</h2><p class="sub">Bandingkan jam yang Anda janjikan dengan jam yang benar-benar tersedia, lalu urutkan tugas.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Kapasitas jam per minggu</h3>
+          <div class="row"><div><label>Tidur / malam (jam)</label><input type="number" id="hSleep" value="7" min="0" max="12" step="0.5"></div><div><label>Kebutuhan dasar / hari (jam)</label><input type="number" id="hBasic" value="3" min="0" max="10" step="0.5"></div></div>
+          <table class="t"><thead><tr><th>Komitmen</th><th style="width:110px">Jam/minggu</th><th></th></tr></thead><tbody id="cmBody"></tbody></table>
+          <div class="row" style="margin-top:8px"><div style="flex:2"><input id="cmName" placeholder="mis. Organisasi BEM"></div><div><input type="number" id="cmH" placeholder="Jam" min="0"></div><button class="btn" id="cmAdd">Tambah</button></div>
+          <div class="grid3"><div class="kpi"><div class="k">Tersedia</div><div class="v" id="cmAv">-</div></div><div class="kpi"><div class="k">Dijanjikan</div><div class="v" id="cmUs">-</div></div><div class="kpi"><div class="k">Sisa</div><div class="v" id="cmLf">-</div></div></div>
+          <div id="cmNote" style="margin-top:12px"></div>
+        </div>
+        <div class="card">
+          <h3>Matriks prioritas</h3>
+          <div class="row"><div style="flex:2"><input id="ezText" placeholder="Tugas"></div>
+            <div><label class="chk" style="border:0;padding:0;text-transform:none;font-weight:600"><input type="checkbox" id="ezU"> Mendesak</label></div>
+            <div><label class="chk" style="border:0;padding:0;text-transform:none;font-weight:600"><input type="checkbox" id="ezI"> Penting</label></div>
+            <button class="btn" id="ezAdd">Tambah</button></div>
+          <div class="matrix">
+            <div class="quad"><h4>🔥 Kerjakan sekarang</h4><ul id="q1"></ul></div>
+            <div class="quad"><h4>📅 Jadwalkan</h4><ul id="q2"></ul></div>
+            <div class="quad"><h4>🤲 Delegasikan / singkat</h4><ul id="q3"></ul></div>
+            <div class="quad"><h4>🗑️ Tinggalkan</h4><ul id="q4"></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 Kos -->
+    <div class="mod" id="m9">
+      <div class="mhead"><div class="ic">🏠</div><div><h2>Kos &amp; Konflik Tagihan</h2><p class="sub">Bagi tagihan bersama secara adil dan periksa kos sebelum membayar.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Pembagi tagihan bersama</h3>
+          <div class="row"><div><label>Listrik (Rp)</label><input type="number" id="blL" value="300000" min="0"></div><div><label>Air (Rp)</label><input type="number" id="blA" value="90000" min="0"></div><div><label>Wi-Fi (Rp)</label><input type="number" id="blW" value="200000" min="0"></div></div>
+          <div class="row"><div><label>Cara membagi</label><select id="blMode"><option value="rata">Rata</option><option value="hari">Sesuai hari tinggal</option></select></div><div><label>Hari dalam bulan</label><input type="number" id="blDays" value="30" min="1" max="31"></div></div>
+          <table class="t"><thead><tr><th>Penghuni</th><th style="width:110px">Hari tinggal</th><th>Bagian</th><th></th></tr></thead><tbody id="blBody"></tbody></table>
+          <div class="row" style="margin-top:8px"><div style="flex:2"><input id="blName" placeholder="Nama penghuni"></div><button class="btn" id="blAdd">Tambah</button></div>
+          <div class="out small" id="blOut"></div>
+          <div style="margin-top:8px"><button class="btn ghost sm" data-copy="blOut">Salin rincian</button></div>
+        </div>
+        <div class="card">
+          <h3>Cek kos sebelum membayar</h3>
+          <div id="ksList"></div>
+          <div id="ksNote" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 Sitasi -->
+    <div class="mod" id="m10">
+      <div class="mhead"><div class="ic">📚</div><div><h2>Literasi Sitasi Ilmiah</h2><p class="sub">Susun daftar pustaka gaya APA edisi ke-7 dan sitasi di dalam teks.</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="row"><div><label>Jenis sumber</label><select id="ctType"><option value="jurnal">Artikel jurnal</option><option value="buku">Buku</option><option value="web">Halaman web</option></select></div></div>
+          <div style="margin-bottom:10px"><label>Penulis (pisahkan dengan titik koma, format: Nama Belakang, Inisial)</label><input id="ctAu" placeholder="Zeithaml, V. A.; Berry, L. L."></div>
+          <div class="row"><div><label>Tahun</label><input id="ctYr" placeholder="2024"></div><div style="flex:3"><label>Judul</label><input id="ctTi"></div></div>
+          <div class="row f-jurnal"><div style="flex:2"><label>Nama jurnal</label><input id="ctJ"></div><div><label>Volume</label><input id="ctV"></div><div><label>Nomor</label><input id="ctN"></div><div><label>Halaman</label><input id="ctP" placeholder="12–40"></div></div>
+          <div class="row f-buku hidden"><div><label>Edisi</label><input id="ctEd" placeholder="8"></div><div style="flex:2"><label>Penerbit</label><input id="ctPub"></div></div>
+          <div class="row f-web hidden"><div style="flex:2"><label>Nama situs</label><input id="ctSite"></div></div>
+          <div><label>DOI atau URL</label><input id="ctDoi" placeholder="https://doi.org/..."></div>
+        </div>
+        <div class="card">
+          <h3>Daftar pustaka</h3>
+          <div class="out" id="ctOut"></div>
+          <div style="margin:8px 0 14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-copy="ctOut">Salin</button><button class="btn sm" id="ctSave">Simpan ke daftar</button></div>
+          <h3>Sitasi dalam teks</h3>
+          <div class="out" id="ctIn"></div>
+          <h3 style="margin-top:14px">Daftar tersimpan (urut abjad)</h3>
+          <div id="ctList" class="small"></div>
+          <div class="note info small" style="margin-top:12px">Sitasi mencantumkan sumber, tetapi tidak menggantikan parafrase. Tulis ulang gagasan dengan kalimat dan struktur Anda sendiri, lalu cantumkan sumbernya.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TENTANG ================= -->
+<section class="view" id="v-tentang">
+  <div class="wrap">
+    <h2>Tentang RadarKuliah</h2>
+    <p class="sub">Proyek Austin untuk tugas Kelompok 5 AI: satu platform terpadu untuk sepuluh masalah mahasiswa yang dipetakan dalam riset kelompok.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Masalah dan alat</h3>
+        <table class="t" id="mapTbl"><thead><tr><th>#</th><th>Masalah</th><th>Alat di RadarKuliah</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Mengapa satu platform?</h3>
+        <p class="muted" style="line-height:1.7;font-size:14px">Sepuluh masalah mahasiswa saling terkait. Uang yang menipis membuat jam makan berantakan, tugas kelompok yang timpang menambah beban waktu, dan beban yang menumpuk menekan kesehatan mental. Karena itu RadarKuliah dimulai dari pemetaan kondisi secara menyeluruh, lalu mengarahkan pengguna ke alat yang paling relevan, bukan menawarkan sepuluh aplikasi terpisah.</p>
+        <h3 style="margin-top:16px">Privasi</h3>
+        <p class="muted" style="line-height:1.7;font-size:14px">Tidak ada akun, server, atau pengiriman data. Semua isian disimpan di penyimpanan lokal browser dan dapat dihapus kapan saja.</p>
+        <button class="btn ghost" id="wipe">Hapus semua data saya</button>
+        <h3 style="margin-top:16px">Rujukan riset</h3>
+        <p class="muted small" style="line-height:1.7">Pemetaan sepuluh masalah mengikuti laporan riset tim di repositori Kelompok 5 AI (folder Davina, kayla, dan naila).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">RadarKuliah · Proyek Austin, Kelompok 5 AI · Prototipe edukatif. Alat di dalamnya membantu Anda berpikir dan mengatur, bukan pengganti nasihat profesional.</div></footer>
+
+<script>
+(function(){
+// ---------- Penyimpanan ----------
+const KEY='radarkuliah_v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){S={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+Math.round(n||0).toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+
+// ---------- Data 10 masalah ----------
+const P=[
+ {n:1,k:'Kesehatan mental',ic:'🧠',q:'Stres, cemas, atau lelah secara emosional karena kuliah',tool:'Check-in suasana hati & latihan napas'},
+ {n:2,k:'Skripsi macet',ic:'📘',q:'Skripsi/tugas akhir tidak bergerak atau bimbingan tersendat',tool:'Tonggak skripsi, log bimbingan, penyusun pesan dosen'},
+ {n:3,k:'Finansial & pinjol',ic:'💸',q:'Uang bulanan kurang atau tergoda/terjerat pinjaman',tool:'Anggaran bulanan & kalkulator biaya pinjaman'},
+ {n:4,k:'Skill mismatch',ic:'🎯',q:'Merasa belum siap kerja atau kemampuan tidak sesuai kebutuhan',tool:'Peta kesenjangan kemampuan per bidang kerja'},
+ {n:5,k:'Free rider',ic:'🤝',q:'Beban tugas kelompok tidak adil',tool:'Pencatat tugas & kontribusi anggota'},
+ {n:6,k:'Pola makan',ic:'🍱',q:'Sering telat makan atau melewatkan makan',tool:'Pelacak keteraturan makan & pengingat'},
+ {n:7,k:'Kesepian',ic:'🫂',q:'Merasa sendirian atau jauh dari orang terdekat',tool:'Rencana terhubung mingguan'},
+ {n:8,k:'Manajemen waktu',ic:'⏳',q:'Terlalu banyak komitmen, waktu selalu kurang',tool:'Kalkulator kapasitas jam & matriks prioritas'},
+ {n:9,k:'Kos & tagihan',ic:'🏠',q:'Masalah kos, tagihan bersama, atau konflik penghuni',tool:'Pembagi tagihan & daftar cek kos'},
+ {n:10,k:'Sitasi ilmiah',ic:'📚',q:'Bingung menulis sitasi atau takut dianggap plagiat',tool:'Penyusun daftar pustaka APA 7'}
+];
+
+// ---------- Navigasi ----------
+document.querySelectorAll('.topnav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+function showView(v){
+  document.querySelectorAll('.topnav button').forEach(x=>x.classList.toggle('on',x.dataset.view===v));
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='cek')drawRadar();
+}
+$('mtabs').innerHTML=P.map(p=>`<button data-m="${p.n}"><span class="n">${p.n}</span>${p.ic} ${p.k}</button>`).join('');
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openMod(+b.dataset.m);});
+function openMod(n){
+  document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',+b.dataset.m===n));
+  document.querySelectorAll('.mod').forEach(m=>m.classList.toggle('on',m.id==='m'+n));
+  S.lastMod=n;save();
+}
+window.goMod=n=>{showView('alat');openMod(n);};
+
+// ---------- 0. Cek kondisi ----------
+S.diag=S.diag||P.map(()=>0);
+$('qs').innerHTML=P.map((p,i)=>`<div class="q"><div class="t"><span>${p.ic} ${p.n}. ${p.k}</span><span class="v" id="qv${i}"></span></div><div class="h">${p.q}</div><input type="range" min="0" max="10" step="1" value="${S.diag[i]}" data-i="${i}"></div>`).join('');
+$('qs').addEventListener('input',e=>{if(e.target.dataset.i!==undefined){S.diag[+e.target.dataset.i]=+e.target.value;save();renderDiag();}});
+function level(v){return v>=7?['b','Mendesak']:v>=4?['w','Perlu perhatian']:['o','Aman'];}
+function renderDiag(){
+  P.forEach((p,i)=>{$('qv'+i).textContent=S.diag[i]+' / 10';});
+  const order=P.map((p,i)=>({p,v:S.diag[i]})).sort((a,b)=>b.v-a.v);
+  const any=order.some(o=>o.v>0);
+  $('prio').innerHTML=any?order.slice(0,5).map(o=>{const[c,t]=level(o.v);return `<li><span>${o.p.ic} ${o.p.k} <span class="muted small">(${o.v})</span></span><span style="display:flex;gap:8px;align-items:center"><span class="tag ${c}">${t}</span><button class="btn sm" onclick="goMod(${o.p.n})">Buka alat</button></span></li>`;}).join(''):'<li class="list-empty">Geser penilaian di sebelah kiri untuk melihat prioritas Anda.</li>';
+  $('mhAlert').innerHTML=S.diag[0]>=8?'<div class="note bad small" style="margin-top:10px">Anda menilai beban emosional sangat berat. Anda tidak harus menanggungnya sendiri: hubungi layanan konseling kampus, orang yang Anda percaya, atau Healing119 di <b>119 ekstensi 8</b> (<a href="https://www.healing119.id" target="_blank" rel="noopener">healing119.id</a>).</div>':'';
+  drawRadar();
+}
+function drawRadar(){
+  const c=$('radar');if(!c.offsetParent)return;const x=c.getContext('2d');
+  const W=c.width,H=c.height,cx=W/2,cy=H/2+10,R=Math.min(W,H)/2-185;x.clearRect(0,0,W,H);
+  const n=P.length,ang=i=>-Math.PI/2+i*2*Math.PI/n;
+  x.lineWidth=2;
+  for(let r=1;r<=5;r++){x.beginPath();for(let i=0;i<=n;i++){const a=ang(i%n),rr=R*r/5;i?x.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a)):x.moveTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));}x.strokeStyle=r===5?'#334155':'#1f2937';x.stroke();}
+  x.font='600 21px -apple-system,Segoe UI,Roboto,sans-serif';x.fillStyle='#94a3b8';
+  for(let i=0;i<n;i++){const a=ang(i);x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));x.strokeStyle='#1f2937';x.stroke();
+    const lx=cx+(R+52)*Math.cos(a),ly=cy+(R+40)*Math.sin(a);x.textAlign=Math.abs(Math.cos(a))<.2?'center':(Math.cos(a)>0?'left':'right');x.textBaseline='middle';
+    x.fillText(P[i].n+'. '+P[i].k,lx+(Math.cos(a)>0.2?-30:Math.cos(a)<-0.2?30:0),ly);}
+  x.beginPath();S.diag.forEach((v,i)=>{const a=ang(i),rr=R*v/10;i?x.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a)):x.moveTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a));});x.closePath();
+  x.fillStyle='rgba(34,211,238,.22)';x.fill();x.strokeStyle='#22d3ee';x.lineWidth=4;x.stroke();
+  S.diag.forEach((v,i)=>{const a=ang(i),rr=R*v/10;x.beginPath();x.arc(cx+rr*Math.cos(a),cy+rr*Math.sin(a),7,0,7);x.fillStyle=v>=7?'#ef4444':v>=4?'#f59e0b':'#10b981';x.fill();});
+}
+window.addEventListener('resize',drawRadar);
+
+// ---------- 1. Mental ----------
+const MO=['😞','🙁','😐','🙂','😄'];S.mood=S.mood||[];let moodPick=null;
+$('moods').innerHTML=MO.map((m,i)=>`<button data-v="${i+1}" title="${['Sangat buruk','Buruk','Biasa','Baik','Sangat baik'][i]}">${m}</button>`).join('');
+$('moods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;moodPick=+b.dataset.v;document.querySelectorAll('#moods button').forEach(x=>x.classList.toggle('on',x===b));});
+$('moodSave').addEventListener('click',()=>{if(!moodPick){alertBox('moodHelp','warn','Pilih salah satu ikon suasana hati terlebih dahulu.');return;}
+  S.mood=S.mood.filter(m=>m.d!==today());S.mood.push({d:today(),v:moodPick,t:$('moodNote').value.trim()});S.mood.sort((a,b)=>a.d<b.d?-1:1);save();$('moodNote').value='';renderMood();});
+function alertBox(id,cls,html){$(id).innerHTML=`<div class="note ${cls} small">${html}</div>`;}
+function renderMood(){
+  const last=S.mood.slice(-14);
+  $('moodHist').innerHTML=last.length?`<div style="display:flex;gap:6px;flex-wrap:wrap">${last.map(m=>`<div title="${esc(m.d)}${m.t?': '+esc(m.t):''}" style="text-align:center;font-size:20px">${MO[m.v-1]}<div class="small muted" style="font-size:10px">${m.d.slice(5)}</div></div>`).join('')}</div>`:'<div class="list-empty">Belum ada check-in.</div>';
+  const low=S.mood.slice(-3);
+  if(low.length===3&&low.every(m=>m.v<=2))alertBox('moodHelp','bad','Suasana hati Anda tercatat buruk tiga kali berturut-turut. Ceritakan pada orang yang Anda percaya atau hubungi konseling kampus. Healing119 tersedia gratis di <b>119 ekstensi 8</b>.');
+  else $('moodHelp').innerHTML='';
+}
+let breathing=null;
+$('breathBtn').addEventListener('click',()=>{
+  const el=$('breath');
+  if(breathing){clearInterval(breathing);breathing=null;el.textContent='Mulai';el.style.transform='scale(1)';$('breathBtn').textContent='Mulai latihan';return;}
+  const ph=[['Tarik',1.35],['Tahan',1.35],['Buang',1]];let k=0,cyc=0;
+  const step=()=>{el.textContent=ph[k][0];el.style.transform=`scale(${ph[k][1]})`;k=(k+1)%3;if(k===0){cyc++;if(cyc>=6){clearInterval(breathing);breathing=null;setTimeout(()=>{el.textContent='Selesai';el.style.transform='scale(1)';$('breathBtn').textContent='Ulangi';},4000);}}};
+  step();breathing=setInterval(step,4000);$('breathBtn').textContent='Berhenti';
+});
+
+// ---------- 2. Skripsi ----------
+const TH=['Topik & judul disetujui','Bab I: latar belakang & rumusan masalah','Bab II: kajian pustaka & hipotesis','Bab III: metode & instrumen','Seminar proposal','Pengumpulan data','Bab IV: analisis & pembahasan','Bab V: kesimpulan','Cek sitasi & similaritas','Pendaftaran & sidang'];
+S.th=S.th||TH.map(()=>false);S.bg=S.bg||[];
+function renderTh(){
+  $('thList').innerHTML=TH.map((t,i)=>`<label class="chk" style="text-transform:none;font-weight:500;color:var(--text);letter-spacing:0"><input type="checkbox" data-i="${i}" ${S.th[i]?'checked':''}> ${t}</label>`).join('');
+  const d=S.th.filter(Boolean).length;$('thBar').style.width=d*10+'%';
+  const next=TH[S.th.indexOf(false)];$('thPct').textContent=`${d*10}% selesai${next?' · Berikutnya: '+next:' · Semua tonggak selesai'}`;
+}
+$('thList').addEventListener('change',e=>{S.th[+e.target.dataset.i]=e.target.checked;save();renderTh();});
+$('bgDate').value=today();
+$('bgAdd').addEventListener('click',()=>{const n=$('bgNote').value.trim();if(!n)return;S.bg.unshift({d:$('bgDate').value||today(),b:$('bgBab').value.trim(),n,t:$('bgTodo').value.trim()});save();['bgNote','bgTodo','bgBab'].forEach(i=>$(i).value='');renderBg();});
+function renderBg(){
+  $('bgList').innerHTML=S.bg.length?S.bg.map((b,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px"><b>${esc(b.d)}</b>${b.b?' · '+esc(b.b):''}<br><span class="muted">${esc(b.n)}</span>${b.t?`<br>➜ ${esc(b.t)}`:''} <button class="btn del" data-i="${i}">hapus</button></div>`).join(''):'<div class="list-empty">Belum ada catatan bimbingan.</div>';
+  if(S.bg.length){const days=Math.floor((new Date(today())-new Date(S.bg.map(b=>b.d).sort().pop()))/864e5);$('bgGap').textContent=days>=14?`⚠️ Sudah ${days} hari sejak bimbingan terakhir. Saatnya menghubungi dosen pembimbing.`:`Bimbingan terakhir ${days} hari lalu.`;}else $('bgGap').textContent='';
+}
+$('bgList').addEventListener('click',e=>{if(e.target.dataset.i!==undefined){S.bg.splice(+e.target.dataset.i,1);save();renderBg();}});
+function renderDs(){
+  const n=$('dsNama').value.trim()||'[nama dosen]',b=$('dsBab').value.trim()||'[bab/topik]',p=$('dsPerlu').value;
+  const body={jadwal:`Saya bermaksud memohon waktu Bapak/Ibu untuk bimbingan skripsi mengenai ${b}. Apabila berkenan, saya dapat menyesuaikan dengan jadwal Bapak/Ibu pada minggu ini atau minggu depan.`,
+    kirim:`Bersama pesan ini saya mengirimkan revisi ${b} sesuai masukan pada bimbingan sebelumnya. Bagian yang saya ubah telah saya tandai agar mudah ditinjau.`,
+    tanya:`Saya ingin menanyakan satu hal terkait ${b}: [tuliskan pertanyaan spesifik Anda]. Saya sudah mencoba [jelaskan upaya Anda], namun masih ragu apakah langkah tersebut sudah tepat.`}[p];
+  $('dsOut').textContent=`Selamat pagi/siang, ${n}.\n\nMohon maaf mengganggu waktunya. Saya [nama], NIM [NIM], mahasiswa bimbingan Bapak/Ibu. ${body}\n\nTerima kasih atas waktu dan bimbingannya.\n\nHormat saya,\n[nama]`;
+}
+['dsNama','dsBab','dsPerlu'].forEach(i=>$(i).addEventListener('input',renderDs));
+
+// ---------- 3. Finansial ----------
+const FI=[['Sewa kos',700000],['Makan',900000],['Transportasi',150000],['Pulsa & internet',100000],['Kebutuhan kuliah',100000],['Hiburan',100000],['Tabungan / dana darurat',0]];
+S.fi=S.fi||FI.map(f=>f[1]);
+$('fiTbl').querySelector('tbody').innerHTML=FI.map((f,i)=>`<tr><td>${f[0]}</td><td><input type="number" min="0" step="10000" data-i="${i}" value="${S.fi[i]}"></td></tr>`).join('');
+if(S.fiIn!==undefined)$('fiIn').value=S.fiIn;
+function renderFi(){
+  const inn=+$('fiIn').value||0,out=S.fi.reduce((a,b)=>a+(+b||0),0),left=inn-out;S.fiIn=inn;save();
+  $('fiOut').textContent=rp(out);$('fiLeft').textContent=rp(left);$('fiLeft').style.color=left<0?'#fca5a5':'';$('fiDay').textContent=rp(inn/30);
+  const food=S.fi[1]/30;
+  $('fiNote').innerHTML=left<0?`<div class="note bad small">Pengeluaran melebihi uang masuk sebesar <b>${rp(-left)}</b>. Kurangi pos yang paling bisa ditekan sebelum mempertimbangkan pinjaman.</div>`:
+    `<div class="note ${S.fi[6]>0?'info':'warn'} small">Sisa ${rp(left)} per bulan. Anggaran makan Anda sekitar <b>${rp(food)}</b> per hari.${S.fi[6]>0?'':' Belum ada pos tabungan; dana darurat kecil sekalipun dapat mencegah pinjaman mendadak.'}</div>`;
+}
+$('fiTbl').addEventListener('input',e=>{if(e.target.dataset.i!==undefined){S.fi[+e.target.dataset.i]=+e.target.value||0;renderFi();}});
+$('fiIn').addEventListener('input',renderFi);
+function renderLn(){
+  const P0=+$('lnP').value||0,d=+$('lnD').value||1,r=+$('lnR').value||0,a=+$('lnA').value||0;
+  const bunga=P0*r/100*d,cost=bunga+a,tot=P0+cost,yr=P0?cost/P0*365/d*100:0;
+  $('lnTot').textContent=rp(tot);$('lnCost').textContent=rp(cost);$('lnYr').textContent=yr.toFixed(0)+'%';
+  $('lnSteps').textContent=`Cara menghitung:\n1) Bunga = pokok × bunga harian × tenor = ${rp(P0)} × ${r}% × ${d} hari = ${rp(bunga)}\n2) Biaya pinjam = bunga + admin = ${rp(bunga)} + ${rp(a)} = ${rp(cost)}\n3) Setara per tahun = biaya pinjam ÷ pokok × (365 ÷ tenor) = ${yr.toFixed(1)}%\nArtinya: setiap Rp100.000 yang dipinjam selama ${d} hari harus dikembalikan sekitar ${rp(100000*(1+(P0?cost/P0:0)))}.`;
+}
+['lnP','lnD','lnR','lnA'].forEach(i=>$(i).addEventListener('input',renderLn));
+
+// ---------- 4. Skill ----------
+const SK={
+ 'Digital Marketing':['Riset pasar & persona','Copywriting','Manajemen media sosial','SEO/SEM dasar','Google Analytics','Desain konten (Canva/Figma)','Presentasi & komunikasi'],
+ 'Data Analyst':['Excel / Google Sheets lanjut','SQL','Statistik dasar','Python atau R','Visualisasi data (Looker/Power BI)','Bercerita dengan data','Etika & privasi data'],
+ 'Business Analyst':['Pemetaan proses bisnis','Analisis kebutuhan pengguna','Excel & pemodelan keuangan','Dokumentasi (BRD/user story)','Komunikasi pemangku kepentingan','Dasar SQL','Manajemen proyek'],
+ 'UI/UX Designer':['Riset pengguna','Wireframe & prototipe','Figma','Prinsip desain visual','Uji kegunaan','Portofolio studi kasus','Kolaborasi dengan developer'],
+ 'Wirausaha Digital':['Validasi ide bisnis','Model bisnis & harga','Pemasaran digital','Pencatatan keuangan','Layanan pelanggan','Negosiasi','Membangun toko online']};
+S.sk=S.sk||{};
+$('skRole').innerHTML=Object.keys(SK).map(r=>`<option>${r}</option>`).join('');if(S.skRole)$('skRole').value=S.skRole;
+function renderSk(){
+  const r=$('skRole').value;S.skRole=r;S.sk[r]=S.sk[r]||SK[r].map(()=>0);const v=S.sk[r];save();
+  $('skList').innerHTML=SK[r].map((s,i)=>`<div class="q"><div class="t"><span>${s}</span><span class="v">${['Belum bisa','Dasar','Cukup','Baik','Mahir + bukti'][v[i]]}</span></div><input type="range" min="0" max="4" value="${v[i]}" data-i="${i}"></div>`).join('');
+  const pct=Math.round(v.reduce((a,b)=>a+b,0)/(v.length*4)*100);$('skBar').style.width=pct+'%';$('skPct').textContent=`Kesiapan ${pct}% untuk ${r}`;
+  const gap=SK[r].map((s,i)=>({s,v:v[i]})).sort((a,b)=>a.v-b.v).slice(0,3);
+  $('skGap').innerHTML=gap.map((g,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px"><b>${i+1}. ${g.s}</b><br><span class="muted small">${g.v<2?'Mulai dari kursus dasar gratis, lalu praktik pada tugas kuliah.':g.v<4?'Buat satu proyek kecil yang bisa ditunjukkan di portofolio.':'Sudah kuat; tonjolkan buktinya di CV.'}</span></div>`).join('');
+}
+$('skRole').addEventListener('change',renderSk);
+$('skList').addEventListener('input',e=>{if(e.target.dataset.i!==undefined){S.sk[$('skRole').value][+e.target.dataset.i]=+e.target.value;save();renderSk();}});
+
+// ---------- 5. Free rider ----------
+S.gr=S.gr||[];S.tk=S.tk||[];
+$('grAdd').addEventListener('click',()=>{const n=$('grName').value.trim();if(n&&!S.gr.includes(n)){S.gr.push(n);save();}$('grName').value='';renderGr();});
+$('tkAdd').addEventListener('click',()=>{const n=$('tkName').value.trim();if(!n||!S.gr.length)return;S.tk.push({n,w:+$('tkW').value,who:$('tkWho').value,done:false});save();$('tkName').value='';renderGr();});
+$('tkBody').addEventListener('change',e=>{if(e.target.dataset.d!==undefined){S.tk[+e.target.dataset.d].done=e.target.checked;save();renderGr();}});
+$('tkBody').addEventListener('click',e=>{if(e.target.dataset.x!==undefined){S.tk.splice(+e.target.dataset.x,1);save();renderGr();}});
+$('grMembers').addEventListener('click',e=>{if(e.target.dataset.m!==undefined){const m=S.gr[+e.target.dataset.m];S.gr.splice(+e.target.dataset.m,1);S.tk=S.tk.filter(t=>t.who!==m);save();renderGr();}});
+function renderGr(){
+  $('grMembers').innerHTML=S.gr.length?S.gr.map((m,i)=>`<span style="display:inline-block;margin:0 6px 6px 0;background:var(--panel2);border:1px solid var(--line2);padding:4px 10px;border-radius:999px">${esc(m)} <a href="#" data-m="${i}" style="color:var(--muted2)" onclick="return false">×</a></span>`).join(''):'Tambahkan anggota kelompok terlebih dahulu.';
+  $('tkWho').innerHTML=S.gr.map(m=>`<option>${esc(m)}</option>`).join('');
+  $('tkBody').innerHTML=S.tk.length?S.tk.map((t,i)=>`<tr><td>${esc(t.n)}</td><td>${esc(t.who)}</td><td>${['','Ringan','Sedang','Berat'][t.w]}</td><td><input type="checkbox" data-d="${i}" ${t.done?'checked':''}></td><td><button class="btn del" data-x="${i}">×</button></td></tr>`).join(''):'<tr><td colspan="5" class="list-empty">Belum ada tugas.</td></tr>';
+  const sc={};S.gr.forEach(m=>sc[m]=0);S.tk.forEach(t=>{if(t.done&&sc[t.who]!==undefined)sc[t.who]+=t.w;});
+  const tot=Object.values(sc).reduce((a,b)=>a+b,0);
+  $('grChart').innerHTML=S.gr.length?S.gr.map(m=>{const p=tot?sc[m]/tot*100:0;return `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${esc(m)}</span><span class="muted">${sc[m]} poin · ${p.toFixed(0)}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;}).join(''):'<div class="list-empty">Belum ada data.</div>';
+  if(tot&&S.gr.length>1){const fair=100/S.gr.length,low=S.gr.filter(m=>sc[m]/tot*100<fair/2);
+    $('grNote').innerHTML=low.length?`<div class="note warn small">Bagian adil per anggota sekitar ${fair.toFixed(0)}%. Kontribusi <b>${low.map(esc).join(', ')}</b> masih di bawah separuh bagian adil. Bicarakan pembagian ulang sejak dini, sebelum tenggat. Data ini juga dapat menjadi bahan evaluasi sejawat yang objektif.</div>`:`<div class="note info small">Kontribusi relatif merata (bagian adil ±${fair.toFixed(0)}% per anggota).</div>`;}
+  else $('grNote').innerHTML='';
+}
+
+// ---------- 6. Makan ----------
+const ML=['Sarapan','Makan siang','Makan malam'],DY=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+S.meal=S.meal||ML.map(()=>DY.map(()=>false));
+function renderMeal(){
+  let h='<div></div>'+DY.map(d=>`<div class="hd">${d}</div>`).join('');
+  ML.forEach((m,i)=>{h+=`<div class="small">${m}</div>`+DY.map((d,j)=>`<label class="c"><input type="checkbox" data-i="${i}" data-j="${j}" ${S.meal[i][j]?'checked':''}></label>`).join('');});
+  $('mealGrid').innerHTML=h;
+  const c=S.meal.flat().filter(Boolean).length,bf=S.meal[0].filter(Boolean).length;
+  $('mealCnt').textContent=c+' / 21';$('mealBf').textContent=bf+' / 7';$('mealPct').textContent=Math.round(c/21*100)+'%';
+}
+$('mealGrid').addEventListener('change',e=>{const t=e.target;if(t.dataset.i!==undefined){S.meal[+t.dataset.i][+t.dataset.j]=t.checked;save();renderMeal();}});
+$('mealReset').addEventListener('click',()=>{S.meal=ML.map(()=>DY.map(()=>false));save();renderMeal();});
+['t1','t2','t3'].forEach((id,i)=>{if(S['mt'+i])$(id).value=S['mt'+i];$(id).addEventListener('input',()=>{S['mt'+i]=$(id).value;save();renderNext();});});
+function renderNext(){
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+  const ts=['t1','t2','t3'].map((id,i)=>{const[h,m]=$(id).value.split(':').map(Number);return{n:ML[i],m:h*60+m};}).sort((a,b)=>a.m-b.m);
+  const nx=ts.find(t=>t.m>mins)||ts[0],diff=(nx.m-mins+1440)%1440;
+  $('mealNext').textContent=`Jadwal berikutnya: ${nx.n} dalam ${Math.floor(diff/60)} jam ${diff%60} menit.`;
+}
+setInterval(renderNext,30000);
+
+// ---------- 7. Kesepian ----------
+S.cn=S.cn||[];
+const IDEAS=['Makan siang bersama teman sekelas','Ikut satu kegiatan UKM yang diminati','Belajar bersama di perpustakaan','Video call keluarga di rumah','Menyapa tetangga kos dan mengobrol sebentar','Olahraga bersama (jogging, futsal, badminton)','Ikut kegiatan komunitas atau ibadah bersama','Mengajak teman ke kegiatan kampus gratis','Menulis pesan untuk teman lama','Menjadi relawan kegiatan sosial'];
+$('cnIdeas').innerHTML=IDEAS.map(i=>`<button class="btn ghost sm" style="margin:0 6px 6px 0" data-idea="${esc(i)}">+ ${esc(i)}</button>`).join('');
+$('cnIdeas').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.cn.push({t:b.dataset.idea,d:false});save();renderCn();}});
+$('cnAdd').addEventListener('click',()=>{const t=$('cnText').value.trim();if(t){S.cn.push({t,d:false});save();$('cnText').value='';renderCn();}});
+$('cnList').addEventListener('change',e=>{if(e.target.dataset.i!==undefined){S.cn[+e.target.dataset.i].d=e.target.checked;save();renderCn();}});
+$('cnList').addEventListener('click',e=>{if(e.target.dataset.x!==undefined){S.cn.splice(+e.target.dataset.x,1);save();renderCn();}});
+function renderCn(){
+  $('cnList').innerHTML=S.cn.length?S.cn.map((c,i)=>`<div class="chk"><input type="checkbox" data-i="${i}" ${c.d?'checked':''}><span style="flex:1;${c.d?'text-decoration:line-through;color:var(--muted2)':''}">${esc(c.t)}</span><button class="btn del" data-x="${i}">×</button></div>`).join(''):'<div class="list-empty">Tambahkan 2–3 rencana kecil untuk minggu ini.</div>';
+  const d=S.cn.filter(c=>c.d).length,p=S.cn.length?d/S.cn.length*100:0;$('cnBar').style.width=p+'%';$('cnPct').textContent=S.cn.length?`${d} dari ${S.cn.length} rencana terlaksana`:'';
+}
+
+// ---------- 8. Waktu ----------
+S.cm=S.cm||[{n:'Kuliah tatap muka',h:20},{n:'Belajar mandiri & tugas',h:15},{n:'Organisasi',h:8}];S.ez=S.ez||[];
+['hSleep','hBasic'].forEach(i=>{if(S[i]!==undefined)$(i).value=S[i];$(i).addEventListener('input',()=>{S[i]=+$(i).value;save();renderCm();});});
+$('cmAdd').addEventListener('click',()=>{const n=$('cmName').value.trim(),h=+$('cmH').value;if(n&&h>0){S.cm.push({n,h});save();$('cmName').value='';$('cmH').value='';renderCm();}});
+$('cmBody').addEventListener('input',e=>{if(e.target.dataset.h!==undefined){S.cm[+e.target.dataset.h].h=+e.target.value||0;save();renderCm(true);}});
+$('cmBody').addEventListener('click',e=>{if(e.target.dataset.x!==undefined){S.cm.splice(+e.target.dataset.x,1);save();renderCm();}});
+function renderCm(skipTable){
+  if(!skipTable)$('cmBody').innerHTML=S.cm.map((c,i)=>`<tr><td>${esc(c.n)}</td><td><input type="number" min="0" data-h="${i}" value="${c.h}"></td><td><button class="btn del" data-x="${i}">×</button></td></tr>`).join('');
+  const av=Math.max(0,168-7*((+$('hSleep').value||0)+(+$('hBasic').value||0))),us=S.cm.reduce((a,c)=>a+(+c.h||0),0),lf=av-us;
+  $('cmAv').textContent=av+' j';$('cmUs').textContent=us+' j';$('cmLf').textContent=lf+' j';$('cmLf').style.color=lf<0?'#fca5a5':'';
+  const ratio=av?us/av:0;
+  $('cmNote').innerHTML=`<div class="note ${ratio>1?'bad':ratio>.85?'warn':'info'} small">Perhitungan: 168 jam − 7 × (tidur + kebutuhan dasar) = <b>${av} jam</b> tersedia. Anda menjanjikan <b>${us} jam</b> (${Math.round(ratio*100)}% dari kapasitas). ${ratio>1?'Komitmen melebihi waktu yang ada; ada yang harus dilepas atau dikurangi.':ratio>.85?'Hampir penuh. Tanpa ruang cadangan, satu tugas mendadak dapat membuat semuanya mundur.':'Masih ada ruang cadangan untuk istirahat dan kejadian tak terduga.'}</div>`;
+}
+$('ezAdd').addEventListener('click',()=>{const t=$('ezText').value.trim();if(!t)return;S.ez.push({t,u:$('ezU').checked,i:$('ezI').checked});save();$('ezText').value='';$('ezU').checked=$('ezI').checked=false;renderEz();});
+function renderEz(){
+  const q={q1:[],q2:[],q3:[],q4:[]};S.ez.forEach((e,i)=>q[e.u&&e.i?'q1':e.i?'q2':e.u?'q3':'q4'].push(`<li>${esc(e.t)} <a href="#" data-x="${i}" style="color:var(--muted2)" onclick="return false">×</a></li>`));
+  Object.keys(q).forEach(k=>$(k).innerHTML=q[k].join('')||'<li class="list-empty" style="list-style:none;margin-left:-18px">—</li>');
+}
+document.querySelector('.matrix').addEventListener('click',e=>{if(e.target.dataset.x!==undefined){S.ez.splice(+e.target.dataset.x,1);save();renderEz();}});
+
+// ---------- 9. Kos ----------
+S.bl=S.bl||[{n:'Penghuni A',d:30},{n:'Penghuni B',d:30},{n:'Penghuni C',d:20}];
+['blL','blA','blW','blDays','blMode'].forEach(i=>{if(S[i]!==undefined)$(i).value=S[i];$(i).addEventListener('input',()=>{S[i]=$(i).value;save();renderBl();});});
+$('blAdd').addEventListener('click',()=>{const n=$('blName').value.trim();if(n){S.bl.push({n,d:+$('blDays').value||30});save();$('blName').value='';renderBl();}});
+$('blBody').addEventListener('input',e=>{if(e.target.dataset.d!==undefined){S.bl[+e.target.dataset.d].d=+e.target.value||0;save();renderBl(true);}});
+$('blBody').addEventListener('click',e=>{if(e.target.dataset.x!==undefined){S.bl.splice(+e.target.dataset.x,1);save();renderBl();}});
+function renderBl(skip){
+  const tot=(+$('blL').value||0)+(+$('blA').value||0)+(+$('blW').value||0),mode=$('blMode').value,sumD=S.bl.reduce((a,b)=>a+(+b.d||0),0);
+  const share=b=>!S.bl.length?0:mode==='rata'?tot/S.bl.length:(sumD?tot*(+b.d||0)/sumD:0);
+  if(!skip)$('blBody').innerHTML=S.bl.map((b,i)=>`<tr><td>${esc(b.n)}</td><td><input type="number" min="0" max="31" data-d="${i}" value="${b.d}"></td><td class="sh">${rp(share(b))}</td><td><button class="btn del" data-x="${i}">×</button></td></tr>`).join('');
+  else document.querySelectorAll('#blBody td.sh').forEach((td,i)=>td.textContent=rp(share(S.bl[i])));
+  $('blOut').textContent=`Total tagihan: ${rp(tot)} (${mode==='rata'?'dibagi rata':'dibagi sesuai hari tinggal, total '+sumD+' hari-orang'})\n`+S.bl.map(b=>`• ${b.n}: ${rp(share(b))}${mode==='hari'?` (${b.d} hari)`:''}`).join('\n');
+}
+const KS=['Melihat kamar secara langsung atau lewat video call langsung (bukan hanya foto)','Bertemu atau berbicara dengan pemilik/pengelola yang sama dengan pengiklan','Kesepakatan tertulis: harga, apa saja yang termasuk, dan aturan kos','Kejelasan tagihan listrik, air, dan Wi-Fi (termasuk atau terpisah)','Pembayaran ke rekening atas nama pemilik, dengan bukti/kuitansi','Ketentuan uang jaminan dan pengembaliannya','Bertanya kepada penghuni lama tentang pengalaman mereka','Akses aman: kunci, penerangan, dan jalur keluar'];
+S.ks=S.ks||KS.map(()=>false);
+function renderKs(){
+  $('ksList').innerHTML=KS.map((k,i)=>`<label class="chk" style="text-transform:none;font-weight:500;color:var(--text);letter-spacing:0"><input type="checkbox" data-i="${i}" ${S.ks[i]?'checked':''}> ${k}</label>`).join('');
+  const d=S.ks.filter(Boolean).length,miss=KS.length-d;
+  $('ksNote').innerHTML=`<div class="note ${miss===0?'info':miss>3?'bad':'warn'} small">${d} dari ${KS.length} poin sudah diperiksa. ${miss?'Poin yang belum dicentang adalah risiko yang masih terbuka. Tunda pembayaran sampai poin penting (pertemuan pemilik dan bukti pembayaran) jelas.':'Semua poin sudah diperiksa.'}</div>`;
+}
+$('ksList').addEventListener('change',e=>{S.ks[+e.target.dataset.i]=e.target.checked;save();renderKs();});
+
+// ---------- 10. Sitasi ----------
+function auAPA(raw){
+  const a=raw.split(';').map(s=>s.trim()).filter(Boolean);
+  if(!a.length)return'[Penulis]';if(a.length===1)return a[0];if(a.length===2)return a[0]+', & '+a[1];
+  if(a.length<=20)return a.slice(0,-1).join(', ')+', & '+a[a.length-1];
+  return a.slice(0,19).join(', ')+', . . . '+a[a.length-1];
+}
+function inText(raw,yr){
+  const a=raw.split(';').map(s=>s.trim().split(',')[0]).filter(Boolean),y=yr||'t.t.';
+  if(!a.length)return'(Penulis, '+y+')';
+  const nar=a.length===1?a[0]:a.length===2?a[0]+' dan '+a[1]:a[0]+' et al.';
+  const par=a.length===1?a[0]:a.length===2?a[0]+' & '+a[1]:a[0]+' et al.';
+  return`Parentetikal: (${par}, ${y})\nNaratif: ${nar} (${y})`;
+}
+function ital(s){return'<i>'+esc(s)+'</i>';}
+S.ct=S.ct||[];let lastRef='';
+function renderCt(){
+  const t=$('ctType').value;['jurnal','buku','web'].forEach(k=>document.querySelectorAll('.f-'+k).forEach(e=>e.classList.toggle('hidden',k!==t)));
+  const au=auAPA($('ctAu').value),yr=$('ctYr').value.trim()||'t.t.',ti=$('ctTi').value.trim()||'[Judul]',doi=$('ctDoi').value.trim();
+  let h='';
+  if(t==='jurnal'){const v=$('ctV').value.trim(),n=$('ctN').value.trim(),p=$('ctP').value.trim();
+    h=`${esc(au)} (${esc(yr)}). ${esc(ti)}. ${ital($('ctJ').value.trim()||'[Nama Jurnal]')}${v?', '+ital(v):''}${n?'('+esc(n)+')':''}${p?', '+esc(p):''}.${doi?' '+esc(doi):''}`;}
+  else if(t==='buku'){const ed=$('ctEd').value.trim();h=`${esc(au)} (${esc(yr)}). ${ital(ti)}${ed?' ('+esc(ed)+'th ed.)':''}. ${esc($('ctPub').value.trim()||'[Penerbit]')}.${doi?' '+esc(doi):''}`;}
+  else{h=`${esc(au)} (${esc(yr)}). ${ital(ti)}. ${esc($('ctSite').value.trim()||'[Nama Situs]')}.${doi?' '+esc(doi):''}`;}
+  $('ctOut').innerHTML=h;lastRef=h;$('ctIn').textContent=inText($('ctAu').value,$('ctYr').value.trim());
+  const list=[...S.ct].sort((a,b)=>a.replace(/<[^>]+>/g,'').localeCompare(b.replace(/<[^>]+>/g,'')));
+  $('ctList').innerHTML=list.length?list.map(r=>`<div style="padding:6px 0 6px 24px;text-indent:-24px;border-bottom:1px solid var(--line)">${r} <button class="btn del" data-r="${esc(r)}">×</button></div>`).join(''):'<div class="list-empty">Belum ada rujukan tersimpan.</div>';
+}
+document.querySelectorAll('#m10 input,#m10 select').forEach(e=>e.addEventListener('input',renderCt));
+$('ctSave').addEventListener('click',()=>{if(lastRef&&!S.ct.includes(lastRef)){S.ct.push(lastRef);save();renderCt();}});
+$('ctList').addEventListener('click',e=>{if(e.target.dataset.r!==undefined){const tmp=document.createElement('textarea');tmp.innerHTML=e.target.dataset.r;S.ct=S.ct.filter(r=>r!==tmp.value);save();renderCt();}});
+
+// ---------- Salin ----------
+document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.copy;if(!id)return;const txt=$(id).innerText;
+  const done=()=>{const o=e.target.textContent;e.target.textContent='Tersalin ✓';setTimeout(()=>e.target.textContent=o,1500);};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,()=>{});});
+
+// ---------- Tentang ----------
+$('mapTbl').querySelector('tbody').innerHTML=P.map(p=>`<tr><td>${p.n}</td><td>${p.ic} ${p.k}</td><td><a href="#" onclick="goMod(${p.n});return false">${p.tool}</a></td></tr>`).join('');
+$('wipe').addEventListener('click',()=>{if(!confirmWipe())return;try{localStorage.removeItem(KEY);}catch(e){}location.reload();});
+function confirmWipe(){const b=$('wipe');if(b.dataset.arm){return true;}b.dataset.arm=1;b.textContent='Klik sekali lagi untuk menghapus';setTimeout(()=>{delete b.dataset.arm;b.textContent='Hapus semua data saya';},4000);return false;}
+
+// ---------- Inisialisasi ----------
+renderDiag();renderMood();renderTh();renderBg();renderDs();renderFi();renderLn();renderSk();renderGr();renderMeal();renderNext();renderCn();renderCm();renderEz();renderBl();renderKs();renderCt();
+openMod(S.lastMod||1);
+})();
+</script>
+</body>
+</html>

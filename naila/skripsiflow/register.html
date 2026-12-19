@@ -4,90 +4,97 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daftar — SkripsiFlow</title>
-<link rel="stylesheet" href="../assets/style.css">
-<style>
-  .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
-  .auth-card{width:100%;max-width:440px;padding:28px}
-  .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-  .auth-brand .logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;
-    background:linear-gradient(135deg,#8b5cf6,#a78bfa);box-shadow:0 10px 28px rgba(139,92,246,.35)}
-  .auth-brand h1{margin:0;font-size:20px;letter-spacing:-.02em}
-  .auth-brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
-  .auth-foot{margin-top:18px;text-align:center;font-size:13px;color:var(--muted)}
-  .pw-wrap{position:relative}
-  .pw-wrap .input{padding-right:56px}
-  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);
-    font-size:12px;cursor:pointer;padding:6px 8px;font-family:inherit}
-  .alert{display:none;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px;line-height:1.5}
-  .alert.show{display:block}
-  .alert.err{background:var(--bad-soft);border:1px solid rgba(239,68,68,.35);color:#fecaca}
-  .alert.ok{background:var(--ok-soft);border:1px solid rgba(16,185,129,.35);color:#a7f3d0}
-  .meter{height:5px;border-radius:999px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
-  .meter > i{display:block;height:100%;width:0;border-radius:999px;transition:width .2s,background .2s;background:var(--bad)}
-  .meter-label{font-size:11px;color:var(--muted2);margin-top:5px;min-height:14px}
-  .notice{font-size:11.5px;color:var(--muted2);line-height:1.6;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-</style>
+<link rel="stylesheet" href="ui.css">
 </head>
-<body data-accent="violet">
+<body class="auth-body" data-accent="violet">
+
+<header class="mini-top">
+  <div class="mini-top-in">
+    <a class="brand" href="index.html">
+      <span class="logo">S</span>
+      <span>SkripsiFlow<small>Pendamping skripsi mahasiswa</small></span>
+    </a>
+    <div class="spacer"></div>
+    <a class="back-link" href="index.html">← Kembali ke beranda</a>
+  </div>
+</header>
 
 <main class="auth-wrap">
-  <div class="card auth-card">
-    <div class="auth-brand">
-      <div class="logo">S</div>
-      <div>
-        <h1>Buat akun SkripsiFlow</h1>
-        <p>Gratis · data tersimpan di perangkatmu</p>
-      </div>
+  <section class="auth-aside">
+    <span class="eyebrow">Gratis untuk mulai</span>
+    <h1>Mulai dari roadmap, <span class="hl">bukan dari kebingungan.</span></h1>
+    <p>Buat akun untuk menyimpan progres skripsimu: micro-task yang terukur, catatan bimbingan yang rapi, dan daftar pustaka yang siap diekspor.</p>
+    <ul class="auth-points">
+      <li><span class="dot">✓</span><span>Paket Free: 10 micro-task, 3 sitasi, 1 ekspor Berita Acara</span></li>
+      <li><span class="dot">✓</span><span>Tanpa instalasi — langsung jalan di browser</span></li>
+      <li><span class="dot">✓</span><span>Ringkas abstrak/paper secara lokal</span></li>
+      <li><span class="dot">✓</span><span>Upgrade ke Pro kapan saja lewat simulasi checkout</span></li>
+    </ul>
+    <div class="note-card">
+      <b>Catatan demo</b>
+      <p>Ini akun demo lokal. Password di-hash SHA-256 + salt di browser ini dan tidak dikirim ke server mana pun. Jangan pakai password asli.</p>
     </div>
+  </section>
 
-    <div class="alert err" id="err"></div>
-    <div class="alert ok" id="ok"></div>
-
-    <form id="form" novalidate>
-      <div class="field">
-        <label class="label" for="name">Nama lengkap</label>
-        <input class="input" type="text" id="name" autocomplete="name" placeholder="Nama kamu" required>
-      </div>
-      <div class="field">
-        <label class="label" for="email">Email</label>
-        <input class="input" type="email" id="email" autocomplete="email" placeholder="nama@email.com" required>
-      </div>
-      <div class="field">
-        <label class="label" for="password">Password</label>
-        <div class="pw-wrap">
-          <input class="input" type="password" id="password" autocomplete="new-password" placeholder="Min. 8 karakter, huruf + angka" required>
-          <button type="button" class="pw-toggle" id="toggle">Lihat</button>
+  <section class="auth-main">
+    <div class="card auth-card">
+      <div class="auth-head">
+        <span class="logo">S</span>
+        <div>
+          <h2>Buat akun SkripsiFlow</h2>
+          <p>Gratis · data tersimpan di perangkatmu</p>
         </div>
-        <div class="meter"><i id="meter"></i></div>
-        <div class="meter-label" id="meterlabel"></div>
       </div>
-      <div class="field">
-        <label class="label" for="confirm">Ulangi password</label>
-        <input class="input" type="password" id="confirm" autocomplete="new-password" placeholder="Ketik ulang password" required>
-      </div>
-      <label class="check" style="margin-bottom:14px">
-        <input type="checkbox" id="terms">
-        <span>Saya memahami ini akun demo lokal dan tidak menggunakan password asli.</span>
-      </label>
-      <button class="btn block" type="submit" id="submit">Daftar</button>
-    </form>
 
-    <div class="auth-foot">Sudah punya akun? <a href="login.html">Masuk di sini</a></div>
+      <div class="alert err" id="err"></div>
+      <div class="alert ok" id="ok"></div>
 
-    <p class="notice">Password disimpan sebagai hash SHA-256 + salt di localStorage browser ini. Tidak ada data yang dikirim ke server mana pun.</p>
-  </div>
+      <form id="form" novalidate>
+        <div class="field">
+          <label class="label" for="name">Nama lengkap</label>
+          <input class="input" type="text" id="name" autocomplete="name" placeholder="Nama kamu" required>
+        </div>
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input class="input" type="email" id="email" autocomplete="email" placeholder="nama@email.com" required>
+        </div>
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <div class="pw-wrap">
+            <input class="input" type="password" id="password" autocomplete="new-password" placeholder="Min. 8 karakter, huruf + angka" required>
+            <button type="button" class="pw-toggle" id="toggle">Lihat</button>
+          </div>
+          <div class="meter"><i id="meter"></i></div>
+          <div class="meter-label" id="meterlabel"></div>
+        </div>
+        <div class="field">
+          <label class="label" for="confirm">Ulangi password</label>
+          <input class="input" type="password" id="confirm" autocomplete="new-password" placeholder="Ketik ulang password" required>
+        </div>
+        <label class="check" style="margin-bottom:14px">
+          <input type="checkbox" id="terms">
+          <span>Saya memahami ini akun demo lokal dan tidak menggunakan password asli.</span>
+        </label>
+        <button class="btn block" type="submit" id="submit">Daftar</button>
+      </form>
+
+      <div class="auth-foot">Sudah punya akun? <a href="login.html">Masuk di sini</a></div>
+
+      <p class="notice">Password disimpan sebagai hash SHA-256 + salt di localStorage browser ini. Tidak ada data yang dikirim ke server mana pun.</p>
+    </div>
+  </section>
 </main>
 
 <script src="auth.js"></script>
 <script>
   const rawNext = new URLSearchParams(location.search).get('next');
-  const NEXT = (rawNext && /^[\w.-]+\.html(\?[^#]*)?$/.test(rawNext)) ? rawNext : 'index.html';
+  const NEXT = (rawNext && /^[\w.-]+\.html(\?[^#]*)?$/.test(rawNext)) ? rawNext : 'app.html';
   if (SFAuth.session()) location.replace(NEXT);
 
   const $ = s => document.querySelector(s);
   const err = $('#err'), ok = $('#ok'), btn = $('#submit');
 
-  if (NEXT !== 'index.html') {
+  if (NEXT !== 'app.html') {
     const loginLink = document.querySelector('.auth-foot a[href="login.html"]');
     if (loginLink) loginLink.href = 'login.html?next=' + encodeURIComponent(NEXT);
   }

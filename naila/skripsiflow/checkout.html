@@ -4,47 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Checkout — SkripsiFlow</title>
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="auth.js"></script>
 <script src="plan.js"></script>
 <script>SFAuth.guard('login.html?next=' + encodeURIComponent('checkout.html' + location.search));</script>
 <style>
-  .pay-grid{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start}
-  @media(max-width:900px){.pay-grid{grid-template-columns:1fr}}
-  .summary{position:sticky;top:80px}
-  @media(max-width:900px){.summary{position:static}}
+  .pay-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  @media(max-width:920px){.pay-grid{grid-template-columns:1fr}}
+  .summary{position:sticky;top:84px}
+  @media(max-width:920px){.summary{position:static}}
   .step{margin-bottom:16px}
-  .step-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-  .step-n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
-    background:var(--accent-soft);color:var(--accent-2);border:1px solid rgba(255,255,255,.08);flex:0 0 auto}
-  .step-h h2{margin:0;font-size:15px}
+  .step-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .step-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
+    background:var(--brand-soft);color:var(--brand);border:1px solid #E0E7FF;flex:0 0 auto}
+  .step-h h2{margin:0;font-size:16px;font-family:var(--font-body);font-weight:700;letter-spacing:-.01em}
   .plan-opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:480px){.plan-opt{grid-template-columns:1fr}}
-  .plan-opt label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line2);background:var(--panel2);
-    border-radius:12px;padding:13px;cursor:pointer;transition:border-color .15s,background .15s}
-  .plan-opt label:hover{border-color:var(--muted2)}
-  .plan-opt input{margin-top:3px;accent-color:var(--accent);flex:0 0 auto}
-  .plan-opt label.on{border-color:var(--accent);background:var(--accent-soft)}
-  .plan-opt .pn{font-size:13.5px;font-weight:700}
-  .plan-opt .pp{font-size:12px;color:var(--muted);margin-top:2px}
+  .plan-opt label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line2);background:#FAFBFD;
+    border-radius:12px;padding:13px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+  .plan-opt label:hover{border-color:#CBD5E1}
+  .plan-opt input{margin-top:3px;accent-color:var(--brand);flex:0 0 auto}
+  .plan-opt label.on{border-color:var(--brand-2);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(99,102,241,.08)}
+  .plan-opt .pn{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+  .plan-opt .pp{display:block;font-size:12px;color:var(--muted);margin-top:2px}
   .methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
   @media(max-width:680px){.methods{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  .method{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);
-    border-radius:12px;padding:13px 8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);transition:all .15s}
+  .method{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;
+    border-radius:12px;padding:13px 8px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);transition:all .15s;text-align:center}
   .method .mi{font-size:20px;line-height:1}
-  .method:hover{border-color:var(--muted2);color:var(--text)}
-  .method.on{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
-  .panel{display:none;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(255,255,255,.015)}
+  .method:hover{border-color:#CBD5E1;color:var(--ink)}
+  .method.on{border-color:var(--brand-2);background:var(--brand-soft);color:var(--brand-dark);box-shadow:0 0 0 3px rgba(99,102,241,.08)}
+  .panel{display:none;margin-top:12px;border:1px solid var(--line2);border-radius:12px;padding:14px;background:#FAFBFD}
   .panel.on{display:block}
   .qr-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-  .qr{width:150px;height:150px;background:#fff;border-radius:10px;padding:8px;flex:0 0 auto}
+  .qr{width:150px;height:150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;flex:0 0 auto}
   .qr svg{width:100%;height:100%;display:block}
-  .va-num{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:.06em;color:var(--accent-2);
-    background:rgba(0,0,0,.25);border:1px dashed var(--line2);border-radius:9px;padding:10px 12px;display:inline-block;margin-top:6px}
+  .va-num{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--brand-dark);
+    background:#fff;border:1px dashed #C7D2FE;border-radius:10px;padding:10px 12px;display:inline-block;margin-top:6px}
   .sum-row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:7px 0;color:var(--muted)}
-  .sum-row b{color:var(--text);font-weight:650}
-  .sum-row.total{border-top:1px solid var(--line);margin-top:8px;padding-top:14px;font-size:15px;color:var(--text);align-items:baseline}
-  .sum-row.total .amt{font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .sum-row b{color:var(--ink);font-weight:700}
+  .sum-row.total{border-top:1px solid var(--line);margin-top:8px;padding-top:14px;font-size:14px;color:var(--ink);align-items:baseline}
+  .sum-row.total .amt{font-family:var(--font-display);font-size:26px;font-weight:800;letter-spacing:-.03em}
   .sum-row .disc{color:var(--ok)}
   .coupon-line{display:flex;gap:8px}
   .coupon-line .input{flex:1;text-transform:uppercase}
@@ -52,31 +52,34 @@
   .coupon-ok.show{display:flex;align-items:center;gap:8px;justify-content:space-between}
   .coupon-err{display:none;margin-top:8px;font-size:12.5px;color:var(--bad)}
   .coupon-err.show{display:block}
-  .demo-note{border:1px solid rgba(245,158,11,.35);background:var(--warn-soft);color:#fde68a;border-radius:12px;
+  .demo-note{border:1px solid #FEDF89;background:var(--warn-soft);color:#93370D;border-radius:12px;
     padding:11px 14px;font-size:12.5px;line-height:1.55;display:flex;gap:9px}
-  .demo-note b{color:#fef3c7}
-  .overlay{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(5,8,15,.78);backdrop-filter:blur(6px)}
+  .demo-note b{color:#7A2E0E}
+  .overlay{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(16,24,40,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   .overlay.on{display:grid}
-  .overlay-card{text-align:center;padding:30px 36px;max-width:340px}
-  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:var(--accent-2);
+  .overlay-card{text-align:center;padding:30px 36px;max-width:340px;background:#fff}
+  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid #E4E7EC;border-top-color:var(--brand);
     margin:0 auto 16px;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .success{display:none;max-width:620px;margin:20px auto 0;text-align:center}
+  .success{display:none;max-width:640px;margin:20px auto 0;text-align:center}
   .success.on{display:block}
   .success .tick{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;
-    background:var(--ok-soft);border:2px solid rgba(16,185,129,.5);font-size:36px}
-  .invoice{text-align:left;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:18px;margin-top:20px}
+    background:var(--ok-soft);border:2px solid #ABEFC6;font-size:36px;color:var(--ok)}
+  .invoice{text-align:left;background:#FAFBFD;border:1px solid var(--line2);border-radius:16px;padding:20px;margin-top:20px}
+  .invoice .sum-row{border-bottom:1px solid #F0F1F5;padding:9px 0}
+  .invoice .sum-row:last-child{border-bottom:0}
   .card-fields{display:grid;gap:10px;grid-template-columns:1fr 1fr}
   .card-fields .full{grid-column:1/-1}
+  @media print{.topbar,.no-print{display:none}}
 </style>
 </head>
 <body data-accent="violet">
 
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+    <a class="brand" href="index.html">
       <span class="logo">S</span>
-      <span>SkripsiFlow<small>Checkout</small></span>
+      <span>SkripsiFlow<small>Checkout · mode demo</small></span>
     </a>
     <div class="spacer"></div>
     <nav class="topnav">
@@ -175,7 +178,7 @@
 
       <!-- Kupon -->
       <div class="card step">
-        <div class="step-h"><span class="step-n">3</span><h2>Kode promo <span class="tiny muted" style="font-weight:400">(opsional)</span></h2></div>
+        <div class="step-h"><span class="step-n">3</span><h2>Kode promo <span class="tiny muted" style="font-weight:500">(opsional)</span></h2></div>
         <div class="coupon-line">
           <input class="input" id="coupon" placeholder="Contoh: KELOMPOK5" autocomplete="off">
           <button class="btn ghost" id="coupon-apply" type="button">Terapkan</button>
@@ -198,9 +201,9 @@
       <div class="sum-row" id="discount-row" style="display:none"><span>Diskon</span><b class="disc" id="sum-discount">−Rp0</b></div>
       <div class="sum-row"><span>No. pesanan</span><b id="sum-order" style="font-family:var(--mono);font-size:12px">—</b></div>
       <div class="sum-row total"><span>Total bayar</span><span class="amt" id="sum-total">Rp39.000</span></div>
-      <p class="tiny muted" style="margin:4px 0 12px">Harga sudah termasuk PPN. Tidak ada biaya tersembunyi.</p>
+      <p class="tiny muted" style="margin:4px 0 14px">Harga sudah termasuk PPN. Tidak ada biaya tersembunyi.</p>
 
-      <button class="btn block" id="pay">Bayar Rp39.000 (simulasi)</button>
+      <button class="btn lg block" id="pay">Bayar Rp39.000 (simulasi)</button>
 
       <div class="demo-note" style="margin-top:14px">
         <span>⚠️</span>
@@ -214,14 +217,14 @@
   <div class="success" id="success">
     <div class="tick">✓</div>
     <span class="badge ok" style="font-size:12.5px;padding:6px 12px">Pembayaran berhasil — simulasi</span>
-    <h1 style="margin:14px 0 6px;font-size:28px;letter-spacing:-.02em">Paket Pro sudah aktif 🎉</h1>
-    <p class="muted" style="margin:0 auto;max-width:46ch;line-height:1.6">Semua fitur SkripsiFlow sekarang terbuka. Status ini tersimpan di browser ini.</p>
+    <h1 style="margin:14px 0 6px;font-size:30px;letter-spacing:-.03em">Paket Pro sudah aktif 🎉</h1>
+    <p class="muted" style="margin:0 auto;max-width:46ch;line-height:1.65">Semua fitur SkripsiFlow sekarang terbuka. Status ini tersimpan di browser ini.</p>
 
     <div class="invoice" id="invoice-box">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
         <div>
-          <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.07em;font-weight:700">Total dibayar</div>
-          <div style="font-size:26px;font-weight:800;letter-spacing:-.02em" id="ok-total">Rp39.000</div>
+          <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.07em;font-weight:800">Total dibayar</div>
+          <div style="font-family:var(--font-display);font-size:28px;font-weight:800;letter-spacing:-.03em" id="ok-total">Rp39.000</div>
         </div>
         <div style="text-align:right">
           <div class="tiny muted">Status</div>
@@ -235,8 +238,8 @@
       <div class="sum-row"><span>Pro aktif sampai</span><b class="disc" id="ok-exp">—</b></div>
     </div>
 
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px">
-      <a class="btn" href="index.html">Buka aplikasi →</a>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px">
+      <a class="btn" href="app.html">Buka aplikasi →</a>
       <a class="btn ghost" href="account.html">Lihat akun saya</a>
       <button class="btn ghost" id="dl-invoice">⬇ Unduh invoice</button>
     </div>
@@ -247,7 +250,7 @@
 <div class="overlay" id="overlay">
   <div class="card overlay-card">
     <div class="spinner"></div>
-    <div style="font-weight:700;font-size:15px">Memproses pembayaran simulasi…</div>
+    <div style="font-weight:800;font-size:15px">Memproses pembayaran simulasi…</div>
     <p class="small muted" style="margin:6px 0 0">Menghubungkan ke gateway demo</p>
   </div>
 </div>
@@ -282,7 +285,7 @@ if (SFAuth.session()) {
         if (on) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
       }
     }
-    return '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" fill="#0a0e1a" shape-rendering="crispEdges">' + cells + '</svg>';
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" fill="#101828" shape-rendering="crispEdges">' + cells + '</svg>';
   }
   $('#qrbox').innerHTML = fakeQR(25);
 

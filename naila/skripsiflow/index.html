@@ -3,603 +3,561 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkripsiFlow — Tracker Skripsi & Bimbingan</title>
-<link rel="stylesheet" href="../assets/style.css">
-<script src="auth.js"></script>
-<script>SFAuth.guard();</script>
-<script src="plan.js"></script>
+<title>SkripsiFlow — Skripsi lebih terarah, tetap karyamu sendiri</title>
+<meta name="description" content="SkripsiFlow memecah skripsi jadi 40 micro-task, mengubah catatan bimbingan jadi Berita Acara siap cetak, dan menyusun sitasi APA/IEEE/Harvard.">
+<link rel="stylesheet" href="ui.css">
 <style>
-  .phase-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent-2);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.05em}
-  .phase-title .line{flex:1;height:1px;background:var(--line)}
-  .cite-card{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:14px;margin-bottom:10px}
-  .cite-card h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
-  .cite-text{font-size:13.5px;line-height:1.65;word-break:break-word}
-  .paper-doc{font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.8;color:var(--text)}
-  .paper-doc h2{font-size:17px;text-align:center;margin:0 0 4px}
-  .kop{text-align:center;border-bottom:3px double var(--line2);padding-bottom:10px;margin-bottom:16px}
-  .kop .t{font-weight:800;letter-spacing:.03em;font-size:15px}
-  @media print{.paper-doc{color:#000}.kop{border-color:#000}}
-  .plan-banner{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-radius:14px;padding:13px 16px;margin-bottom:18px;
-    border:1px solid rgba(139,92,246,.3);background:linear-gradient(90deg,var(--accent-soft),rgba(139,92,246,.03))}
-  .plan-banner.pro{border-color:rgba(16,185,129,.28);background:linear-gradient(90deg,var(--ok-soft),rgba(16,185,129,.03))}
-  .plan-banner .pb-t{font-weight:700;font-size:13.5px}
-  .plan-banner .pb-s{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
-  .locked-box{border:1px dashed var(--line2);border-radius:12px;padding:20px 16px;text-align:center;margin-top:12px;
-    background:linear-gradient(180deg,rgba(139,92,246,.08),transparent)}
-  .locked-box .lb-ic{font-size:26px;margin-bottom:6px}
-  .locked-box .lb-t{font-weight:700;font-size:14px;margin-bottom:4px}
-  .locked-box .lb-s{font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.55}
-  .quota-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
-  .quota-line b{color:var(--text)}
-  .quota-line.full b{color:var(--warn)}
+  .landing{overflow-x:clip}
+  .landing-wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+  .landing section{scroll-margin-top:84px}
+  .landing-auth{display:flex;align-items:center;gap:8px}
+  @media(max-width:820px){.landing-links{display:none}}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;padding:58px 0 30px;overflow:hidden}
+  .hero::before{
+    content:'';position:absolute;inset:0;pointer-events:none;opacity:.7;
+    background-image:radial-gradient(rgba(16,24,40,.07) 1px, transparent 1px);background-size:22px 22px;
+    -webkit-mask-image:linear-gradient(180deg,#000,transparent 78%);mask-image:linear-gradient(180deg,#000,transparent 78%);
+  }
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:42px;align-items:center}
+  .hero h1{
+    font-size:clamp(38px,5.6vw,68px);line-height:1.02;letter-spacing:-.045em;font-weight:800;
+    margin:16px 0 18px;color:#0B1220;
+  }
+  .hero-lead{font-size:16px;line-height:1.65;color:var(--muted);max-width:50ch;margin:0 0 24px}
+  .hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .hero-trust{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .hero-trust li{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);line-height:1.5}
+  .hero-trust .tick{
+    flex:0 0 18px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);font-size:10px;font-weight:800;border:1px solid #E0E7FF;margin-top:1px;
+  }
+  .hero-visual{position:relative;padding:10px 6px 26px 4px;min-height:430px}
+  .paper-card{
+    position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px 26px;
+    box-shadow:0 28px 70px rgba(49,46,129,.14), 0 2px 0 rgba(16,24,40,.02);
+    transform:rotate(-1.3deg);overflow:hidden;
+  }
+  .paper-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--brand),var(--violet))}
+  .paper-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .paper-chip{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .paper-dots{display:flex;gap:5px}
+  .paper-dots i{width:7px;height:7px;border-radius:50%;background:#E4E7EC}
+  .paper-heading{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink);line-height:1.25}
+  .skel{height:8px;border-radius:99px;background:#EEF0F4;margin-bottom:9px}
+  .skel.w90{width:90%}.skel.w80{width:80%}.skel.w65{width:65%}.skel.w88{width:88%}.skel.w70{width:70%}
+  .paper-text{font-family:Georgia,'Times New Roman',serif;font-size:13.5px;line-height:1.85;color:#344054;margin:14px 0 16px}
+  .hl-y{background:linear-gradient(180deg,transparent 52%,#FFE45C 52%,#FFE45C 94%,transparent 94%);padding:0 2px;color:#101828}
+  .sticky-note{
+    position:absolute;right:-6px;top:6px;width:186px;background:#FFFDF2;border:1px solid #F2E5A2;border-radius:6px;
+    padding:16px 15px 14px;box-shadow:0 14px 30px rgba(100,80,0,.13);transform:rotate(2.4deg);
+    font-size:11.5px;color:#5B4A14;z-index:3;
+  }
+  .sticky-note::before{
+    content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-2deg);width:56px;height:18px;
+    background:rgba(255,228,92,.8);border:1px solid rgba(214,178,20,.35);border-radius:2px;
+  }
+  .sticky-note strong{display:block;font-family:var(--font-body);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#7A5B00;margin-bottom:5px}
+  .sticky-note p{margin:0;line-height:1.65}
+  .float-card{
+    position:absolute;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:11px 14px;box-shadow:0 16px 36px rgba(16,24,40,.12);z-index:4;
+  }
+  .float-card .fc-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);font-size:16px;flex:0 0 auto}
+  .float-card b{display:block;font-size:13px;letter-spacing:-.01em;color:var(--ink);line-height:1.25;font-family:var(--font-body)}
+  .float-card small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .fc-1{left:-14px;bottom:34px;animation:floaty 5s ease-in-out infinite}
+  .fc-2{right:18px;bottom:-6px;animation:floaty 6s ease-in-out infinite reverse}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @media(prefers-reduced-motion:reduce){.float-card{animation:none}}
+  @media(max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:34px}.hero{padding-top:36px}
+    .hero-visual{max-width:560px;margin:0 auto;width:100%;min-height:400px}
+  }
+  @media(max-width:520px){
+    .sticky-note{width:148px;right:-2px;top:2px;font-size:10.5px;padding:13px 12px}
+    .fc-1{left:0;bottom:26px}.fc-2{right:0;bottom:-10px}
+    .paper-card{padding:16px 16px 20px}.hero-visual{min-height:380px}
+    .float-card{padding:9px 11px}.float-card b{font-size:12px}
+  }
+
+  /* ---------- STAT STRIP ---------- */
+  .lstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:8px}
+  .lstat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:12px}
+  .lstat .n{
+    font-family:var(--font-display);font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap;
+    background:linear-gradient(135deg,#4338CA,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lstat .l{font-size:12px;color:var(--muted);line-height:1.4;font-weight:600}
+  @media(max-width:860px){.lstats{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:480px){.lstats{grid-template-columns:1fr}}
+
+  /* ---------- SECTIONS ---------- */
+  .sec{padding:78px 0 0}
+  .sec-head{max-width:680px;margin-bottom:30px}
+  .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+  .sec-head h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.035em;font-weight:700;margin:12px 0 12px;color:#0B1220}
+  .sec-head p{color:var(--muted);font-size:15px;line-height:1.65;margin:0}
+  .sec-alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:70px 0;margin-top:78px}
+
+  /* Problems */
+  .prob-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .prob{background:#FAFAF7;border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .18s,box-shadow .18s}
+  .prob:hover{transform:translateY(-3px);box-shadow:var(--shadow);background:#fff}
+  .prob .pi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--brand-soft);border:1px solid #E0E7FF;margin-bottom:14px}
+  .prob h3{margin:0 0 6px;font-family:var(--font-body);font-size:14.5px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+  .prob p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+  @media(max-width:960px){.prob-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.prob-grid{grid-template-columns:1fr}}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+  .step .sn{font-family:var(--font-body);font-size:11.5px;font-weight:800;letter-spacing:.09em;color:var(--brand);display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;text-transform:uppercase}
+  .step .sn i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--brand-soft);border:1px solid #E0E7FF;font-style:normal;font-size:11.5px;letter-spacing:0}
+  .step h3{margin:0 0 8px;font-size:18px;letter-spacing:-.02em}
+  .step p{margin:0 0 16px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .step-mock{margin-top:auto;background:#FAFBFD;border:1px solid var(--line2);border-radius:12px;padding:13px}
+  .mock-task{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--ink-2);padding:4px 0;font-weight:500}
+  .mt-check{width:16px;height:16px;border-radius:5px;border:1.5px solid #CBD5E1;display:grid;place-items:center;font-size:9px;color:#fff;flex:0 0 auto;background:#fff}
+  .mt-check.on{background:var(--brand);border-color:var(--brand)}
+  .mock-doc-title{font-family:Georgia,serif;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-align:center;color:var(--ink)}
+  @media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+  /* Features bento */
+  .feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .feat .fi{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:var(--brand-soft);border:1px solid #E0E7FF}
+  .feat h3{margin:0;font-size:19px;letter-spacing:-.025em}
+  .feat p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;max-width:54ch}
+  .feat .fm{margin-top:auto;background:#FAFBFD;border:1px solid var(--line2);border-radius:14px;padding:16px;margin-top:8px}
+  .fm .rowline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:600}
+  .fm .mock-task{font-size:12px}
+  .fm .mini-paper{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;box-shadow:var(--shadow-sm)}
+  .fm .mini-paper .mp-k{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:4px}
+  .fm .mini-paper .mp-t{font-family:Georgia,serif;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink);margin-bottom:10px}
+  .cite-mock{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #EEF0F4;font-size:11.5px}
+  .cite-mock:last-child{border-bottom:0}
+  .cite-mock .tag{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);border:1px solid #E0E7FF;border-radius:6px;padding:3px 7px}
+  .cite-mock .txt{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .summary-mock{font-size:12px;line-height:1.65;color:var(--ink-2);margin:0 0 10px}
+  .kw-row{display:flex;gap:6px;flex-wrap:wrap}
+  @media(max-width:860px){.feat-grid{grid-template-columns:1fr}}
+
+  /* Landing pricing preview */
+  .lp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  .lp{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm)}
+  .lp.hot{border-color:#C7D2FE;box-shadow:0 18px 44px rgba(67,56,202,.14)}
+  .lp .tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(135deg,#4338CA,#7C3AED);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;box-shadow:0 8px 16px rgba(67,56,202,.3)}
+  .lp .pname{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+  .lp .pprice{font-family:var(--font-display);font-size:38px;font-weight:800;letter-spacing:-.04em;margin:8px 0 2px;line-height:1.1;color:var(--ink)}
+  .lp .pprice small{font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .lp .pnote{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .lp ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+  .lp li{display:flex;gap:8px;font-size:13px;color:var(--ink-2);line-height:1.45}
+  .lp li .ic{color:var(--ok);font-weight:800;flex:0 0 16px}
+  .lp .btn{margin-top:auto}
+  .lp-foot{text-align:center;margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
+  @media(max-width:900px){.lp-grid{grid-template-columns:1fr;max-width:460px;margin:0 auto}}
+
+  /* FAQ */
+  .faq{max-width:800px;margin:0 auto;display:grid;gap:10px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .faq summary{cursor:pointer;padding:16px 18px;font-size:14.5px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;color:var(--ink)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+  .faq details[open] summary::after{content:'–'}
+  .faq details p{margin:0;padding:0 18px 17px;font-size:13.5px;line-height:1.7;color:var(--muted)}
+
+  /* CTA band */
+  .cta-band{
+    margin-top:78px;border-radius:26px;padding:52px 40px;position:relative;overflow:hidden;color:#fff;text-align:center;
+    background:radial-gradient(600px 300px at 90% 10%, rgba(255,228,92,.28), transparent 60%),
+      linear-gradient(135deg,#1E1B4B,#312E81 45%,#4338CA 80%,#6D28D9);
+    box-shadow:0 28px 60px rgba(49,46,129,.3);
+  }
+  .cta-band::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px);background-size:20px 20px;opacity:.5;pointer-events:none}
+  .cta-band h2{position:relative;margin:0 auto 10px;font-size:clamp(26px,3.6vw,40px);letter-spacing:-.035em;line-height:1.1;max-width:20ch}
+  .cta-band p{position:relative;margin:0 auto 24px;color:rgba(255,255,255,.78);font-size:14.5px;line-height:1.65;max-width:52ch}
+  .cta-band .btns{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  @media(max-width:640px){.cta-band{padding:38px 22px}}
+
+  /* Footer */
+  .footer{margin-top:70px;border-top:1px solid var(--line);padding:32px 0 40px}
+  .footer-grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .footer p{margin:8px 0 0;font-size:12.5px;color:var(--muted);max-width:40ch;line-height:1.65}
+  .footer-links{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:600}
+  .footer-links a{color:var(--ink-2)}
+  .footer-links a:hover{color:var(--brand)}
+  .footer-bottom{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted2)}
 </style>
 </head>
-<body data-accent="violet">
+<body class="landing">
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand"><span class="logo">S</span><span>SkripsiFlow<small>Milestone &amp; bimbingan skripsi</small></span></div>
-    <div class="spacer"></div>
-    <div id="userbox" style="display:none;align-items:center;gap:8px">
-      <span class="badge" id="planbadge" title="Paket aktif">FREE</span>
-      <span class="badge accent" id="username" title="Akun aktif"></span>
-      <button class="btn ghost sm" id="logout">Keluar</button>
-    </div>
-    <nav class="topnav">
-      <a href="../index.html">← Semua alat</a>
-      <a href="#" class="tab-link active" data-tab="milestone">Milestone</a>
-      <a href="#" class="tab-link" data-tab="berita">Berita Acara</a>
-      <a href="#" class="tab-link" data-tab="sitasi">Sitasi</a>
-      <a href="#" class="tab-link" data-tab="paper">Ringkas Paper</a>
+    <a class="brand" href="index.html">
+      <span class="logo">S</span>
+      <span>SkripsiFlow<small>Pendamping skripsi mahasiswa</small></span>
+    </a>
+    <nav class="topnav landing-links" style="margin-left:10px">
+      <a href="#fitur">Fitur</a>
+      <a href="#cara-kerja">Cara kerja</a>
       <a href="pricing.html">Harga</a>
-      <a href="account.html">Akun</a>
+      <a href="#faq">FAQ</a>
     </nav>
+    <div class="spacer"></div>
+    <div id="autharea" class="landing-auth"></div>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="page-head">
-    <h1>SkripsiFlow</h1>
-    <p>Pecah skripsi menjadi 40 micro-task terukur, catat bimbingan jadi Berita Acara resmi 1-klik, dan susun sitasi tanpa pusing format. Data tersimpan di perangkat Anda.</p>
-  </div>
-
-  <div id="plan-banner"></div>
-
-  <!-- ============ TAB: MILESTONE ============ -->
-  <section id="tab-milestone">
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-h"><span class="icon-chip">🎯</span><h2>Buat roadmap skripsi</h2></div>
-      <div class="form-row">
-        <div class="field"><label class="label">Nama mahasiswa</label><input class="input" id="ms-nama" placeholder="Nama lengkap"></div>
-        <div class="field"><label class="label">Target sidang</label><input class="input" type="date" id="ms-target"></div>
-      </div>
-      <div class="field"><label class="label">Topik / judul skripsi</label><input class="input" id="ms-topik" placeholder="Contoh: Pengaruh literasi digital terhadap perilaku belajar mahasiswa"></div>
-      <button class="btn" id="ms-generate">Generate 40 micro-task</button>
-      <button class="btn ghost" id="ms-reset">Reset</button>
-      <p class="tiny muted" style="margin:10px 0 0">Deadline tiap tugas dibagi merata dari hari ini sampai 2 minggu sebelum sidang (buffer revisi).</p>
-    </div>
-
-    <div class="card" id="ms-board" style="display:none">
-      <div class="card-h">
-        <span class="icon-chip">📈</span>
-        <div style="flex:1"><h2 id="ms-board-title">Roadmap</h2><div class="sub" id="ms-board-sub"></div></div>
-        <span class="badge accent" id="ms-pct">0%</span>
-      </div>
-      <div class="progress" style="margin-bottom:6px"><i id="ms-bar" style="width:0%"></i></div>
-      <div class="small muted" id="ms-count" style="margin-bottom:8px"></div>
-      <div id="ms-list"></div>
-    </div>
-  </section>
-
-  <!-- ============ TAB: BERITA ACARA ============ -->
-  <section id="tab-berita" style="display:none">
-    <div class="grid g2">
-      <div class="card no-print">
-        <div class="card-h"><span class="icon-chip">📝</span><h2>Catat bimbingan</h2></div>
-        <div class="form-row">
-          <div class="field"><label class="label">Tanggal bimbingan</label><input class="input" type="date" id="ba-tanggal"></div>
-          <div class="field"><label class="label">Bab / fokus</label><input class="input" id="ba-bab" placeholder="Contoh: Bab 3 — Metodologi"></div>
-        </div>
-        <div class="form-row">
-          <div class="field"><label class="label">Nama mahasiswa</label><input class="input" id="ba-nama" placeholder="Nama lengkap"></div>
-          <div class="field"><label class="label">NIM</label><input class="input" id="ba-nim" placeholder="NIM"></div>
-        </div>
-        <div class="field"><label class="label">Dosen pembimbing</label><input class="input" id="ba-dosen" placeholder="Nama dosen"></div>
-        <div class="field"><label class="label">Ringkasan hasil bimbingan</label><textarea class="input" id="ba-ringkas" placeholder="Contoh: Pembahasan instrumen penelitian dan uji validitas"></textarea></div>
-        <div class="field"><label class="label">Poin revisi (1 baris = 1 poin)</label><textarea class="input" id="ba-revisi" placeholder="Perjelas definisi operasional variabel&#10;Tambahkan tabel kisi-kisi instrumen&#10;Ganti sumber referensi &gt; 10 tahun"></textarea></div>
-        <div class="form-row">
-          <div class="field"><label class="label">Tindak lanjut</label><input class="input" id="ba-tindak" placeholder="Revisi dikumpulkan minggu depan"></div>
-          <div class="field"><label class="label">Tenggat revisi</label><input class="input" type="date" id="ba-tenggat"></div>
-        </div>
-        <button class="btn" id="ba-generate">Buat dokumen</button>
-        <button class="btn ghost" id="ba-print">🖨 Print / PDF</button>
-        <div class="quota-line" id="ba-quota"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-h no-print"><span class="icon-chip">📄</span><h2>Pratinjau Berita Acara</h2></div>
-        <div class="paper-doc" id="ba-preview"><p class="muted">Isi formulir di sebelah kiri, lalu klik <b>Buat dokumen</b>.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ TAB: SITASI ============ -->
-  <section id="tab-sitasi" style="display:none">
-    <div class="grid g2">
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">📚</span><h2>Sumber referensi</h2></div>
-        <div class="form-row">
-          <div class="field"><label class="label">Jenis sumber</label>
-            <select class="input" id="cit-jenis">
-              <option value="jurnal">Artikel jurnal</option>
-              <option value="buku">Buku</option>
-              <option value="web">Website / berita</option>
-            </select>
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="beranda">
+    <div class="landing-wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Pendamping skripsi mahasiswa</span>
+          <h1>Skripsi lebih <span class="hl">terarah</span>,<br>tetap karyamu sendiri.</h1>
+          <p class="hero-lead">Dari bingung cari arah sampai revisi bimbingan, SkripsiFlow membantumu memecah skripsi jadi langkah kecil yang jelas — tanpa mengerjakan semuanya untukmu.</p>
+          <div class="hero-cta">
+            <a class="btn lg" href="app.html">Mulai gratis <span aria-hidden="true">→</span></a>
+            <a class="btn ghost lg" href="#cara-kerja">Lihat cara kerja</a>
           </div>
-          <div class="field"><label class="label">Tahun</label><input class="input" id="cit-tahun" placeholder="2024"></div>
+          <ul class="hero-trust">
+            <li><span class="tick">✓</span> Gratis untuk mulai — upgrade kalau butuh lebih</li>
+            <li><span class="tick">✓</span> Data tersimpan di perangkatmu, tanpa instalasi</li>
+          </ul>
         </div>
-        <div class="field"><label class="label">Penulis (pisahkan dengan titik koma)</label><input class="input" id="cit-penulis" placeholder="Budi Santoso; Rina Wati; Ani Lestari"></div>
-        <div class="field"><label class="label">Judul</label><input class="input" id="cit-judul" placeholder="Judul artikel / buku"></div>
-        <div class="form-row" id="cit-jurnal-fields">
-          <div class="field"><label class="label">Nama jurnal</label><input class="input" id="cit-jurnal" placeholder="Jurnal Psikologi Indonesia"></div>
-          <div class="field"><label class="label">Volume (Halaman) / Edisi</label><input class="input" id="cit-vol" placeholder="12(3), 45–58"></div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="paper-card">
+            <div class="paper-top">
+              <span class="paper-chip">Draf Bab 1 — Latar Belakang</span>
+              <span class="paper-dots"><i></i><i></i><i></i></span>
+            </div>
+            <div class="paper-heading">1.1 Latar Belakang</div>
+            <div class="skel w90"></div>
+            <div class="skel w80"></div>
+            <div class="skel w65"></div>
+            <p class="paper-text">Banyak mahasiswa tingkat akhir <span class="hl-y">kesulitan merumuskan judul</span> yang sesuai dengan minat, data, dan arah penelitian. Selain itu, catatan revisi dari dosen sering <span class="hl-y">tersebar di chat dan dokumen berbeda</span>.</p>
+            <div class="skel w88"></div>
+            <div class="skel w70"></div>
+          </div>
+
+          <div class="sticky-note">
+            <strong>Catatan dosen</strong>
+            <p>Fokuskan dulu masalahnya. Referensi nanti dicek ulang ke jurnal asli.</p>
+          </div>
+
+          <div class="float-card fc-1">
+            <span class="fc-ic">✅</span>
+            <div><b>12 / 40 micro-task</b><small>roadmap berjalan</small></div>
+          </div>
+          <div class="float-card fc-2">
+            <span class="fc-ic">📚</span>
+            <div><b>APA · IEEE · Harvard</b><small>3 gaya sitasi</small></div>
+          </div>
         </div>
-        <div class="field"><label class="label">DOI / URL</label><input class="input" id="cit-url" placeholder="https://doi.org/..."></div>
-        <button class="btn" id="cit-generate">Generate sitasi</button>
-        <button class="btn ghost" id="cit-copyall">Copy semua</button>
       </div>
 
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">✍️</span><h2>Hasil</h2></div>
-        <div id="cit-out"><div class="empty">Belum ada sitasi.</div></div>
-        <button class="btn ghost sm" id="cit-save" style="margin-top:10px">💾 Simpan ke daftar pustaka lokal</button>
-        <button class="btn ghost sm" id="cit-export" style="margin-top:10px">⬇ Ekspor daftar pustaka <span class="tiny" style="opacity:.75">(Pro)</span></button>
-        <div class="quota-line" id="cit-quota"></div>
-        <div id="cit-list" style="margin-top:14px"></div>
+      <!-- Stats strip -->
+      <div class="lstats" style="margin-top:34px">
+        <div class="lstat"><span class="n">40</span><span class="l">Micro-task siap pakai dari proposal sampai sidang</span></div>
+        <div class="lstat"><span class="n">3</span><span class="l">Gaya sitasi: APA 7, IEEE, dan Harvard</span></div>
+        <div class="lstat"><span class="n">1 klik</span><span class="l">Berita Acara bimbingan siap cetak &amp; PDF</span></div>
+        <div class="lstat"><span class="n">100%</span><span class="l">Data tersimpan di perangkatmu</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ TAB: PAPER ============ -->
-  <section id="tab-paper" style="display:none">
-    <div class="grid g2">
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">🔎</span><h2>Ringkas paper / abstrak</h2></div>
-        <p class="small muted" style="margin-top:0">Tempel abstrak atau teks paper (Indonesia/Inggris). Alat ini melakukan <b>perangkuman ekstraktif lokal</b> — memilih kalimat paling informatif, bukan terjemahan mesin.</p>
-        <div class="field"><label class="label">Teks paper</label><textarea class="input" id="pp-text" style="min-height:220px" placeholder="Tempel abstrak di sini..."></textarea></div>
-        <div class="field"><label class="label">Jumlah kalimat ringkasan</label>
-          <select class="input" id="pp-n"><option>3</option><option selected>5</option><option>7</option></select>
-        </div>
-        <button class="btn" id="pp-go">Ringkas sekarang</button>
+  <!-- ================= MASALAH ================= -->
+  <section class="sec-alt" id="masalah">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">Masalahnya</span>
+        <h2>Ngerjain skripsi itu berat, apalagi kalau jalannya nggak jelas.</h2>
+        <p>Empat hal ini yang paling sering bikin progres mandek di tengah jalan.</p>
       </div>
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">🧠</span><h2>Inti sari</h2></div>
-        <div id="pp-out"><div class="empty">Hasil ringkasan muncul di sini.</div></div>
+      <div class="prob-grid">
+        <div class="prob">
+          <div class="pi">🧭</div>
+          <h3>Arah masih mentok</h3>
+          <p>Bingung mau mulai dari mana, dan takut salah langkah sejak awal.</p>
+        </div>
+        <div class="prob">
+          <div class="pi">🔁</div>
+          <h3>Revisi dosen tercecer</h3>
+          <p>Catatan revisi tersebar di chat, email, dan kertas — lupa mana yang belum dikerjakan.</p>
+        </div>
+        <div class="prob">
+          <div class="pi">📚</div>
+          <h3>Sitasi bikin pusing</h3>
+          <p>Format APA, IEEE, dan Harvard beda-beda, gampang keliru satu titik koma.</p>
+        </div>
+        <div class="prob">
+          <div class="pi">⏰</div>
+          <h3>Deadline terasa mendadak</h3>
+          <p>Tidak ada peta perjalanan dari proposal sampai sidang, jadi waktu habis tanpa terasa.</p>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- ================= CARA KERJA ================= -->
+  <section class="sec" id="cara-kerja">
+    <div class="landing-wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Cara kerja</span>
+        <h2>Tiga langkah, satu alur yang lebih rapi.</h2>
+        <p>SkripsiFlow tidak menulis skripsimu. Ia menyiapkan peta, merapikan catatan, dan mengingatkan langkah berikutnya — keputusan akhir tetap milikmu.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="sn"><i>01</i> Peta perjalanan</span>
+          <h3>Buat roadmap</h3>
+          <p>Isi target sidang, SkripsiFlow pecah skripsi jadi 40 micro-task dengan tenggat realistis di tiap tahap.</p>
+          <div class="step-mock">
+            <div class="mock-task"><span class="mt-check on">✓</span> Tentukan topik &amp; rumusan masalah</div>
+            <div class="mock-task"><span class="mt-check on">✓</span> Kumpulkan 5 jurnal referensi awal</div>
+            <div class="mock-task"><span class="mt-check"></span> Susun latar belakang penelitian</div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="sn"><i>02</i> Catatan rapi</span>
+          <h3>Catat bimbingan</h3>
+          <p>Revisi dosen langsung berubah jadi Berita Acara resmi — siap dicetak atau dijadikan PDF.</p>
+          <div class="step-mock">
+            <div class="mock-doc-title">BERITA ACARA BIMBINGAN</div>
+            <div class="skel w90" style="margin:9px 0 6px"></div>
+            <div class="skel w70" style="margin-bottom:10px"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge accent">Bab 3</span><span class="badge">3 poin revisi</span></div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="sn"><i>03</i> Referensi &amp; ringkasan</span>
+          <h3>Susun sitasi &amp; ringkas paper</h3>
+          <p>Generate sitasi dalam tiga gaya sekaligus, simpan daftar pustaka, dan ringkas abstrak secara lokal.</p>
+          <div class="step-mock">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">
+              <span class="badge accent">APA 7</span><span class="badge">IEEE</span><span class="badge">Harvard</span>
+            </div>
+            <div class="skel w88"></div>
+            <div class="skel w65" style="margin-bottom:0"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FITUR ================= -->
+  <section class="sec" id="fitur">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">Fitur</span>
+        <h2>Satu tempat untuk langkah yang paling sering bikin macet.</h2>
+        <p>Semua alat bekerja langsung di browser — tanpa instalasi, tanpa kirim data ke mana pun.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="fi">🎯</div>
+          <h3>Roadmap 40 micro-task</h3>
+          <p>Pecah skripsi jadi tugas-tugas kecil yang terukur, dengan deadline dibagi merata sampai dua minggu sebelum sidang.</p>
+          <div class="fm">
+            <div class="rowline"><span>Progress roadmap</span><span style="color:var(--brand)">34%</span></div>
+            <div class="progress" style="margin-bottom:10px"><i style="width:34%"></i></div>
+            <div class="mock-task"><span class="mt-check on">✓</span> Tulis Bab 1 lengkap</div>
+            <div class="mock-task"><span class="mt-check on">✓</span> Revisi Bab 1</div>
+            <div class="mock-task"><span class="mt-check"></span> Tulis tinjauan pustaka bagian 1</div>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="fi">📝</div>
+          <h3>Berita Acara 1-klik</h3>
+          <p>Catat tanggal, dosen, ringkasan, dan poin revisi — lalu jadikan dokumen resmi dengan kop dan kolom tanda tangan.</p>
+          <div class="fm">
+            <div class="mini-paper">
+              <div class="mp-k">Dokumen bimbingan</div>
+              <div class="mp-t">BERITA ACARA BIMBINGAN SKRIPSI</div>
+              <div class="skel w90" style="margin:0 auto 6px"></div>
+              <div class="skel w70" style="margin:0 auto 6px"></div>
+              <div class="skel w80" style="margin:0 auto 0"></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+              <span class="badge ok">Siap print / PDF</span><span class="badge">Revisi per poin</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="fi">📚</div>
+          <h3>Sitasi 3 gaya sekaligus</h3>
+          <p>Isi sumber sekali, dapatkan format APA 7, IEEE, dan Harvard. Simpan ke daftar pustaka lokal dan ekspor untuk Pro.</p>
+          <div class="fm">
+            <div class="cite-mock"><span class="tag">APA 7</span><span class="txt">Santoso, B., &amp; Wati, R. (2024). Literasi digital…</span></div>
+            <div class="cite-mock"><span class="tag">IEEE</span><span class="txt">B. Santoso and R. Wati, "Literasi digital…"</span></div>
+            <div class="cite-mock"><span class="tag">Harvard</span><span class="txt">Santoso, B. and Wati, R. (2024) 'Literasi digital…'</span></div>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="fi">🔎</div>
+          <h3>Ringkas paper secara lokal</h3>
+          <p>Tempel abstrak atau teks paper, SkripsiFlow memilih kalimat paling informatif dan kata kuncinya — tanpa upload ke server.</p>
+          <div class="fm">
+            <p class="summary-mock">Penelitian ini menganalisis pengaruh literasi digital terhadap perilaku belajar mahasiswa dengan metode survei pada 240 responden. Hasil menunjukkan korelasi positif yang signifikan.</p>
+            <div class="kw-row">
+              <span class="badge accent">literasi digital</span><span class="badge accent">perilaku belajar</span><span class="badge">mahasiswa</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HARGA ================= -->
+  <section class="sec" id="harga">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">Harga</span>
+        <h2>Mulai gratis. Upgrade kalau butuh lebih.</h2>
+        <p>Paket Free cukup untuk mencoba alur kerja. Pro membuka roadmap penuh, sitasi tanpa batas, dan Berita Acara siap cetak.</p>
+      </div>
+      <div class="lp-grid">
+        <div class="lp">
+          <div class="pname">Free</div>
+          <div class="pprice">Rp0 <small>/ selamanya</small></div>
+          <div class="pnote">Cocok untuk mulai mencoba</div>
+          <ul>
+            <li><span class="ic">✓</span> 10 micro-task pertama</li>
+            <li><span class="ic">✓</span> 3 sitasi tersimpan</li>
+            <li><span class="ic">✓</span> 1 ekspor Berita Acara</li>
+            <li><span class="ic">✓</span> Pratinjau &amp; perangkum paper</li>
+          </ul>
+          <a class="btn ghost block" href="app.html">Mulai gratis</a>
+        </div>
+        <div class="lp hot">
+          <div class="tag">Paling populer</div>
+          <div class="pname">Pro Bulanan</div>
+          <div class="pprice">Rp39.000 <small>/ bulan</small></div>
+          <div class="pnote">Fleksibel, aktif 30 hari</div>
+          <ul>
+            <li><span class="ic">✓</span> 40 micro-task + progres penuh</li>
+            <li><span class="ic">✓</span> Sitasi tanpa batas</li>
+            <li><span class="ic">✓</span> Berita Acara tanpa batas</li>
+            <li><span class="ic">✓</span> Ekspor daftar pustaka</li>
+          </ul>
+          <a class="btn block" href="checkout.html?plan=monthly">Pilih Pro Bulanan</a>
+        </div>
+        <div class="lp">
+          <div class="pname">Pro Semester</div>
+          <div class="pprice">Rp149.000 <small>/ 6 bulan</small></div>
+          <div class="pnote">≈ Rp24.833/bulan · hemat 36%</div>
+          <ul>
+            <li><span class="ic">✓</span> Semua fitur Pro</li>
+            <li><span class="ic">✓</span> Masa aktif 6 bulan penuh</li>
+            <li><span class="ic">✓</span> Hemat Rp85.000 vs bulanan</li>
+            <li><span class="ic">✓</span> Otomatis menambah jika sudah Pro</li>
+          </ul>
+          <a class="btn ghost block" href="checkout.html?plan=semester">Pilih Pro Semester</a>
+        </div>
+      </div>
+      <p class="lp-foot">
+        Bandingkan semua fitur di <a href="pricing.html"><b>halaman harga</b></a> · Mode demo: pembayaran simulasi, tidak ada tagihan nyata.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="sec" id="faq">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">FAQ</span>
+        <h2>Pertanyaan yang wajar sebelum mulai.</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Apakah SkripsiFlow gratis?</summary>
+          <p>Ya. Paket Free bisa dipakai tanpa biaya untuk 10 micro-task pertama, 3 sitasi tersimpan, dan 1 ekspor Berita Acara. Upgrade ke Pro (Rp39.000/bulan atau Rp149.000/semester) kalau butuh semuanya tanpa batas.</p>
+        </details>
+        <details>
+          <summary>Apakah SkripsiFlow mengerjakan skripsi saya?</summary>
+          <p>Bukan. SkripsiFlow adalah alat bantu: memecah tugas, merapikan catatan bimbingan, menyusun format sitasi, dan meringkas teks. Isi, argumen, dan keputusan akhir tetap milikmu — tetap cek ulang hasilnya bersama dosen.</p>
+        </details>
+        <details>
+          <summary>Di mana data saya disimpan?</summary>
+          <p>Semua data (roadmap, sitasi, Berita Acara, akun) tersimpan di penyimpanan browser perangkatmu. Tidak ada server yang menerima datamu, dan tidak ada data yang dikirim ke pihak ketiga.</p>
+        </details>
+        <details>
+          <summary>Apakah pembayarannya sungguhan?</summary>
+          <p>Belum — ini versi demo. Checkout QRIS, e-wallet, Virtual Account, dan kartu adalah simulasi; tidak ada uang yang ditagih. Status Pro aktif otomatis setelah simulasi pembayaran berhasil, dan bisa juga lewat kode lisensi demo di halaman Akun.</p>
+        </details>
+        <details>
+          <summary>Apakah akun bisa dipakai lintas perangkat?</summary>
+          <p>Untuk demo ini belum. Akun dan status paket tersimpan lokal di browser yang sama, jadi gunakan perangkat yang sama saat presentasi. Sinkronisasi lintas perangkat butuh backend (misalnya Firebase atau Supabase).</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <div class="landing-wrap">
+    <section class="cta-band">
+      <h2>Siap bikin skripsi lebih terarah?</h2>
+      <p>Mulai dari roadmap 40 micro-task hari ini. Gratis, langsung di browser, tanpa kartu kredit.</p>
+      <div class="btns">
+        <a class="btn white lg" href="app.html">Mulai gratis <span aria-hidden="true">→</span></a>
+        <a class="btn outline-light lg" href="pricing.html">Lihat semua paket</a>
+      </div>
+    </section>
+  </div>
 </main>
 
-<script src="../assets/app.js"></script>
+<footer class="footer">
+  <div class="landing-wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html">
+          <span class="logo">S</span>
+          <span>SkripsiFlow<small>Pendamping skripsi mahasiswa</small></span>
+        </a>
+        <p>Alat bantu terstruktur untuk mahasiswa tingkat akhir: roadmap, bimbingan, sitasi, dan ringkasan — tetap karyamu sendiri.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#fitur">Fitur</a>
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="pricing.html">Harga</a>
+        <a href="login.html">Masuk</a>
+        <a href="register.html">Daftar</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 SkripsiFlow · Proyek demo kelompok — bukan layanan berbayar nyata.</span>
+      <span>Dibuat dengan HTML, CSS, dan JavaScript — tanpa server.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="auth.js"></script>
+<script src="plan.js"></script>
 <script>
-/* ---------------- Akun & paket ---------------- */
 (() => {
+  const area = document.getElementById('autharea');
   const s = SFAuth.session();
   if (s) {
-    $('#username').textContent = '👤 ' + s.name;
-    $('#userbox').style.display = 'flex';
-  }
-  $('#logout').addEventListener('click', () => {
-    if (confirm('Keluar dari akun ' + (s ? s.name : '') + '?')) SFAuth.logout();
-  });
-
-  function renderPlanChrome() {
     const pro = SFPlan.isPro();
-    const badge = $('#planbadge');
-    badge.textContent = pro ? '⭐ PRO' : 'FREE';
-    badge.className = 'badge ' + (pro ? 'ok' : '');
-    badge.title = pro ? 'Pro aktif sampai ' + fmtDate(SFPlan.current().expiresAt) : 'Paket gratis';
-
-    const b = $('#plan-banner');
-    if (pro) {
-      const p = SFPlan.current();
-      b.innerHTML = `<div class="plan-banner pro">
-        <span style="font-size:18px">⭐</span>
-        <div style="flex:1;min-width:190px">
-          <div class="pb-t">Paket Pro aktif</div>
-          <div class="pb-s">Semua fitur terbuka · ${SFPlan.daysLeft()} hari lagi (s/d ${esc(fmtDate(p.expiresAt))})</div>
-        </div>
-        <a class="btn ghost sm" href="account.html">Kelola langganan</a>
-      </div>`;
-    } else {
-      b.innerHTML = `<div class="plan-banner">
-        <span style="font-size:18px">🔒</span>
-        <div style="flex:1;min-width:190px">
-          <div class="pb-t">Kamu memakai paket Free</div>
-          <div class="pb-s">10 dari 40 micro-task · 3 sitasi · 1 ekspor Berita Acara. Upgrade untuk membuka semuanya.</div>
-        </div>
-        <a class="btn sm" href="pricing.html">Upgrade ke Pro</a>
-        <a class="btn ghost sm" href="account.html">Akun</a>
-      </div>`;
-    }
+    area.innerHTML =
+      (pro ? '<span class="badge ok">⭐ PRO</span>' : '') +
+      '<a class="btn ghost sm" href="account.html">Akun saya</a>' +
+      '<a class="btn sm" href="app.html">Buka aplikasi →</a>';
+  } else {
+    area.innerHTML =
+      '<a class="btn ghost sm" href="login.html">Masuk</a>' +
+      '<a class="btn sm" href="register.html">Mulai gratis</a>';
   }
-  renderPlanChrome();
 })();
-</script>
-<script>
-/* ---------------- Tabs ---------------- */
-$$('.tab-link').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault();
-  const tab = a.dataset.tab;
-  $$('.tab-link').forEach(x => x.classList.toggle('active', x === a));
-  ['milestone','berita','sitasi','paper'].forEach(t => {
-    $('#tab-' + t).style.display = (t === tab) ? '' : 'none';
-  });
-}));
-
-/* ---------------- Milestone ---------------- */
-const PHASES = [
-  ['Tahap 1 · Proposal & Studi Pustaka', [
-    'Tentukan topik & rumusan masalah','Kumpulkan 5 jurnal referensi awal','Susun latar belakang penelitian',
-    'Identifikasi research gap','Tulis tujuan & manfaat penelitian','Rancang kerangka teori awal',
-    'Ajukan dosen pembimbing','Konsultasi draf proposal','Susun instrumen/metode awal','Finalisasi proposal & ACC'
-  ]],
-  ['Tahap 2 · Bab 1–3', [
-    'Tulis Bab 1 lengkap','Revisi Bab 1','Tulis tinjauan pustaka bagian 1','Lengkapi matriks penelitian terdahulu',
-    'Tulis Bab 2 lengkap','Revisi Bab 2','Tulis metode penelitian (Bab 3)','Susun instrumen pengumpulan data',
-    'Revisi Bab 3','ACC Bab 1–3 untuk pengambilan data'
-  ]],
-  ['Tahap 3 · Pengumpulan Data', [
-    'Uji validitas & reliabilitas instrumen','Pengumpulan data tahap 1','Pengumpulan data tahap 2',
-    'Bersihkan & koding data','Cek kelengkapan responden','Rekap data siap analisis'
-  ]],
-  ['Tahap 4 · Analisis & Bab 4', [
-    'Uji asumsi / prasyarat analisis','Analisis deskriptif','Uji hipotesis / analisis utama',
-    'Susun tabel & grafik hasil','Tulis Bab 4','Revisi Bab 4','Interpretasi hasil vs teori'
-  ]],
-  ['Tahap 5 · Bab 5 & Finishing', [
-    'Tulis kesimpulan','Tulis saran','Tulis abstrak (ID + EN)','Rapikan daftar pustaka & sitasi','Cek Turnitin / plagiarisme'
-  ]],
-  ['Tahap 6 · Persiapan Sidang', [
-    'Bimbingan pra-sidang & ACC sidang','Latihan presentasi + antisipasi pertanyaan penguji'
-  ]]
-];
-
-let ms = store.get('sf.ms', null);
-
-function buildTasks(topik, target) {
-  const start = new Date(); start.setHours(0,0,0,0);
-  const end = new Date(target); end.setDate(end.getDate() - 14);
-  const total = PHASES.reduce((n,p)=>n+p[1].length,0);
-  const span = Math.max(1, Math.ceil((end - start) / 86400000));
-  let k = 0; const tasks = [];
-  PHASES.forEach(([phase, items]) => {
-    items.forEach(name => {
-      const d = new Date(start); d.setDate(d.getDate() + Math.round(span * (k / Math.max(1,total-1))));
-      tasks.push({ id: 't' + k, phase, name, due: d.toISOString().slice(0,10), done: false });
-      k++;
-    });
-  });
-  return tasks;
-}
-
-function renderMilestone() {
-  if (!ms || !ms.tasks.length) { $('#ms-board').style.display = 'none'; return; }
-  $('#ms-board').style.display = '';
-  $('#ms-board-title').textContent = ms.topik || 'Roadmap skripsi';
-  $('#ms-board-sub').textContent = 'Target sidang: ' + fmtDate(ms.target) + (ms.nama ? ' · ' + ms.nama : '');
-  const done = ms.tasks.filter(t => t.done).length;
-  const pct = Math.round(done / ms.tasks.length * 100);
-  $('#ms-bar').style.width = pct + '%';
-  $('#ms-pct').textContent = pct + '%';
-  $('#ms-count').textContent = done + ' dari ' + ms.tasks.length + ' tugas selesai' +
-    (SFPlan.isPro() ? '' : ' · ' + Math.min(ms.tasks.length, SFPlan.limits().tasks) + ' terbuka di paket Free');
-
-  const today = todayISO();
-  const lim = SFPlan.limits().tasks;
-  const visible = ms.tasks.slice(0, lim);
-  let html = '', lastPhase = '';
-  visible.forEach(t => {
-    if (t.phase !== lastPhase) {
-      html += `<div class="phase-title">${esc(t.phase)} <span class="line"></span></div>`;
-      lastPhase = t.phase;
-    }
-    const late = !t.done && t.due < today;
-    html += `<div class="item ${t.done ? 'done' : ''}">
-      <label class="check" style="flex:1;padding:0">
-        <input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''}>
-        <span class="t">${esc(t.name)}</span>
-      </label>
-      <span class="badge ${late ? 'bad' : (t.done ? 'ok' : '')}" style="white-space:nowrap">${late ? '⚠ ' : ''}${fmtDate(t.due)}</span>
-    </div>`;
-  });
-  if (visible.length < ms.tasks.length) {
-    const locked = ms.tasks.length - visible.length;
-    html += `<div class="locked-box">
-      <div class="lb-ic">🔒</div>
-      <div class="lb-t">${locked} micro-task lainnya terkunci</div>
-      <div class="lb-s">Paket Free hanya menampilkan ${lim} tugas pertama. Upgrade ke Pro untuk membuka roadmap lengkap ${ms.tasks.length} tugas beserta progresnya.</div>
-      <a class="btn sm" href="pricing.html">Upgrade ke Pro →</a>
-    </div>`;
-  }
-  $('#ms-list').innerHTML = html;
-}
-
-$('#ms-generate').addEventListener('click', () => {
-  const topik = $('#ms-topik').value.trim();
-  const target = $('#ms-target').value;
-  const nama = $('#ms-nama').value.trim();
-  if (!target) return toast('Isi target sidang dulu');
-  if (new Date(target) <= new Date()) return toast('Target sidang harus di masa depan');
-  ms = { topik, target, nama, tasks: buildTasks(topik, target) };
-  store.set('sf.ms', ms);
-  renderMilestone();
-  const lim = SFPlan.limits().tasks;
-  toast(SFPlan.isPro() ? 'Roadmap 40 micro-task dibuat' : 'Roadmap dibuat — ' + (ms.tasks.length - lim) + ' tugas terkunci di paket Free');
-});
-
-$('#ms-reset').addEventListener('click', () => {
-  if (!confirm('Hapus roadmap dan semua progres?')) return;
-  ms = null; localStorage.removeItem('sf.ms'); renderMilestone(); toast('Roadmap direset');
-});
-
-$('#ms-list').addEventListener('change', e => {
-  if (e.target.type !== 'checkbox') return;
-  const t = ms.tasks.find(x => x.id === e.target.dataset.id);
-  if (!t) return;
-  t.done = e.target.checked;
-  store.set('sf.ms', ms);
-  renderMilestone();
-});
-
-// prefill
-if (ms) { $('#ms-topik').value = ms.topik || ''; $('#ms-target').value = ms.target || ''; $('#ms-nama').value = ms.nama || ''; }
-renderMilestone();
-$('#ba-tanggal').value = todayISO();
-
-/* ---------------- Berita Acara ---------------- */
-function buildBerita() {
-  const get = id => $('#' + id).value.trim();
-  const revisi = get('ba-revisi').split('\n').map(s => s.trim()).filter(Boolean);
-  const d = {
-    tanggal: get('ba-tanggal') || todayISO(), bab: get('ba-bab'), nama: get('ba-nama') || (ms && ms.nama) || '',
-    nim: get('ba-nim'), dosen: get('ba-dosen'), ringkas: get('ba-ringkas'),
-    revisi, tindak: get('ba-tindak'), tenggat: get('ba-tenggat')
-  };
-  const revisiHtml = revisi.length
-    ? '<ol style="padding-left:20px;margin:8px 0">' + revisi.map(r => `<li>${esc(r)}</li>`).join('') + '</ol>'
-    : '<p class="muted">-</p>';
-  $('#ba-preview').innerHTML = `
-    <div class="kop">
-      <div class="t">BERITA ACARA BIMBINGAN SKRIPSI</div>
-      <div style="font-size:12px;color:var(--muted)">Dokumen catatan bimbingan akademik</div>
-    </div>
-    <table style="width:100%;font-size:13.5px;margin-bottom:12px">
-      <tr><td style="width:130px;padding:3px 0">Hari/Tanggal</td><td>: ${esc(fmtDate(d.tanggal))}</td></tr>
-      <tr><td style="padding:3px 0">Nama Mahasiswa</td><td>: ${esc(d.nama || '-')}</td></tr>
-      <tr><td style="padding:3px 0">NIM</td><td>: ${esc(d.nim || '-')}</td></tr>
-      <tr><td style="padding:3px 0">Dosen Pembimbing</td><td>: ${esc(d.dosen || '-')}</td></tr>
-      <tr><td style="padding:3px 0">Fokus Bimbingan</td><td>: ${esc(d.bab || '-')}</td></tr>
-    </table>
-    <p style="margin:10px 0 4px"><b>Ringkasan hasil bimbingan:</b></p>
-    <p style="margin:0 0 10px">${esc(d.ringkas || '-')}</p>
-    <p style="margin:10px 0 4px"><b>Poin revisi / arahan dosen:</b></p>
-    ${revisiHtml}
-    <p style="margin:10px 0 4px"><b>Tindak lanjut:</b> ${esc(d.tindak || '-')}</p>
-    <p style="margin:0 0 24px"><b>Tenggat revisi:</b> ${d.tenggat ? esc(fmtDate(d.tenggat)) : '-'}</p>
-    <table style="width:100%;font-size:13.5px;margin-top:30px;text-align:center">
-      <tr>
-        <td style="width:50%">Dosen Pembimbing,<br><br><br><br>( ${esc(d.dosen || '................')} )</td>
-        <td style="width:50%">Mahasiswa,<br><br><br><br>( ${esc(d.nama || '................')} )</td>
-      </tr>
-    </table>`;
-  store.set('sf.lastBerita', d);
-}
-function renderBeritaQuota() {
-  const el = $('#ba-quota');
-  if (!el) return;
-  if (SFPlan.isPro()) {
-    el.className = 'quota-line';
-    el.innerHTML = '<span class="badge ok">⭐ PRO · ekspor Berita Acara tanpa batas</span>';
-    return;
-  }
-  const used = Number(store.get('sf.beritaPrint', 0)) || 0;
-  const lim = SFPlan.limits().berita;
-  const full = used >= lim;
-  el.className = 'quota-line' + (full ? ' full' : '');
-  el.innerHTML = '<span>Kuota ekspor (print/PDF): <b>' + Math.min(used, lim) + '/' + lim + '</b></span>' +
-    (full ? '<a href="pricing.html">Upgrade untuk ekspor lagi →</a>' : '<span class="muted">· pratinjau tetap gratis</span>');
-}
-
-$('#ba-generate').addEventListener('click', () => { buildBerita(); toast('Dokumen dibuat'); });
-
-$('#ba-print').addEventListener('click', () => {
-  if (!SFPlan.isPro()) {
-    const used = Number(store.get('sf.beritaPrint', 0)) || 0;
-    const lim = SFPlan.limits().berita;
-    if (used >= lim) {
-      toast('Kuota ekspor Berita Acara habis — upgrade ke Pro');
-      renderBeritaQuota();
-      const link = document.querySelector('#ba-quota a');
-      if (link) link.focus();
-      return;
-    }
-    store.set('sf.beritaPrint', used + 1);
-    renderBeritaQuota();
-  }
-  buildBerita();
-  setTimeout(() => window.print(), 150);
-});
-
-renderBeritaQuota();
-if (store.get('sf.lastBerita', null)) { /* biarkan kosong, form manual */ }
-
-/* ---------------- Sitasi ---------------- */
-function initials(fullName) {
-  const parts = fullName.trim().split(/\s+/);
-  if (!parts[0]) return { sur: '', ini: '' };
-  const sur = parts[parts.length - 1];
-  const ini = parts.slice(0, -1).map(p => p[0] ? p[0].toUpperCase() + '.' : '').join(' ');
-  return { sur, ini };
-}
-function authors(style) {
-  const raw = $('#cit-penulis').value.split(';').map(s => s.trim()).filter(Boolean);
-  const list = raw.map(initials);
-  if (!list.length) return 'Anonim';
-  if (style === 'apa') {
-    if (list.length === 1) return `${list[0].sur}, ${list[0].ini}`;
-    if (list.length === 2) return `${list[0].sur}, ${list[0].ini}, & ${list[1].sur}, ${list[1].ini}`;
-    return list.slice(0, -1).map(a => `${a.sur}, ${a.ini}`).join(', ') + ', & ' + list[list.length-1].sur + ', ' + list[list.length-1].ini;
-  }
-  if (style === 'ieee') {
-    const names = list.map(a => `${a.ini} ${a.sur}`);
-    return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ', and ' + names[names.length-1];
-  }
-  const names = list.map(a => `${a.sur}, ${a.ini}`);
-  return names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length-1];
-}
-
-function buildCitation(style) {
-  const jenis = $('#cit-jenis').value, tahun = $('#cit-tahun').value.trim(),
-        judul = $('#cit-judul').value.trim(), jurnal = $('#cit-jurnal').value.trim(),
-        vol = $('#cit-vol').value.trim(), url = $('#cit-url').value.trim();
-  if (!judul) return null;
-  const a = authors(style), y = tahun || 'n.d.';
-  if (jenis === 'jurnal') {
-    if (style === 'apa') return `${a} (${y}). ${judul}. ${jurnal}${vol ? ', ' + vol : ''}. ${url}`.replace(/\s+/g,' ').trim();
-    if (style === 'ieee') return `${a}, "${judul}," ${jurnal}${vol ? ', vol. ' + vol.split('(')[0].trim() : ''}, ${y}${url ? ', doi: ' + url : ''}.`.replace(/\s+/g,' ');
-    return `${a} (${y}) '${judul}', ${jurnal}${vol ? ', ' + vol : ''}. ${url ? 'Available at: ' + url : ''}`.replace(/\s+/g,' ').trim();
-  }
-  if (jenis === 'buku') {
-    if (style === 'apa') return `${a} (${y}). ${judul}. ${url || 'Penerbit'}.`;
-    if (style === 'ieee') return `${a}, ${judul}. ${y}.`;
-    return `${a} (${y}) ${judul}. ${url || 'Penerbit'}.`;
-  }
-  if (style === 'apa') return `${a} (${y}). ${judul}. Diakses dari ${url}`;
-  if (style === 'ieee') return `${a}, "${judul}," ${y}. [Online]. Available: ${url}`;
-  return `${a} (${y}) ${judul}. Available at: ${url}`;
-}
-
-let lastCitations = [];
-$('#cit-generate').addEventListener('click', () => {
-  const out = {};
-  ['apa','ieee','harvard'].forEach(s => out[s] = buildCitation(s));
-  if (!out.apa) return toast('Isi judul dulu');
-  lastCitations = [
-    { label: 'APA 7', text: out.apa },
-    { label: 'IEEE', text: out.ieee },
-    { label: 'Harvard', text: out.harvard }
-  ];
-  $('#cit-out').innerHTML = lastCitations.map(c => `
-    <div class="cite-card">
-      <h4>${c.label} <button class="btn ghost sm no-print" data-copy="${esc(c.text)}" style="float:right;margin-top:-3px">Copy</button></h4>
-      <div class="cite-text">${esc(c.text)}</div>
-    </div>`).join('');
-});
-$('#cit-out').addEventListener('click', e => {
-  const b = e.target.closest('[data-copy]');
-  if (b) copyText(b.dataset.copy);
-});
-$('#cit-copyall').addEventListener('click', () => {
-  if (!lastCitations.length) return toast('Generate dulu');
-  copyText(lastCitations.map(c => c.label + ':\n' + c.text).join('\n\n'));
-});
-
-function renderCiteQuota() {
-  const el = $('#cit-quota');
-  if (!el) return;
-  const list = store.get('sf.cites', []);
-  if (SFPlan.isPro()) {
-    el.className = 'quota-line';
-    el.innerHTML = '<span class="badge ok">⭐ PRO · sitasi tanpa batas</span>';
-    return;
-  }
-  const lim = SFPlan.limits().citations;
-  const full = list.length >= lim;
-  el.className = 'quota-line' + (full ? ' full' : '');
-  el.innerHTML = '<span>Sitasi tersimpan: <b>' + list.length + '/' + lim + '</b></span>' +
-    (full ? '<a href="pricing.html">Batas Free — upgrade ke Pro →</a>' : '');
-}
-
-function renderCiteList() {
-  const list = store.get('sf.cites', []);
-  $('#cit-list').innerHTML = list.length
-    ? `<div class="small muted" style="margin-bottom:6px">Daftar pustaka tersimpan (${list.length})</div>` +
-      list.map((c,i) => `<div class="item"><span class="t">${esc(c)}</span><button class="btn ghost sm" data-delcite="${i}">✕</button></div>`).join('') +
-      `<button class="btn ghost sm" id="cit-clearlist" style="margin-top:8px">Kosongkan</button>`
-    : '';
-  renderCiteQuota();
-}
-$('#cit-save').addEventListener('click', () => {
-  if (!lastCitations.length) return toast('Generate dulu');
-  const list = store.get('sf.cites', []);
-  if (!SFPlan.isPro() && list.length >= SFPlan.limits().citations) {
-    toast('Batas 3 sitasi paket Free — upgrade ke Pro');
-    renderCiteQuota();
-    return;
-  }
-  list.push(lastCitations[0].text);
-  store.set('sf.cites', list);
-  renderCiteList();
-  toast('Ditambahkan ke daftar pustaka');
-});
-$('#cit-export').addEventListener('click', () => {
-  if (!SFPlan.isPro()) return toast('Ekspor daftar pustaka khusus paket Pro');
-  const list = store.get('sf.cites', []);
-  if (!list.length) return toast('Daftar pustaka masih kosong');
-  download('daftar-pustaka-skripsiflow.txt',
-    'DAFTAR PUSTAKA\n' + '='.repeat(40) + '\n\n' +
-    list.map((c, i) => (i + 1) + '. ' + c).join('\n\n') + '\n',
-    'text/plain');
-});
-$('#cit-list').addEventListener('click', e => {
-  const del = e.target.closest('[data-delcite]');
-  if (del) {
-    const list = store.get('sf.cites', []);
-    list.splice(+del.dataset.delcite, 1);
-    store.set('sf.cites', list);
-    renderCiteList();
-  }
-  if (e.target.id === 'cit-clearlist') {
-    store.set('sf.cites', []); renderCiteList();
-  }
-});
-renderCiteList();
-
-/* ---------------- Paper summarizer (extractive) ---------------- */
-const STOP = new Set(('yang dan di ke dari untuk pada dengan dalam ini itu adalah atau juga akan oleh tidak bisa telah sebagai lebih agar para karena sehingga dapat harus sudah namun tetapi serta antara secara terhadap tanpa adanya menjadi merupakan berdasarkan penelitian hasil data mahasiswa menggunakan digunakan this that with from were was are is the and for with into their also such have has been which these those study research results using based between among analysis data paper article provide provides suggest shows shown can could may might not however therefore thus than then there here would should its it its we our they them he she his her as at by on in of to a an or be been being do does did more most other some any each own same so only very just about above after again all am an and any are aren also because before being below between both but by cannot could did do does doing down during each few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just me more most my myself no nor not now of off on once only or other ought our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why with would you your yours yourself yourselves yang dan atau dengan untuk pada dari ke di sebagai juga karena agar dalam adalah ini itu tidak bisa akan oleh telah secara lebih antara terhadap tanpa adanya menjadi bagi para saat setelah sebelum sudah masih hanya saja setiap semua beberapa banyak sedikit sangat paling cukup perlu harus dapat mampu mereka kita kami saya anda dia ia nya tersebut berikut yaitu yakni hingga sampai tentang seperti kepada bahwa apabila jika maka namun tetapi sedangkan sementara serta maupun baik maupun berikutnya sebelumnya kemudian lalu terus masih belum pernah sedang ketika waktu selama sejak hingga antara melalui menurut berdasarkan hasil data penelitian ini penulis tujuan metode kesimpulan').split(/\s+/));
-
-function summarize(text, n) {
-  const sentences = text.replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).filter(s => s.length > 25);
-  if (sentences.length <= n) return { summary: sentences, keywords: [] };
-  const freq = {};
-  const words = text.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
-  words.forEach(w => { if (w.length > 3 && !STOP.has(w)) freq[w] = (freq[w] || 0) + 1; });
-  const scored = sentences.map((s, i) => {
-    const ws = s.toLowerCase().match(/[a-zà-ÿ]+/g) || [];
-    let score = 0;
-    ws.forEach(w => { if (freq[w]) score += freq[w]; });
-    score = score / Math.sqrt(ws.length || 1);
-    if (i === 0) score *= 1.25; // kalimat pertama biasanya paling informatif
-    return { s, i, score };
-  });
-  const top = scored.slice().sort((a,b) => b.score - a.score).slice(0, +n).sort((a,b) => a.i - b.i);
-  const keywords = Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0, 8).map(x => x[0]);
-  return { summary: top.map(x => x.s), keywords };
-}
-
-$('#pp-go').addEventListener('click', () => {
-  const text = $('#pp-text').value.trim();
-  if (text.length < 80) return toast('Teks terlalu pendek (min. ~80 karakter)');
-  const { summary, keywords } = summarize(text, $('#pp-n').value);
-  $('#pp-out').innerHTML = `
-    <p class="tiny muted" style="margin-top:0">Ringkasan ekstraktif lokal · ${summary.length} kalimat terpilih</p>
-    <div class="out">${esc(summary.map((s,i) => (i+1) + '. ' + s).join('\n\n'))}</div>
-    ${keywords.length ? `<div style="margin-top:10px">${keywords.map(k => `<span class="badge accent" style="margin:2px">${esc(k)}</span>`).join('')}</div>` : ''}
-    <button class="btn ghost sm" id="pp-copy" style="margin-top:10px">Copy ringkasan</button>`;
-  $('#pp-copy').addEventListener('click', () => copyText(summary.join(' ')));
-  toast('Ringkasan dibuat');
-});
 </script>
 </body>
 </html>

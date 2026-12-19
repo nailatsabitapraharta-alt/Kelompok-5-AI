@@ -4,67 +4,81 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akun Saya — SkripsiFlow</title>
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="ui.css">
 <script src="auth.js"></script>
 <script src="plan.js"></script>
 <script>SFAuth.guard('login.html?next=' + encodeURIComponent('account.html'));</script>
 <style>
-  .acct-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:start}
-  @media(max-width:900px){.acct-grid{grid-template-columns:1fr}}
-  .plan-hero{border-radius:18px;padding:22px;border:1px solid var(--line);position:relative;overflow:hidden;
-    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)),var(--panel)}
-  .plan-hero.pro{border-color:rgba(139,92,246,.5);background:
-    radial-gradient(500px 220px at 100% 0%,rgba(139,92,246,.25),transparent 70%),
-    linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--panel)}
+  .acct-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px;align-items:start}
+  .acct-grid > *{min-width:0}
+  @media(max-width:900px){.acct-grid{grid-template-columns:minmax(0,1fr)}}
+  .plan-hero{border-radius:20px;padding:24px;border:1px solid #E0E7FF;position:relative;overflow:hidden;
+    background:radial-gradient(500px 220px at 100% 0%, rgba(129,140,248,.18), transparent 70%), linear-gradient(135deg,#EEF2FF,#FFFFFF 70%);
+    box-shadow:var(--shadow-sm)}
+  .plan-hero.pro{border-color:#ABEFC6;background:
+    radial-gradient(500px 220px at 100% 0%, rgba(18,183,106,.14), transparent 70%),
+    linear-gradient(120deg,#ECFDF3,#FFFFFF 72%)}
   .plan-hero .ph-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
-  .plan-hero .ph-name{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--accent-2)}
-  .plan-hero .ph-tier{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0 2px}
-  .plan-hero .ph-sub{font-size:13px;color:var(--muted)}
-  .ph-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .plan-hero .ph-name{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--brand)}
+  .plan-hero.pro .ph-name{color:var(--ok)}
+  .plan-hero .ph-tier{font-family:var(--font-display);font-size:36px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:6px 0 4px;color:var(--ink)}
+  .plan-hero .ph-sub{font-size:13px;color:var(--muted);line-height:1.5}
+  .ph-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
   .days-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ok);
-    background:var(--ok-soft);border:1px solid rgba(16,185,129,.3);padding:6px 11px;border-radius:999px}
-  .days-pill.warn{color:var(--warn);background:var(--warn-soft);border-color:rgba(245,158,11,.3)}
-  .usage-row{display:grid;grid-template-columns:150px 1fr 86px;gap:12px;align-items:center;margin:14px 0;font-size:13px}
-  @media(max-width:520px){.usage-row{grid-template-columns:110px 1fr;}.usage-row .uv{grid-column:2;text-align:right;margin-top:-6px}}
-  .usage-row .un{color:var(--muted)}
-  .usage-row .uv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;font-size:12.5px}
+    background:var(--ok-soft);border:1px solid #ABEFC6;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .days-pill.warn{color:var(--warn);background:var(--warn-soft);border-color:#FEDF89}
+  .usage-row{display:grid;grid-template-columns:150px 1fr 140px;gap:12px;align-items:center;margin:14px 0;font-size:13px}
+  @media(max-width:520px){.usage-row{grid-template-columns:110px minmax(0,1fr)}.usage-row .bar{min-width:0}.usage-row .uv{grid-column:2;text-align:right;margin-top:-6px}}
+  .usage-row .un{color:var(--ink-2);font-weight:600}
+  .usage-row .uv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;font-size:12.5px;color:var(--ink)}
   .lic-row{display:flex;gap:8px}
-  .lic-row .input{flex:1;text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
-  .alert{display:none;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px;line-height:1.5}
-  .alert.show{display:block}
-  .alert.ok{background:var(--ok-soft);border:1px solid rgba(16,185,129,.35);color:#a7f3d0}
-  .alert.err{background:var(--bad-soft);border:1px solid rgba(239,68,68,.35);color:#fecaca}
+  .lic-row .input{flex:1;min-width:0;text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
   .code-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;
-    background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:7px;padding:5px 8px;margin:3px 4px 0 0;cursor:pointer}
-  .code-chip:hover{border-color:var(--accent);color:var(--accent-2)}
-  .tx-amount{font-variant-numeric:tabular-nums;white-space:nowrap}
+    background:#fff;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;margin:3px 4px 0 0;cursor:pointer;
+    color:var(--ink-2);transition:border-color .15s,color .15s,background .15s}
+  .code-chip:hover{border-color:var(--brand-2);color:var(--brand);background:var(--brand-soft)}
+  .tx-amount{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  @media(max-width:520px){
+    #tx-list .table th,#tx-list .table td{padding:9px 5px;font-size:12px}
+    #tx-list .table td:nth-child(2){white-space:normal !important}
+    #tx-list .tx-amount{font-size:12px}
+    #tx-list .badge{font-size:10px;padding:3px 7px}
+  }
+  @media print{.topbar,.no-print{display:none}}
 </style>
 </head>
 <body data-accent="violet">
 
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
+    <a class="brand" href="index.html">
       <span class="logo">S</span>
       <span>SkripsiFlow<small>Akun &amp; langganan</small></span>
     </a>
-    <div class="spacer"></div>
-    <nav class="topnav">
-      <a href="index.html">Aplikasi</a>
+    <nav class="topnav landing-links" style="margin-left:10px">
+      <a href="app.html">Dashboard</a>
       <a href="pricing.html">Harga</a>
-      <a href="account.html" class="active">Akun saya</a>
+      <a href="account.html" class="active">Akun</a>
     </nav>
-    <div style="display:flex;align-items:center;gap:8px">
+    <div class="spacer"></div>
+    <div class="userbox">
       <span class="badge accent" id="planbadge">FREE</span>
-      <button class="btn ghost sm" id="logout">Keluar</button>
+      <span class="user-chip" title="Akun aktif">
+        <span class="avatar" id="acct-avatar">?</span>
+        <span id="acct-name"></span>
+      </span>
+      <button class="btn ghost sm" id="logout" type="button">Keluar</button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="page-head">
-    <h1>Akun saya</h1>
-    <p id="acct-sub">Kelola paket, pantau pemakaian, dan aktivasi kode lisensi.</p>
+  <div class="app-head">
+    <div>
+      <div class="eyebrow"><a class="crumb" href="app.html">← Dashboard</a></div>
+      <h1>Akun saya</h1>
+      <p id="acct-sub">Kelola paket, pantau pemakaian, dan aktivasi kode lisensi.</p>
+    </div>
   </div>
 
   <div class="acct-grid">
@@ -118,7 +132,7 @@
         <div class="alert" id="lic-alert"></div>
 
         <hr class="sep">
-        <div class="tiny muted" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px">Kode demo (klik untuk menyalin)</div>
+        <div class="tiny muted" style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">Kode demo (klik untuk menyalin)</div>
         <div id="demo-codes"></div>
         <p class="tiny muted" style="margin:10px 0 0;line-height:1.55">Setiap kode hanya bisa dipakai sekali per akun.</p>
       </div>
@@ -126,7 +140,7 @@
       <!-- Info -->
       <div class="card" style="margin-top:16px">
         <div class="card-h"><span class="icon-chip">ℹ️</span><h2>Tentang demo ini</h2></div>
-        <ul class="small muted" style="margin:0;padding-left:18px;line-height:1.7">
+        <ul class="small muted" style="margin:0;padding-left:18px;line-height:1.75">
           <li>Status paket tersimpan di <b>localStorage</b> browser ini.</li>
           <li>Tidak ada server pembayaran; semua transaksi fiktif.</li>
           <li>Akun &amp; paket tidak berpindah antar perangkat.</li>
@@ -143,6 +157,9 @@
   if (!s) return;
 
   $('#acct-sub').textContent = 'Masuk sebagai ' + s.email + ' · kelola paket dan lisensi di sini.';
+  const nm = $('#acct-name'), av = $('#acct-avatar');
+  if (nm) nm.textContent = s.name;
+  if (av) av.textContent = s.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] ? w[0].toUpperCase() : '').join('') || '?';
   $('#logout').addEventListener('click', () => {
     if (confirm('Keluar dari akun ' + s.name + '?')) SFAuth.logout();
   });
@@ -231,7 +248,7 @@
       const amount = t.amount > 0 ? rupiah(t.amount) : 'Gratis';
       const badge = t.status === 'success' ? '<span class="badge ok">Berhasil</span>' : '<span class="badge warn">' + esc(t.status) + '</span>';
       return '<tr>' +
-        '<td><div style="font-weight:600">' + esc(t.desc) + '</div>' +
+        '<td><div style="font-weight:600;color:var(--ink)">' + esc(t.desc) + '</div>' +
         '<div class="tiny muted">' + esc(t.orderId || '-') + ' · ' + esc(t.method || '-') + '</div></td>' +
         '<td class="tiny muted" style="white-space:nowrap">' + fmtDate(t.at) + '</td>' +
         '<td class="tx-amount">' + amount + '</td>' +

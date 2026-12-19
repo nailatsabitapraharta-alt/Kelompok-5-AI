@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — GradPath AI</title>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<script src="auth.js"></script>
+<script>GPAuth.guard('login.html?next=' + encodeURIComponent('app.html'));</script>
+<script src="plan.js"></script>
+<style>
+  /* Penyesuaian khusus dashboard */
+  .topbar-in{max-width:1180px}
+  .wrap{max-width:1180px}
+  #planbadge{cursor:default}
+  .card .btn + .btn{margin-left:6px}
+  @media(max-width:560px){.card .btn + .btn{margin-left:0;margin-top:6px}}
+  .user-chip #username{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:640px){
+    .topbar-in{padding:10px 16px;row-gap:8px}
+    .wrap{padding:20px 16px 64px}
+    #userbox{gap:6px}
+    #userbox .btn.sm{padding:6px 10px;font-size:12px}
+    .user-chip #username{max-width:76px}
+  }
+  .q-item .empty{padding:14px 12px;font-size:12.5px}
+  @media(max-width:480px){
+    .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .stat{padding:13px}
+    .stat .v{font-size:21px}
+    .stat .d{font-size:11.5px}
+  }
+</style>
+</head>
+<body data-accent="blue">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">
+      <span class="logo">G</span>
+      <span>GradPath AI<small>Dashboard karier</small></span>
+    </a>
+    <nav class="app-nav" aria-label="Menu aplikasi">
+      <a href="#" class="tab-link active" data-tab="star">🎓 Case Study</a>
+      <a href="#" class="tab-link" data-tab="ats">🎯 ATS Checker</a>
+      <a href="#" class="tab-link" data-tab="interview">🗣️ Latihan Interview</a>
+    </nav>
+    <div class="spacer"></div>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" title="Ganti tema"><span class="theme-ico" aria-hidden="true">🌙</span><span class="theme-txt">Gelap</span></button>
+    <div id="userbox" class="userbox" style="display:none">
+      <span class="badge" id="planbadge" title="Paket aktif">FREE</span>
+      <a class="user-chip" href="account.html" title="Buka akun &amp; langganan">
+        <span class="avatar" id="avatar">?</span>
+        <span id="username"></span>
+      </a>
+      <a class="btn ghost sm" href="pricing.html">Harga</a>
+      <button class="btn ghost sm" id="logout" type="button">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="app-head">
+    <div>
+      <div class="eyebrow"><a class="crumb" href="../index.html">← Semua alat</a></div>
+      <h1>Dashboard GradPath AI</h1>
+      <p>Ubah tugas kuliah jadi studi kasus STAR, cek kecocokan CV dengan lowongan (ATS), dan latih jawaban interview. Data tersimpan di perangkat Anda.</p>
+    </div>
+  </div>
+
+  <div class="stat-grid" id="dash-stats"></div>
+
+  <div id="plan-banner"></div>
+
+  <!-- ============ TAB: CASE STUDY (STAR) ============ -->
+  <section id="tab-star">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🎓</span><h2>Coursework → Case Study</h2></div>
+        <div class="form-row">
+          <div class="field"><label class="label" for="st-judul">Nama proyek / tugas</label><input class="input" id="st-judul" placeholder="Analisis Sentimen Ulasan E-commerce"></div>
+          <div class="field"><label class="label" for="st-matkul">Mata kuliah / konteks</label><input class="input" id="st-matkul" placeholder="Data Mining — Semester 5"></div>
+        </div>
+        <div class="field"><label class="label" for="st-s">S — Situation (latar masalah)</label><textarea class="input" id="st-s" placeholder="Contoh: Toko online membutuhkan cara cepat memahami keluhan pelanggan dari 5.000 ulasan..."></textarea></div>
+        <div class="field"><label class="label" for="st-t">T — Task (peran &amp; tanggung jawab Anda)</label><textarea class="input" id="st-t" placeholder="Contoh: Saya bertanggung jawab membangun model klasifikasi sentimen dan menyajikan insight..."></textarea></div>
+        <div class="field"><label class="label" for="st-a">A — Action (langkah teknis yang Anda lakukan)</label><textarea class="input" id="st-a" placeholder="Contoh: Melakukan scraping, preprocessing teks, membandingkan Naive Bayes &amp; SVM..."></textarea></div>
+        <div class="field"><label class="label" for="st-r">R — Result (hasil + angka terukur)</label><textarea class="input" id="st-r" placeholder="Contoh: Akurasi 87%, waktu analisis turun dari 3 hari menjadi 2 jam..."></textarea></div>
+        <div class="form-row">
+          <div class="field"><label class="label" for="st-tools">Tools / skill</label><input class="input" id="st-tools" placeholder="Python, scikit-learn, Tableau"></div>
+          <div class="field"><label class="label" for="st-link">Link repo / demo (opsional)</label><input class="input" id="st-link" placeholder="github.com/..."></div>
+        </div>
+        <button class="btn" id="st-gen" type="button">Generate case study</button>
+        <button class="btn ghost" id="st-copy" type="button">Copy hasil</button>
+        <div class="quota-line" id="st-quota"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📄</span><h2>Hasil siap portofolio</h2></div>
+        <div id="st-out"><div class="empty">Isi formulir, lalu klik Generate.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: ATS CHECKER ============ -->
+  <section id="tab-ats" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">📋</span><h2>Lowongan &amp; resume</h2></div>
+        <div class="field"><label class="label" for="at-jd">Deskripsi lowongan (job description)</label><textarea class="input" id="at-jd" style="min-height:150px" placeholder="Tempel isi lowongan magang/kerja di sini..."></textarea></div>
+        <div class="field"><label class="label" for="at-cv">Resume / CV Anda</label><textarea class="input" id="at-cv" style="min-height:150px" placeholder="Tempel isi CV (teks) di sini..."></textarea></div>
+        <button class="btn" id="at-go" type="button">Analisis kecocokan</button>
+        <div class="quota-line" id="at-quota"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🎯</span><h2>Skor ATS</h2></div>
+        <div id="at-out"><div class="empty">Hasil analisis muncul di sini.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: LATIHAN INTERVIEW ============ -->
+  <section id="tab-interview" style="display:none">
+    <div class="grid g2">
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🗣️</span><h2>Bank pertanyaan HR</h2></div>
+        <div class="tabs" id="iv-cats"></div>
+        <div id="iv-list"></div>
+        <div class="quota-line" id="iv-quota"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🧭</span><h2>Formula jawaban STAR</h2></div>
+        <ol class="small muted" style="line-height:1.8;padding-left:18px;margin:0">
+          <li><b>Situation</b> — jelaskan konteks singkat (1–2 kalimat).</li>
+          <li><b>Task</b> — peran &amp; target Anda.</li>
+          <li><b>Action</b> — langkah konkret yang <i>Anda</i> lakukan (pakai "saya").</li>
+          <li><b>Result</b> — hasil terukur: angka, persen, waktu, dampak.</li>
+        </ol>
+        <hr class="sep">
+        <div class="small muted">Tip: jawaban ideal 1,5–2 menit. Tulis jawabanmu di bank pertanyaan, lalu simpan untuk latihan berulang.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+/* ================================================================
+   Bagian 1 — Akun, paket & chrome dashboard
+   ================================================================ */
+(() => {
+  const s = GPAuth.session();
+  if (s) {
+    $('#username').textContent = s.name;
+    $('#avatar').textContent = s.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] ? w[0].toUpperCase() : '').join('') || '?';
+    $('#userbox').style.display = 'flex';
+  }
+  const logoutBtn = $('#logout');
+  if (logoutBtn) logoutBtn.addEventListener('click', () => {
+    if (confirm('Keluar dari akun ' + (s ? s.name : '') + '?')) GPAuth.logout();
+  });
+
+  function renderPlanChrome() {
+    const pro = GPPlan.isPro();
+    const lim = GPPlan.limits();
+    const badge = $('#planbadge');
+    badge.textContent = pro ? '⭐ CAREER PASS' : 'FREE';
+    badge.className = 'badge ' + (pro ? 'ok' : 'accent');
+    badge.title = pro ? 'Career Pass aktif sampai ' + fmtDate(GPPlan.current().expiresAt) : 'Paket gratis';
+
+    const b = $('#plan-banner');
+    if (pro) {
+      const p = GPPlan.current();
+      b.innerHTML = `<div class="plan-banner pro">
+        <span class="pb-ic">⭐</span>
+        <div style="flex:1;min-width:190px">
+          <div class="pb-t">Career Pass aktif</div>
+          <div class="pb-s">Semua fitur terbuka · ${GPPlan.daysLeft()} hari lagi (s/d ${esc(fmtDate(p.expiresAt))})</div>
+        </div>
+        <a class="btn ghost sm" href="account.html">Kelola langganan</a>
+      </div>`;
+    } else {
+      b.innerHTML = `<div class="plan-banner">
+        <span class="pb-ic">🔒</span>
+        <div style="flex:1;min-width:190px">
+          <div class="pb-t">Kamu memakai paket Free</div>
+          <div class="pb-s">${lim.ats}× analisis ATS · ${lim.star}× studi kasus STAR · kategori interview Umum &amp; maks ${lim.interview} jawaban tersimpan. Upgrade untuk membuka semuanya.</div>
+        </div>
+        <a class="btn sm" href="pricing.html">Upgrade ke Career Pass</a>
+        <a class="btn ghost sm" href="account.html">Akun</a>
+      </div>`;
+    }
+  }
+  renderPlanChrome();
+})();
+
+/* ================================================================
+   Bagian 2 — Tabs
+   ================================================================ */
+$$('.tab-link').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const tab = a.dataset.tab;
+  $$('.tab-link').forEach(x => x.classList.toggle('active', x === a));
+  ['star', 'ats', 'interview'].forEach(t => {
+    $('#tab-' + t).style.display = (t === tab) ? '' : 'none';
+  });
+}));
+
+/* ================================================================
+   Bagian 3 — Statistik dashboard & helper
+   ================================================================ */
+function lockedBox(title, desc, cta) {
+  return `<div class="locked-box">
+    <div class="lb-ic">🔒</div>
+    <div class="lb-t">${title}</div>
+    <div class="lb-s">${desc}</div>
+    ${cta || '<a class="btn sm" href="pricing.html">Upgrade ke Career Pass →</a>'}
+  </div>`;
+}
+
+function renderDashStats() {
+  const el = $('#dash-stats');
+  if (!el) return;
+  const u = GPPlan.usage();
+  const pro = GPPlan.isPro();
+  const lim = GPPlan.limits();
+  const cur = GPPlan.current();
+  const scoreTxt = (u.atsScore === null || u.atsScore === undefined) ? '—' : u.atsScore + '<small>%</small>';
+  el.innerHTML = `
+    <div class="stat">
+      <div class="stat-ic">🎓</div>
+      <div class="k">Studi kasus dibuat</div>
+      <div class="v">${u.star}<small>${pro ? ' · tanpa batas' : ' / ' + lim.star}</small></div>
+      <div class="d">${pro ? 'Career Pass: generate studi kasus tanpa batas' : 'Paket Free: ' + lim.star + '× generate studi kasus STAR'}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ic blue">🎯</div>
+      <div class="k">Skor ATS terakhir</div>
+      <div class="v">${scoreTxt}</div>
+      <div class="d">${u.ats ? u.ats + '× analisis · ' + (pro ? 'tanpa batas' : lim.ats + '× di paket Free') : 'Belum ada analisis · ' + (pro ? 'tanpa batas' : lim.ats + '× di paket Free')}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ic yellow">🗣️</div>
+      <div class="k">Jawaban interview</div>
+      <div class="v">${u.interview}<small>${pro ? ' · tanpa batas' : ' / ' + lim.interview}</small></div>
+      <div class="d">${pro ? 'Semua kategori & jawaban terbuka' : 'Paket Free: kategori Umum & maks ' + lim.interview + ' jawaban'}</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ic ${pro ? 'green' : ''}">${pro ? '⭐' : '🔒'}</div>
+      <div class="k">Paket aktif</div>
+      <div class="v">${pro ? 'Career Pass' : 'Free'}</div>
+      <div class="d">${pro ? GPPlan.daysLeft() + ' hari lagi · s/d ' + esc(fmtDate(cur.expiresAt)) : 'Free: ' + lim.ats + '× ATS · ' + lim.star + '× STAR · ' + lim.interview + ' jawaban'}</div>
+    </div>`;
+}
+
+/* ================================================================
+   Bagian 4 — Case Study (STAR)
+   ================================================================ */
+let starResult = '';
+
+function renderStarQuota() {
+  const el = $('#st-quota');
+  if (!el) return;
+  if (GPPlan.isPro()) {
+    el.className = 'quota-line';
+    el.innerHTML = '<span class="badge ok">⭐ Career Pass · studi kasus tanpa batas</span>';
+    return;
+  }
+  const used = GPPlan.usage().star;
+  const lim = GPPlan.limits().star;
+  const full = used >= lim;
+  el.className = 'quota-line' + (full ? ' full' : '');
+  el.innerHTML = '<span>Kuota generate studi kasus: <b>' + Math.min(used, lim) + '/' + lim + '</b></span>' +
+    (full ? '<a href="pricing.html">Batas Free — upgrade ke Career Pass →</a>' : '<span class="muted">· paket Free</span>');
+}
+
+$('#st-gen').addEventListener('click', () => {
+  const g = id => String($('#' + id).value || '').trim();
+  const judul = g('st-judul'), matkul = g('st-matkul'), s = g('st-s'), t = g('st-t'), a = g('st-a'), r = g('st-r'), tools = g('st-tools'), link = g('st-link');
+  const pro = GPPlan.isPro();
+  const used = GPPlan.usage().star;
+  const lim = GPPlan.limits().star;
+
+  if (!pro && used >= lim) {
+    starResult = '';
+    $('#st-out').innerHTML = lockedBox(
+      'Kuota studi kasus gratis sudah habis',
+      'Paket Free hanya memberi <b>' + lim + '× generate</b> studi kasus STAR. Upgrade ke Career Pass untuk mengubah sebanyak mungkin tugas kuliah menjadi studi kasus portofolio yang siap dibaca rekruter.'
+    );
+    renderStarQuota();
+    renderDashStats();
+    toast('Kuota studi kasus gratis sudah habis — upgrade ke Career Pass');
+    return;
+  }
+  if (!judul || !s || !a || !r) return toast('Isi minimal judul, S, A, dan R');
+
+  const bullets = a.split(/\n|;/).map(x => x.trim()).filter(Boolean);
+  starResult =
+`STUDI KASUS: ${judul.toUpperCase()}
+${matkul ? 'Konteks: ' + matkul + '\n' : ''}${tools ? 'Tools: ' + tools + '\n' : ''}${link ? 'Link: ' + link + '\n' : ''}
+SITUATION
+${s}
+
+TASK
+${t || 'Bertanggung jawab penuh atas perencanaan dan eksekusi proyek hingga hasil akhir.'}
+
+ACTION
+${bullets.length > 1 ? bullets.map((b, i) => (i + 1) + '. ' + b).join('\n') : a}
+
+RESULT
+${r}
+
+── Ringkasan 2 kalimat (untuk CV) ──
+Mengerjakan proyek "${judul}" dengan fokus pada ${tools || 'analisis dan eksekusi'}. ${r}`;
+
+  store.set(GPPlan.key('starUsed'), used + 1);
+  $('#st-out').innerHTML = `<div class="out" style="max-height:none;white-space:pre-wrap">${esc(starResult)}</div>
+    <button class="btn ghost sm" id="st-dl" type="button" style="margin-top:10px">⬇ Unduh .txt</button>`;
+  $('#st-dl').addEventListener('click', () => download('case-study-' + (judul.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'gradpath') + '.txt', starResult));
+  renderStarQuota();
+  renderDashStats();
+  toast(pro ? 'Case study dibuat' : 'Case study dibuat · kuota gratis terpakai');
+});
+$('#st-copy').addEventListener('click', () => starResult ? copyText(starResult) : toast('Generate dulu'));
+
+/* ================================================================
+   Bagian 5 — ATS Checker
+   ================================================================ */
+const STOPW = new Set(('yang dan di ke dari untuk pada dengan dalam ini itu adalah atau juga akan oleh tidak bisa telah sebagai lebih agar para karena sehingga dapat harus sudah namun tetapi serta antara secara terhadap tanpa adanya menjadi merupakan berdasarkan penelitian hasil data mahasiswa menggunakan digunakan kualifikasi bertanggung jawab memiliki mampu diharapkan bersedia lamaran kirimkan bergabung posisi minimal maksimal bidang lainnya sesuai terkait tentang dilakukan anda kami mereka dia kamu saya kita orang hari bulan tahun waktu tempat serta maupun this that with from were was are is the and for into their also such have has been which these those study research results using based between among analysis data paper job work experience team responsibilities requirements required skills ability able including etc will you your our we they them their its it its as at by on in of to a an or be been being do does did more most other some any each own same so only very just about above after again all am an and any are are not can could may might must should shall would you your years year plus etc eg ie').split(/\s+/));
+
+function keywords(text) {
+  const words = text.toLowerCase().replace(/[^a-z0-9+#./\s-]/g, ' ').split(/\s+/);
+  const freq = {};
+  words.forEach(w => {
+    w = w.replace(/^[./-]+|[./-]+$/g, '');
+    if (w.length < 3 || STOPW.has(w) || /^\d+$/.test(w)) return;
+    freq[w] = (freq[w] || 0) + 1;
+  });
+  // bigram untuk skill dua kata (machine learning, data analysis, dsb.)
+  const ws = words.filter(w => w.length >= 3);
+  for (let i = 0; i < ws.length - 1; i++) {
+    const bg = ws[i] + ' ' + ws[i + 1];
+    if (!STOPW.has(ws[i]) && !STOPW.has(ws[i + 1])) freq[bg] = (freq[bg] || 0) + 1;
+  }
+  return Object.entries(freq).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+
+function renderAtQuota() {
+  const el = $('#at-quota');
+  if (!el) return;
+  if (GPPlan.isPro()) {
+    el.className = 'quota-line';
+    el.innerHTML = '<span class="badge ok">⭐ Career Pass · analisis ATS tanpa batas</span>';
+    return;
+  }
+  const used = GPPlan.usage().ats;
+  const lim = GPPlan.limits().ats;
+  const full = used >= lim;
+  el.className = 'quota-line' + (full ? ' full' : '');
+  el.innerHTML = '<span>Kuota analisis ATS: <b>' + Math.min(used, lim) + '/' + lim + '</b></span>' +
+    (full ? '<a href="pricing.html">Batas Free — upgrade ke Career Pass →</a>' : '<span class="muted">· paket Free</span>');
+}
+
+$('#at-go').addEventListener('click', () => {
+  const jd = $('#at-jd').value.trim();
+  const cv = $('#at-cv').value.trim();
+  const pro = GPPlan.isPro();
+  const used = GPPlan.usage().ats;
+  const lim = GPPlan.limits().ats;
+
+  if (!pro && used >= lim) {
+    $('#at-out').innerHTML = lockedBox(
+      'Kuota analisis ATS gratis sudah habis',
+      'Paket Free hanya memberi <b>' + lim + '× analisis</b> kecocokan CV dengan lowongan. Upgrade ke Career Pass untuk mengecek lowongan sebanyak yang kamu mau.'
+    );
+    renderAtQuota();
+    renderDashStats();
+    toast('Kuota analisis ATS gratis sudah habis — upgrade ke Career Pass');
+    return;
+  }
+  if (jd.length < 50) return toast('Job description terlalu pendek');
+  if (cv.length < 50) return toast('Resume terlalu pendek');
+
+  const kws = keywords(jd).slice(0, 18);
+  const cvLower = cv.toLowerCase();
+  const hits = kws.filter(k => cvLower.includes(k));
+  const miss = kws.filter(k => !cvLower.includes(k));
+  const score = Math.round(hits.length / Math.max(1, kws.length) * 100);
+
+  // pemeriksaan dasar CV
+  const checks = [
+    ['Ada email', /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(cv)],
+    ['Ada nomor telepon', /(\+62|62|0)8[0-9\-\s]{7,}/.test(cv)],
+    ['Ada angka terukur', /\d+([.,]\d+)?\s*(%|persen|orang|proyek|bulan|tahun|juta|rb)/i.test(cv) || /\d{2,}/.test(cv)],
+    ['Ada kata aksi (memimpin, membangun, menganalisis)', /(memimpin|membangun|menganalisis|merancang|mengembangkan|mengelola|menyusun|meningkatkan|mengurangi|mengotomasi|lead|built|analyz|develop|manag|design)/i.test(cv)],
+    ['Ada pendidikan/kampus', /(universitas|institut|politeknik|sekolah tinggi|kampus|sarjana|s1|d4|ipk|gpa)/i.test(cv)],
+    ['Ada tools/tech', /(python|java|sql|excel|figma|canva|tableau|power bi|tensorflow|react|node|php|git|office|spss)/i.test(cv)]
+  ];
+  const cls = score >= 60 ? 'ok' : score >= 35 ? 'warn' : 'bad';
+  const label = score >= 60 ? 'Kecocokan tinggi' : score >= 35 ? 'Cukup — perlu dioptimalkan' : 'Kecocokan rendah';
+
+  store.set(GPPlan.key('atsUsed'), used + 1);
+  store.set(GPPlan.key('lastAts'), { score, at: Date.now() });
+
+  $('#at-out').innerHTML = `
+    <div class="score-ring" style="--p:${score}"><b>${score}<span style="font-size:14px;color:var(--muted)">%</span></b></div>
+    <div style="text-align:center;margin-top:10px"><span class="badge ${cls}">${label}</span></div>
+    <hr class="sep">
+    <div class="small" style="font-weight:700;margin-bottom:4px;color:var(--ink)">✅ Keyword ditemukan (${hits.length})</div>
+    <div>${hits.slice(0, 30).map(k => `<span class="kw hit">${esc(k)}</span>`).join('') || '<span class="small muted">Tidak ada</span>'}</div>
+    <div class="small" style="font-weight:700;margin:12px 0 4px;color:var(--ink)">❌ Keyword belum ada di CV (${miss.length})</div>
+    <div>${miss.slice(0, 30).map(k => `<span class="kw miss">${esc(k)}</span>`).join('') || '<span class="small muted">Semua tercakup 🎉</span>'}</div>
+    <hr class="sep">
+    <div class="small" style="font-weight:700;margin-bottom:6px;color:var(--ink)">Kelengkapan dasar CV</div>
+    ${checks.map(([label, ok]) => `<div class="item" style="padding:7px 0"><span class="t">${ok ? '✅' : '⬜'} ${label}</span></div>`).join('')}
+    <p class="tiny muted" style="margin-top:10px">Catatan: ini pencocokan kata kunci lokal (bukan mesin ATS komersial). Tambahkan keyword yang relevan secara jujur — jangan menulis skill yang belum Anda kuasai.</p>`;
+  renderAtQuota();
+  renderDashStats();
+  toast('Analisis selesai');
+});
+
+/* ================================================================
+   Bagian 6 — Latihan Interview
+   ================================================================ */
+const QUESTIONS = {
+  'Umum': [
+    'Ceritakan tentang diri Anda dalam 2 menit.',
+    'Mengapa Anda tertarik dengan posisi ini?',
+    'Apa kekuatan terbesar dan kelemahan Anda?',
+    'Di mana Anda melihat diri Anda 3 tahun ke depan?',
+    'Mengapa kami harus memilih Anda dibanding kandidat lain?'
+  ],
+  'Perilaku (STAR)': [
+    'Ceritakan saat Anda menghadapi konflik dalam tim. Bagaimana Anda menyelesaikannya?',
+    'Ceritakan proyek tersulit yang pernah Anda kerjakan dan hasilnya.',
+    'Pernahkah Anda menerima kritik keras? Bagaimana reaksi Anda?',
+    'Ceritakan saat Anda harus belajar skill baru dengan cepat.',
+    'Ceritakan kegagalan Anda dan pelajaran yang diambil.'
+  ],
+  'Fresh Graduate': [
+    'Anda belum punya pengalaman kerja formal. Mengapa kami harus mempekerjakan Anda?',
+    'Bagaimana pengalaman organisasi/kuliah Anda relevan dengan posisi ini?',
+    'Bagaimana Anda mengatur waktu antara kuliah, organisasi, dan proyek?',
+    'Apa yang Anda lakukan jika diberi tugas yang belum pernah Anda kerjakan?'
+  ],
+  'Teknis / Case': [
+    'Jelaskan proyek akademik favorit Anda dan peran teknis Anda di dalamnya.',
+    'Bagaimana cara Anda memvalidasi hasil analisis agar tidak salah kesimpulan?',
+    'Jika data yang diberikan tidak lengkap, apa langkah pertama Anda?',
+    'Bagaimana Anda menjelaskan hasil teknis rumit ke audiens non-teknis?'
+  ]
+};
+
+let ivCat = 'Umum';
+let ivAnswers = GPPlan.interviewAnswers();
+let quotaToastAt = 0;
+
+function countAnswers() {
+  const stored = GPPlan.interviewAnswers();
+  return Object.keys(stored).length;
+}
+
+function renderInterview() {
+  const pro = GPPlan.isPro();
+  $('#iv-cats').innerHTML = Object.keys(QUESTIONS).map(c => {
+    const locked = !pro && c !== 'Umum';
+    return `<button type="button" class="tab ${c === ivCat ? 'active' : ''} ${locked ? 'locked' : ''}" data-cat="${esc(c)}">${esc(c)}${locked ? '<span class="lock" aria-hidden="true">🔒</span>' : ''}</button>`;
+  }).join('');
+
+  if (!pro && ivCat !== 'Umum') {
+    $('#iv-list').innerHTML = lockedBox(
+      'Kategori “' + esc(ivCat) + '” khusus Career Pass',
+      'Paket Free hanya membuka kategori <b>Umum</b>. Upgrade ke Career Pass untuk membuka semua kategori bank pertanyaan HR: Perilaku (STAR), Fresh Graduate, dan Teknis / Case.',
+      '<a class="btn sm" href="pricing.html">Upgrade ke Career Pass →</a>'
+    );
+    return;
+  }
+
+  $('#iv-list').innerHTML = QUESTIONS[ivCat].map((q, i) => {
+    const key = ivCat + '::' + i;
+    const ans = ivAnswers[key] || '';
+    return `<div class="q-item ${ans ? 'open' : ''}" data-key="${esc(key)}">
+      <div class="q">${i + 1}. ${esc(q)} <span class="badge ok" data-ansbadge style="${ans ? '' : 'display:none'}">sudah dijawab</span></div>
+      <textarea class="input" placeholder="Tulis jawaban STAR Anda (Situation, Task, Action, Result)..." data-ans="${esc(key)}">${esc(ans)}</textarea>
+      <div class="q-tools"><button class="btn ghost sm" type="button" data-toggle="${esc(key)}">${ans ? 'Lihat/edit jawaban' : 'Tulis jawaban'}</button></div>
+    </div>`;
+  }).join('');
+}
+
+function renderIvQuota() {
+  const el = $('#iv-quota');
+  if (!el) return;
+  if (GPPlan.isPro()) {
+    el.className = 'quota-line';
+    el.innerHTML = '<span class="badge ok">⭐ Career Pass · semua kategori &amp; jawaban tanpa batas</span>';
+    return;
+  }
+  const used = countAnswers();
+  const lim = GPPlan.limits().interview;
+  const full = used >= lim;
+  el.className = 'quota-line' + (full ? ' full' : '');
+  el.innerHTML = '<span>Jawaban interview tersimpan: <b>' + Math.min(used, lim) + '/' + lim + '</b> <span class="muted">· kategori Umum</span></span>' +
+    (full ? '<a href="pricing.html">Batas Free — upgrade ke Career Pass →</a>' : '');
+}
+
+$('#iv-cats').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]');
+  if (!b) return;
+  const c = b.dataset.cat;
+  if (!GPPlan.isPro() && c !== 'Umum') {
+    ivCat = c;
+    renderInterview();
+    renderIvQuota();
+    toast('Kategori “' + c + '” khusus Career Pass');
+    return;
+  }
+  ivCat = c;
+  renderInterview();
+});
+
+$('#iv-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-toggle]');
+  if (!b) return;
+  const item = b.closest('.q-item');
+  if (!item) return;
+  item.classList.toggle('open');
+  if (item.classList.contains('open')) {
+    const ta = $('textarea', item);
+    if (ta) ta.focus();
+  }
+});
+
+$('#iv-list').addEventListener('input', e => {
+  const ta = e.target.closest('[data-ans]');
+  if (!ta) return;
+  const key = ta.dataset.ans;
+  const val = ta.value;
+  const pro = GPPlan.isPro();
+  const lim = GPPlan.limits().interview;
+  const stored = GPPlan.interviewAnswers();
+  const isNew = !stored[key];
+
+  if (!pro && isNew && val.trim() && Object.keys(stored).length >= lim) {
+    ta.value = '';
+    const now = Date.now();
+    if (now - quotaToastAt > 2000) {
+      quotaToastAt = now;
+      toast('Batas ' + lim + ' jawaban di paket Free — upgrade ke Career Pass');
+    }
+    renderIvQuota();
+    return;
+  }
+
+  if (val.trim()) ivAnswers[key] = val; else delete ivAnswers[key];
+  store.set(GPPlan.key('interview'), ivAnswers);
+  const item = ta.closest('.q-item');
+  const badge = item ? item.querySelector('[data-ansbadge]') : null;
+  if (badge) badge.style.display = val.trim() ? '' : 'none';
+  renderIvQuota();
+  renderDashStats();
+});
+
+/* ================================================================
+   Render awal
+   ================================================================ */
+renderDashStats();
+renderStarQuota();
+renderAtQuota();
+renderInterview();
+renderIvQuota();
+</script>
+</body>
+</html>

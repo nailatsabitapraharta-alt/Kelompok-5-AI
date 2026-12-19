@@ -3,269 +3,607 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GradPath AI — Coursework to Portfolio &amp; ATS Resume</title>
-<link rel="stylesheet" href="../assets/style.css">
+<title>GradPath AI — Ubah Tugas Kuliah Jadi Portofolio Industri</title>
+<meta name="description" content="GradPath AI mengubah tugas kuliah jadi studi kasus STAR, mengecek kecocokan CV dengan lowongan (ATS) dan keyword gap, serta melatih jawaban interview kerja.">
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
 <style>
-  .score-ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;position:relative;margin:0 auto;
-    background:conic-gradient(var(--accent) calc(var(--p,0)*1%), rgba(255,255,255,.08) 0);}
-  .score-ring::before{content:'';position:absolute;inset:10px;border-radius:50%;background:var(--panel)}
-  .score-ring b{position:relative;font-size:30px;letter-spacing:-.02em}
-  .kw{display:inline-block;font-size:12px;padding:4px 9px;border-radius:8px;margin:3px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--muted)}
-  .kw.hit{color:var(--ok);border-color:rgba(16,185,129,.35);background:var(--ok-soft)}
-  .kw.miss{color:var(--bad);border-color:rgba(239,68,68,.3);background:var(--bad-soft)}
-  .q-item{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-  .q-item:last-child{border-bottom:0}
-  .q-item .q{font-size:13.5px;line-height:1.5}
-  .q-item textarea{margin-top:8px;display:none}
-  .q-item.open textarea{display:block}
+  .landing{overflow-x:clip}
+  .landing-wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+  .landing section{scroll-margin-top:84px}
+  .landing-auth{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .landing-links{display:flex}
+  @media(max-width:820px){.landing-links{display:none}}
+  @media(max-width:520px){
+    .landing .topbar-in{padding:10px 16px;gap:8px}
+    .landing .brand small{display:none}
+    .landing-auth{gap:6px}
+    .landing-auth .btn.sm{padding:7px 11px;font-size:12px}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative;padding:58px 0 30px;overflow:hidden}
+  .hero::before{
+    content:'';position:absolute;inset:0;pointer-events:none;opacity:.7;
+    background-image:radial-gradient(var(--dot) 1px, transparent 1px);background-size:22px 22px;
+    -webkit-mask-image:linear-gradient(180deg,#000,transparent 78%);mask-image:linear-gradient(180deg,#000,transparent 78%);
+  }
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:42px;align-items:center;align-items:center}
+  .hero-grid > *{min-width:0}
+  .hero h1{
+    font-size:clamp(38px,5.6vw,66px);line-height:1.03;letter-spacing:-.045em;font-weight:800;
+    margin:16px 0 18px;color:var(--ink);
+  }
+  .hero-lead{font-size:16px;line-height:1.65;color:var(--muted);max-width:52ch;margin:0 0 24px}
+  .hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .hero-trust{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .hero-trust li{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--muted);line-height:1.5}
+  .hero-trust .tick{
+    flex:0 0 18px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+    background:var(--brand-soft);color:var(--brand);font-size:10px;font-weight:800;border:1px solid var(--brand-line);margin-top:1px;
+  }
+  .hero-visual{position:relative;padding:10px 6px 26px 4px;min-height:440px}
+  .paper-card{
+    position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 48px 24px 22px;
+    margin-right:96px;
+    box-shadow:0 28px 70px rgba(30,58,138,.14), 0 2px 0 rgba(16,24,40,.02);
+    transform:rotate(-1.3deg);overflow:hidden;
+  }
+  html[data-theme="dark"] .paper-card{box-shadow:0 28px 70px rgba(0,0,0,.5)}
+  .paper-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,var(--grad-a),var(--grad-b))}
+  .paper-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .paper-chip{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .paper-dots{display:flex;gap:5px;flex:0 0 auto}
+  .paper-dots i{width:7px;height:7px;border-radius:50%;background:var(--skeleton)}
+  .paper-heading{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:-.025em;margin:0 0 12px;color:var(--ink);line-height:1.25}
+  .skel{height:8px;border-radius:99px;background:var(--skeleton);margin-bottom:9px}
+  .skel.w90{width:90%}.skel.w80{width:80%}.skel.w65{width:65%}.skel.w88{width:88%}.skel.w70{width:70%}.skel.w50{width:50%}
+  .paper-text{font-family:Georgia,'Times New Roman',serif;font-size:13.5px;line-height:1.85;color:var(--ink-2);margin:14px 0 16px}
+  .star-mini{display:grid;gap:9px;margin:4px 0 8px}
+  .star-mini > div{display:flex;gap:9px;font-size:12px;line-height:1.55;color:var(--ink-2)}
+  .star-mini b{
+    flex:0 0 22px;height:22px;border-radius:7px;display:grid;place-items:center;
+    background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand);font-size:10.5px;font-weight:800;margin-top:1px;
+  }
+  .hl-y{background:linear-gradient(180deg,transparent 52%,var(--mark-bg) 52%,var(--mark-bg) 94%,transparent 94%);padding:0 2px;color:var(--mark-ink)}
+  .sticky-note{
+    position:absolute;right:-8px;top:-12px;width:178px;background:var(--note-bg);border:1px solid var(--note-border);border-radius:6px;
+    padding:16px 15px 14px;box-shadow:0 14px 30px rgba(100,80,0,.13);transform:rotate(2.4deg);
+    font-size:11.5px;color:var(--note-ink);z-index:2;
+  }
+  .sticky-note::before{
+    content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-2deg);width:56px;height:18px;
+    background:rgba(255,228,92,.8);border:1px solid rgba(214,178,20,.35);border-radius:2px;
+  }
+  .sticky-note strong{display:block;font-family:var(--font-body);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--note-strong);margin-bottom:5px}
+  .sticky-note p{margin:0;line-height:1.65}
+  .float-card{
+    position:absolute;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:11px 14px;box-shadow:0 16px 36px rgba(11,27,43,.14);z-index:4;
+  }
+  html[data-theme="dark"] .float-card{box-shadow:0 16px 36px rgba(0,0,0,.45)}
+  .float-card .fc-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);border:1px solid var(--brand-line);font-size:16px;flex:0 0 auto}
+  .float-card b{display:block;font-size:13px;letter-spacing:-.01em;color:var(--ink);line-height:1.25;font-family:var(--font-body)}
+  .float-card small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .fc-1{left:-14px;bottom:30px;animation:floaty 5s ease-in-out infinite}
+  .fc-2{right:14px;bottom:-8px;animation:floaty 6s ease-in-out infinite reverse}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @media(prefers-reduced-motion:reduce){.float-card{animation:none}}
+  @media(max-width:960px){
+    .hero-grid{grid-template-columns:minmax(0,1fr);gap:34px}.hero{padding-top:36px}
+    .hero-visual{max-width:560px;margin:0 auto;width:100%;min-height:420px}
+  }
+  @media(max-width:520px){
+    .landing-wrap{padding:0 16px}
+    .sticky-note{width:146px;right:-2px;top:-10px;font-size:10.5px;padding:13px 12px}
+    .fc-1{left:0;bottom:26px}.fc-2{right:0;bottom:-10px}
+    .paper-card{padding:16px 42px 20px 16px;margin-right:80px}.hero-visual{min-height:390px}
+    .float-card{padding:9px 11px}.float-card b{font-size:12px}
+    .hero h1{font-size:clamp(34px,9.6vw,44px)}
+  }
+
+  /* ---------- STAT STRIP ---------- */
+  .lstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:34px}
+  .lstats > *{min-width:0}
+  .lstat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:12px}
+  .lstat .n{
+    font-family:var(--font-display);font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap;
+    background:linear-gradient(135deg,var(--brand),var(--grad-b));-webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  html[data-theme="dark"] .lstat .n{background:linear-gradient(135deg,#8EC0FF,#38BDF8);-webkit-background-clip:text;background-clip:text}
+  .lstat .l{font-size:12px;color:var(--muted);line-height:1.4;font-weight:600}
+  @media(max-width:860px){.lstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:480px){.lstats{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---------- SECTIONS ---------- */
+  .sec{padding:78px 0 0}
+  .sec-head{max-width:700px;margin-bottom:30px}
+  .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+  .sec-head h2{font-size:clamp(28px,3.6vw,42px);line-height:1.08;letter-spacing:-.035em;font-weight:700;margin:12px 0 12px;color:var(--ink)}
+  .sec-head p{color:var(--muted);font-size:15px;line-height:1.65;margin:0}
+  .sec-alt{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:70px 0;margin-top:78px}
+
+  /* Problems */
+  .prob-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .prob-grid > *{min-width:0}
+  .prob{background:var(--soft-surface);border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .18s,box-shadow .18s}
+  .prob:hover{transform:translateY(-3px);box-shadow:var(--shadow);background:var(--panel)}
+  .prob .pi{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--brand-soft);border:1px solid var(--brand-line);margin-bottom:14px}
+  .prob h3{margin:0 0 6px;font-family:var(--font-body);font-size:14.5px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+  .prob p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+  @media(max-width:960px){.prob-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.prob-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .steps > *{min-width:0}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+  .step .sn{font-family:var(--font-body);font-size:11.5px;font-weight:800;letter-spacing:.09em;color:var(--brand);display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;text-transform:uppercase}
+  .step .sn i{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--brand-soft);border:1px solid var(--brand-line);font-style:normal;font-size:11.5px;letter-spacing:0}
+  .step h3{margin:0 0 8px;font-size:18px;letter-spacing:-.02em;color:var(--ink)}
+  .step p{margin:0 0 16px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .step-mock{margin-top:auto;background:var(--soft-surface);border:1px solid var(--line2);border-radius:12px;padding:13px}
+  .mock-task{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;color:var(--ink-2);padding:4px 0;font-weight:500;line-height:1.45}
+  .mt-check{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--input-border);display:grid;place-items:center;font-size:9px;color:#fff;flex:0 0 auto;background:var(--panel);margin-top:1px}
+  .mt-check.on{background:var(--brand);border-color:var(--brand)}
+  .mock-doc-title{font-family:Georgia,serif;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-align:center;color:var(--ink)}
+  .mock-q{font-size:11.5px;line-height:1.5;color:var(--ink-2);font-weight:500}
+  @media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+
+  /* Features bento */
+  .feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .feat-grid > *{min-width:0}
+  .feat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .feat .fi{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:var(--brand-soft);border:1px solid var(--brand-line)}
+  .feat h3{margin:0;font-size:19px;letter-spacing:-.025em;color:var(--ink)}
+  .feat p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;max-width:56ch}
+  .feat .fm{margin-top:auto;background:var(--soft-surface);border:1px solid var(--line2);border-radius:14px;padding:16px;margin-top:8px}
+  .fm .rowline{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:600}
+  .fm .mock-task{font-size:12px}
+  .fm .mini-paper{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;box-shadow:var(--shadow-sm)}
+  .fm .mini-paper .mp-k{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:4px}
+  .fm .mini-paper .mp-t{font-family:Georgia,serif;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--ink);margin-bottom:10px}
+  .cite-mock{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--row-border);font-size:11.5px}
+  .cite-mock:last-child{border-bottom:0}
+  .cite-mock .tag{flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:6px;padding:3px 7px}
+  .cite-mock .txt{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .summary-mock{font-size:12px;line-height:1.65;color:var(--ink-2);margin:0 0 10px}
+  .kw-row{display:flex;gap:6px;flex-wrap:wrap}
+  .kw-row .kw{margin:0}
+  .mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .mini-stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+  .mini-stat b{display:block;font-family:var(--font-display);font-size:19px;letter-spacing:-.02em;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-stat span{font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+  @media(max-width:860px){.feat-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* Landing pricing preview */
+  .lp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+  .lp-grid > *{min-width:0}
+  .lp{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm)}
+  .lp.hot{border-color:var(--brand-line-2);box-shadow:0 18px 44px rgba(29,78,216,.14)}
+  .lp .tag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;box-shadow:0 8px 16px rgba(29,78,216,.3)}
+  .lp .pname{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+  .lp .pprice{font-family:var(--font-display);font-size:36px;font-weight:800;letter-spacing:-.04em;margin:8px 0 2px;line-height:1.1;color:var(--ink);white-space:nowrap}
+  .lp .pprice small{font-family:var(--font-body);font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .lp .pnote{font-size:12px;color:var(--muted);margin-bottom:14px;min-height:18px}
+  .lp ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+  .lp li{display:flex;gap:8px;font-size:13px;color:var(--ink-2);line-height:1.45}
+  .lp li .ic{color:var(--ok-ink);font-weight:800;flex:0 0 16px}
+  .lp .btn{margin-top:auto}
+  .lp-foot{text-align:center;margin-top:22px;font-size:13px;color:var(--muted);line-height:1.7}
+  @media(max-width:900px){.lp-grid{grid-template-columns:minmax(0,1fr);max-width:460px;margin:0 auto}}
+  @media(max-width:420px){.lp .pprice{font-size:32px}}
+
+  /* FAQ */
+  .faq{max-width:800px;margin:0 auto;display:grid;gap:10px}
+  .faq details{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .faq summary{cursor:pointer;padding:16px 18px;font-size:14.5px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center;color:var(--ink)}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:'+';font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+  .faq details[open] summary::after{content:'–'}
+  .faq details p{margin:0;padding:0 18px 17px;font-size:13.5px;line-height:1.7;color:var(--muted)}
+
+  /* CTA band */
+  .cta-band{
+    margin-top:78px;border-radius:26px;padding:52px 40px;position:relative;overflow:hidden;color:#fff;text-align:center;
+    background:radial-gradient(600px 300px at 90% 10%, rgba(255,228,92,.26), transparent 60%),
+      linear-gradient(135deg,#0B1B3A,#1E3A8A 45%,#1D4ED8 80%,#0284C7);
+    box-shadow:0 28px 60px rgba(30,58,138,.3);
+  }
+  .cta-band::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.12) 1px, transparent 1px);background-size:20px 20px;opacity:.5;pointer-events:none}
+  .cta-band h2{position:relative;margin:0 auto 10px;font-size:clamp(26px,3.6vw,40px);letter-spacing:-.035em;line-height:1.1;max-width:22ch;color:#fff}
+  .cta-band p{position:relative;margin:0 auto 24px;color:rgba(255,255,255,.8);font-size:14.5px;line-height:1.65;max-width:54ch}
+  .cta-band .btns{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  @media(max-width:640px){.cta-band{padding:38px 22px}}
+
+  /* Footer */
+  .footer{margin-top:70px;border-top:1px solid var(--line);padding:32px 0 40px}
+  .footer-grid{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .footer p{margin:8px 0 0;font-size:12.5px;color:var(--muted);max-width:42ch;line-height:1.65}
+  .footer-links{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:600}
+  .footer-links a{color:var(--ink-2)}
+  .footer-links a:hover{color:var(--brand)}
+  .footer-bottom{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted2)}
 </style>
 </head>
-<body data-accent="blue">
+<body class="landing" data-accent="blue">
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand"><span class="logo">G</span><span>GradPath AI<small>Portofolio &amp; resume siap industri</small></span></div>
-    <div class="spacer"></div>
-    <nav class="topnav">
-      <a href="../index.html">← Semua alat</a>
-      <a href="#" class="tab-link active" data-tab="star">Case Study</a>
-      <a href="#" class="tab-link" data-tab="ats">ATS Checker</a>
-      <a href="#" class="tab-link" data-tab="interview">Latihan Interview</a>
+    <a class="brand" href="index.html">
+      <span class="logo">G</span>
+      <span>GradPath AI<small>Portofolio &amp; resume siap industri</small></span>
+    </a>
+    <nav class="topnav landing-links" style="margin-left:10px">
+      <a href="#fitur">Fitur</a>
+      <a href="#cara-kerja">Cara kerja</a>
+      <a href="pricing.html">Harga</a>
+      <a href="#faq">FAQ</a>
     </nav>
+    <div class="spacer"></div>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" title="Ganti tema"><span class="theme-ico" aria-hidden="true">🌙</span><span class="theme-txt">Gelap</span></button>
+    <div id="autharea" class="landing-auth"></div>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="page-head">
-    <h1>GradPath AI</h1>
-    <p>Ubah makalah dan proyek kuliah menjadi studi kasus format STAR, cek kecocokan resume dengan lowongan (ATS), dan latih jawaban wawancara kerja.</p>
-  </div>
-
-  <!-- STAR -->
-  <section id="tab-star">
-    <div class="grid g2">
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">🎓</span><h2>Coursework → Case Study</h2></div>
-        <div class="form-row">
-          <div class="field"><label class="label">Nama proyek / tugas</label><input class="input" id="st-judul" placeholder="Analisis Sentimen Ulasan E-commerce"></div>
-          <div class="field"><label class="label">Mata kuliah / konteks</label><input class="input" id="st-matkul" placeholder="Data Mining — Semester 5"></div>
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="beranda">
+    <div class="landing-wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Career readiness untuk mahasiswa</span>
+          <h1>Ubah tugas kuliah jadi <span class="hl">portofolio industri</span>.</h1>
+          <p class="hero-lead">GradPath AI meramu makalah dan proyek kuliahmu menjadi studi kasus format STAR, mengecek kecocokan CV dengan lowongan (ATS), dan melatih jawaban interview kerja — tanpa mengarang pengalaman.</p>
+          <div class="hero-cta">
+            <a class="btn lg" href="app.html">Mulai gratis <span aria-hidden="true">→</span></a>
+            <a class="btn ghost lg" href="#cara-kerja">Lihat cara kerja</a>
+          </div>
+          <ul class="hero-trust">
+            <li><span class="tick">✓</span> Gratis untuk mulai — 1 studi kasus STAR, 1 cek ATS, 3 jawaban interview</li>
+            <li><span class="tick">✓</span> Data tersimpan di perangkatmu, tanpa instalasi</li>
+          </ul>
         </div>
-        <div class="field"><label class="label">S — Situation (latar masalah)</label><textarea class="input" id="st-s" placeholder="Contoh: Toko online membutuhkan cara cepat memahami keluhan pelanggan dari 5.000 ulasan..."></textarea></div>
-        <div class="field"><label class="label">T — Task (peran &amp; tanggung jawab Anda)</label><textarea class="input" id="st-t" placeholder="Contoh: Saya bertanggung jawab membangun model klasifikasi sentimen dan menyajikan insight..."></textarea></div>
-        <div class="field"><label class="label">A — Action (langkah teknis yang Anda lakukan)</label><textarea class="input" id="st-a" placeholder="Contoh: Melakukan scraping, preprocessing teks, membandingkan Naive Bayes &amp; SVM..."></textarea></div>
-        <div class="field"><label class="label">R — Result (hasil + angka terukur)</label><textarea class="input" id="st-r" placeholder="Contoh: Akurasi 87%, waktu analisis turun dari 3 hari menjadi 2 jam..."></textarea></div>
-        <div class="form-row">
-          <div class="field"><label class="label">Tools / skill</label><input class="input" id="st-tools" placeholder="Python, scikit-learn, Tableau"></div>
-          <div class="field"><label class="label">Link repo / demo (opsional)</label><input class="input" id="st-link" placeholder="github.com/..."></div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="paper-card">
+            <div class="paper-top">
+              <span class="paper-chip">Studi kasus · Data Mining</span>
+              <span class="paper-dots"><i></i><i></i><i></i></span>
+            </div>
+            <div class="paper-heading">Analisis Sentimen Ulasan E-Commerce</div>
+            <div class="skel w60" style="width:60%"></div>
+            <div class="skel w50"></div>
+            <div class="star-mini">
+              <div><b>S</b><span>Toko online punya <span class="hl-y">5.000 ulasan</span> yang menumpuk tanpa insight yang bisa ditindaklanjuti.</span></div>
+              <div><b>T</b><span>Saya bertanggung jawab membangun model klasifikasi sentimen dan ringkasan keluhan utama.</span></div>
+              <div><b>A</b><span>Scraping data, preprocessing teks, lalu membandingkan Naive Bayes &amp; SVM.</span></div>
+              <div><b>R</b><span>Akurasi <span class="hl-y">87%</span> — waktu analisis turun dari 3 hari menjadi 2 jam.</span></div>
+            </div>
+          </div>
+
+          <div class="sticky-note">
+            <strong>Catatan karier</strong>
+            <p>Ganti "membantu mengerjakan" jadi "membangun model" — pakai kata kerja aksi + angka.</p>
+          </div>
+
+          <div class="float-card fc-1">
+            <span class="fc-ic">🎯</span>
+            <div><b>Skor ATS 78%</b><small>12 keyword cocok</small></div>
+          </div>
+          <div class="float-card fc-2">
+            <span class="fc-ic">🗣️</span>
+            <div><b>3 jawaban interview</b><small>tersimpan &amp; siap dilatih</small></div>
+          </div>
         </div>
-        <button class="btn" id="st-gen">Generate case study</button>
-        <button class="btn ghost" id="st-copy">Copy hasil</button>
       </div>
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">📄</span><h2>Hasil siap portofolio</h2></div>
-        <div id="st-out"><div class="empty">Isi formulir, lalu klik Generate.</div></div>
+
+      <!-- Stats strip -->
+      <div class="lstats">
+        <div class="lstat"><span class="n">3 alat</span><span class="l">Satu alur: studi kasus, cek ATS, latihan interview</span></div>
+        <div class="lstat"><span class="n">18</span><span class="l">Keyword lowongan dicek di tiap analisis ATS</span></div>
+        <div class="lstat"><span class="n">4</span><span class="l">Kategori bank pertanyaan HR + jawaban STAR</span></div>
+        <div class="lstat"><span class="n">100%</span><span class="l">Data tersimpan di perangkatmu, tanpa server</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ATS -->
-  <section id="tab-ats" style="display:none">
-    <div class="grid g2">
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">📋</span><h2>Lowongan &amp; resume</h2></div>
-        <div class="field"><label class="label">Deskripsi lowongan (job description)</label><textarea class="input" id="at-jd" style="min-height:150px" placeholder="Tempel isi lowongan magang/kerja di sini..."></textarea></div>
-        <div class="field"><label class="label">Resume / CV Anda</label><textarea class="input" id="at-cv" style="min-height:150px" placeholder="Tempel isi CV (teks) di sini..."></textarea></div>
-        <button class="btn" id="at-go">Analisis kecocokan</button>
+  <!-- ================= MASALAH ================= -->
+  <section class="sec-alt" id="masalah">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">Masalahnya</span>
+        <h2>Tugas kuliah banyak, tapi portofolio karier tetap kosong.</h2>
+        <p>Empat hal ini yang bikin pengalaman kuliah sulit diubah jadi modal melamar kerja.</p>
       </div>
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">🎯</span><h2>Skor ATS</h2></div>
-        <div id="at-out"><div class="empty">Hasil analisis muncul di sini.</div></div>
+      <div class="prob-grid">
+        <div class="prob">
+          <div class="pi">📄</div>
+          <h3>Tugas berhenti jadi nilai</h3>
+          <p>Makalah dan proyek berakhir di folder semester, tidak pernah diceritakan sebagai pengalaman yang bernilai di CV.</p>
+        </div>
+        <div class="prob">
+          <div class="pi">🛡️</div>
+          <h3>CV disaring ATS</h3>
+          <p>Resume belum memuat keyword yang dicari lowongan, jadi sudah tersingkir sebelum sempat dibaca HR.</p>
+        </div>
+        <div class="prob">
+          <div class="pi">🗣️</div>
+          <h3>Interview bikin kaku</h3>
+          <p>Tidak punya cerita STAR yang terlatih saat ditanya pengalaman, konflik tim, atau proyek tersulit.</p>
+        </div>
+        <div class="prob">
+          <div class="pi">🔒</div>
+          <h3>Latihan tanpa ukuran</h3>
+          <p>Bingung mana jawaban yang sudah siap dan bagian mana yang masih perlu diperbaiki sebelum wawancara.</p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- INTERVIEW -->
-  <section id="tab-interview" style="display:none">
-    <div class="grid g2">
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">🗣️</span><h2>Bank pertanyaan HR</h2></div>
-        <div class="tabs" id="iv-cats"></div>
-        <div id="iv-list"></div>
+  <!-- ================= CARA KERJA ================= -->
+  <section class="sec" id="cara-kerja">
+    <div class="landing-wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Cara kerja</span>
+        <h2>Tiga langkah, satu alur kesiapan kerja.</h2>
+        <p>GradPath AI tidak mengarang pengalaman. Ia merapikan pengalaman nyata dari tugas, proyek, dan organisasi ke bahasa yang dicari rekruter — keputusan dan kejujuran tetap milikmu.</p>
       </div>
-      <div class="card">
-        <div class="card-h"><span class="icon-chip">🧭</span><h2>Formula jawaban STAR</h2></div>
-        <ol class="small muted" style="line-height:1.8;padding-left:18px;margin:0">
-          <li><b>Situation</b> — jelaskan konteks singkat (1–2 kalimat).</li>
-          <li><b>Task</b> — peran &amp; target Anda.</li>
-          <li><b>Action</b> — langkah konkret yang <i>Anda</i> lakukan (pakai "saya").</li>
-          <li><b>Result</b> — hasil terukur: angka, persen, waktu, dampak.</li>
-        </ol>
-        <hr class="sep">
-        <div class="small muted">Tip: rekam jawaban Anda dengan timer 90 detik — jawaban ideal 1,5–2 menit. Simpan jawaban di sini untuk latihan berulang.</div>
+      <div class="steps">
+        <div class="step">
+          <span class="sn"><i>01</i> Curi cerita dari tugas</span>
+          <h3>Ubah tugas jadi studi kasus</h3>
+          <p>Isi Situation, Task, Action, Result dari proyek kuliahmu. GradPath merapikannya jadi studi kasus STAR + ringkasan dua kalimat untuk CV.</p>
+          <div class="step-mock">
+            <div class="mock-task"><span class="mt-check on">✓</span> S — 5.000 ulasan tanpa insight</div>
+            <div class="mock-task"><span class="mt-check on">✓</span> A — preprocessing, Naive Bayes, SVM</div>
+            <div class="mock-task"><span class="mt-check on">✓</span> R — akurasi 87%, analisis 2 jam</div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="sn"><i>02</i> Cocokkan dengan lowongan</span>
+          <h3>Cek skor ATS &amp; keyword gap</h3>
+          <p>Tempel deskripsi lowongan dan CV. Lihat skor kecocokan, keyword yang belum muncul, dan checklist kelengkapan dasar CV.</p>
+          <div class="step-mock">
+            <div class="rowline"><span>Skor kecocokan</span><span style="color:var(--brand);font-weight:800">78%</span></div>
+            <div class="progress" style="margin-bottom:10px"><i style="width:78%"></i></div>
+            <div class="kw-row">
+              <span class="kw hit">python</span><span class="kw hit">sql</span><span class="kw hit">analisis data</span>
+              <span class="kw miss">tableau</span><span class="kw miss">stakeholder</span>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="sn"><i>03</i> Latihan interview</span>
+          <h3>Latih jawaban STAR</h3>
+          <p>Pilih kategori pertanyaan HR, tulis jawaban dengan formula STAR, lalu simpan untuk latihan berulang sebelum wawancara.</p>
+          <div class="step-mock">
+            <div class="mock-q" style="margin-bottom:8px">"Ceritakan proyek tersulit yang pernah Anda kerjakan dan hasilnya."</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="badge ok">sudah dijawab</span><span class="badge">Perilaku (STAR)</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- ================= FITUR ================= -->
+  <section class="sec" id="fitur">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">Fitur</span>
+        <h2>Satu tempat untuk semua bahan lamaran pertamamu.</h2>
+        <p>Semua alat bekerja langsung di browser — tanpa instalasi, tanpa mengirim data ke mana pun.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat">
+          <div class="fi">🎓</div>
+          <h3>Coursework → Case Study Engine</h3>
+          <p>Ubah makalah, proyek kelas, atau penelitian jadi studi kasus STAR yang enak dibaca rekruter — lengkap dengan konteks, tools, dan hasil terukur.</p>
+          <div class="fm">
+            <div class="mini-paper">
+              <div class="mp-k">Portofolio · Studi kasus</div>
+              <div class="mp-t">ANALISIS SENTIMEN ULASAN E-COMMERCE</div>
+              <div class="mock-task" style="text-align:left"><span class="mt-check on">✓</span> S — 5.000 ulasan tanpa insight</div>
+              <div class="mock-task" style="text-align:left"><span class="mt-check on">✓</span> A — scraping, preprocessing, SVM</div>
+              <div class="mock-task" style="text-align:left"><span class="mt-check on">✓</span> R — akurasi 87%, waktu turun 95%</div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+              <span class="badge accent">Format STAR</span><span class="badge ok">Siap unduh .txt</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="fi">🎯</div>
+          <h3>ATS Matcher &amp; Keyword Gap</h3>
+          <p>Bandingkan deskripsi lowongan dengan CV-mu. Dapatkan skor kecocokan, daftar keyword yang sudah cocok dan yang masih hilang, plus checklist 6 poin kelengkapan CV.</p>
+          <div class="fm">
+            <div class="rowline"><span>Kecocokan kata kunci</span><span style="color:var(--brand)">78%</span></div>
+            <div class="progress" style="margin-bottom:10px"><i style="width:78%"></i></div>
+            <div class="kw-row">
+              <span class="kw hit">python</span><span class="kw hit">sql</span><span class="kw hit">analisis data</span>
+              <span class="kw miss">tableau</span><span class="kw miss">stakeholder</span><span class="kw miss">agile</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+              <span class="badge ok">4/6 poin CV lengkap</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="fi">🗣️</div>
+          <h3>AI Mock HR Interview</h3>
+          <p>Bank pertanyaan HR untuk kategori Umum, Perilaku (STAR), Fresh Graduate, dan Teknis / Case. Tulis jawabanmu, simpan, dan edit kapan saja.</p>
+          <div class="fm">
+            <p class="summary-mock">"Ceritakan saat Anda menghadapi konflik dalam tim. Bagaimana Anda menyelesaikannya?"</p>
+            <div class="kw-row">
+              <span class="badge ok">sudah dijawab</span><span class="badge accent">Formula STAR</span><span class="badge">4 kategori</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feat">
+          <div class="fi">📊</div>
+          <h3>Dashboard kesiapan kerja</h3>
+          <p>Pantau jumlah studi kasus, skor ATS terakhir, jawaban interview, dan sisa masa aktif paketmu dalam satu tampilan.</p>
+          <div class="fm">
+            <div class="mini-stats">
+              <div class="mini-stat"><b>3</b><span>Studi kasus</span></div>
+              <div class="mini-stat"><b>78%</b><span>Skor ATS</span></div>
+              <div class="mini-stat"><b>3</b><span>Jawaban interview</span></div>
+              <div class="mini-stat"><b>⭐ Aktif</b><span>Career Pass</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HARGA ================= -->
+  <section class="sec" id="harga">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">Harga</span>
+        <h2>Mulai gratis. Upgrade kalau butuh lebih.</h2>
+        <p>Paket Free cukup untuk mencoba alur kerja. Career Pass membuka studi kasus, analisis ATS, dan semua kategori interview tanpa batas.</p>
+      </div>
+      <div class="lp-grid">
+        <div class="lp">
+          <div class="pname">Free</div>
+          <div class="pprice">Rp0 <small>/ selamanya</small></div>
+          <div class="pnote">Cocok untuk mulai mencoba</div>
+          <ul>
+            <li><span class="ic">✓</span> 1× analisis kecocokan ATS</li>
+            <li><span class="ic">✓</span> 1× generate studi kasus STAR</li>
+            <li><span class="ic">✓</span> Kategori interview Umum</li>
+            <li><span class="ic">✓</span> 3 jawaban interview tersimpan</li>
+            <li><span class="ic">✓</span> Unduh studi kasus (.txt)</li>
+          </ul>
+          <a class="btn ghost block" href="app.html">Mulai gratis</a>
+        </div>
+
+        <div class="lp hot">
+          <div class="tag">Paling populer</div>
+          <div class="pname">Career Pass Bulanan</div>
+          <div class="pprice">Rp49.000 <small>/ bulan</small></div>
+          <div class="pnote">30 hari · fleksibel</div>
+          <ul>
+            <li><span class="ic">✓</span> Semua fitur Free</li>
+            <li><span class="ic">✓</span> Studi kasus &amp; ATS tanpa batas</li>
+            <li><span class="ic">✓</span> Semua kategori interview</li>
+            <li><span class="ic">✓</span> Jawaban interview tanpa batas</li>
+            <li><span class="ic">✓</span> Masa aktif 30 hari penuh</li>
+          </ul>
+          <a class="btn block" href="checkout.html?plan=monthly">Pilih Bulanan</a>
+        </div>
+
+        <div class="lp">
+          <div class="pname">Career Pass 3 Bulan</div>
+          <div class="pprice">Rp119.000 <small>/ 3 bulan</small></div>
+          <div class="pnote">90 hari · ≈ Rp39.667/bulan · hemat Rp28.000</div>
+          <ul>
+            <li><span class="ic">✓</span> Semua fitur Career Pass</li>
+            <li><span class="ic">✓</span> Masa aktif 90 hari penuh</li>
+            <li><span class="ic">✓</span> Hemat Rp28.000 vs bulanan</li>
+            <li><span class="ic">✓</span> Prioritas dukungan demo</li>
+            <li><span class="ic">✓</span> Otomatis memperpanjang jika aktif</li>
+          </ul>
+          <a class="btn block" href="checkout.html?plan=quarterly">Pilih 3 Bulan</a>
+        </div>
+      </div>
+      <p class="lp-foot">Butuh untuk kampus atau CDC? Lisensi institusi mulai <b>Rp15.000.000/tahun</b>. <a href="pricing.html">Lihat perbandingan lengkap &amp; FAQ →</a></p>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="sec" id="faq">
+    <div class="landing-wrap">
+      <div class="sec-head center">
+        <span class="eyebrow plain">FAQ</span>
+        <h2>Pertanyaan yang sering muncul.</h2>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary>Apakah GradPath AI menuliskan pengalaman palsu di CV saya?</summary>
+          <p>Tidak. GradPath AI hanya merapikan pengalaman nyata dari tugas, proyek, dan organisasi ke format STAR yang mudah dibaca rekruter. Tetap jujur — jangan menulis keahlian yang belum Anda kuasai.</p>
+        </details>
+        <details>
+          <summary>Apa bedanya paket Free dan Career Pass?</summary>
+          <p>Free memberi 1× analisis ATS, 1× generate studi kasus STAR, kategori interview Umum, dan 3 jawaban interview tersimpan. Career Pass membuka studi kasus dan analisis ATS tanpa batas, semua kategori interview, serta jawaban tanpa batas selama 30 atau 90 hari.</p>
+        </details>
+        <details>
+          <summary>Apakah pembayarannya sungguhan?</summary>
+          <p>Tidak. Semua checkout dan pembayaran adalah <b>simulasi</b> untuk keperluan demo — tidak ada uang yang ditagih dan tidak ada data kartu yang dikirim ke mana pun. Coba kode promo demo <b>CAREER20</b> (20%) atau <b>KAMPUS10</b> (10%) di halaman checkout.</p>
+        </details>
+        <details>
+          <summary>Apakah data saya dikirim ke server?</summary>
+          <p>Tidak. Akun demo, hasil studi kasus, jawaban interview, dan status paket tersimpan di localStorage browser ini. Data tidak berpindah antar perangkat dan tidak dikirim ke server mana pun.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="sec" style="padding-top:0">
+    <div class="landing-wrap">
+      <div class="cta-band">
+        <h2>Tugas berikutnya bisa jadi portofolio pertamamu.</h2>
+        <p>Mulai gratis, ubah satu tugas kuliah jadi studi kasus STAR, dan lihat skor ATS CV-mu dalam hitungan menit.</p>
+        <div class="btns">
+          <a class="btn white lg" href="app.html">Mulai gratis →</a>
+          <a class="btn outline-light lg" href="pricing.html">Lihat paket Career Pass</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="landing-wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <span class="logo">G</span>
+            <span>GradPath AI<small>Portofolio &amp; resume siap industri</small></span>
+          </a>
+          <p>Dari tugas kuliah ke portofolio industri: studi kasus STAR, cek ATS, dan latihan interview dalam satu alur.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#fitur">Fitur</a>
+          <a href="#cara-kerja">Cara kerja</a>
+          <a href="pricing.html">Harga</a>
+          <a href="#faq">FAQ</a>
+          <a href="login.html">Masuk</a>
+          <a href="register.html">Daftar</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 GradPath AI · Demo tugas kelompok Kelompok 5</span>
+        <span>Akun, paket &amp; pembayaran adalah simulasi lokal di browser.</span>
+      </div>
+    </div>
+  </footer>
 </main>
 
+<script src="auth.js"></script>
+<script src="plan.js"></script>
 <script src="../assets/app.js"></script>
 <script>
-$$('.tab-link').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault();
-  $$('.tab-link').forEach(x => x.classList.toggle('active', x === a));
-  ['star','ats','interview'].forEach(t => $('#tab-' + t).style.display = (t === a.dataset.tab) ? '' : 'none');
-}));
-
-/* ---------------- STAR ---------------- */
-let starResult = '';
-function cap(s) { return s ? s.trim() : ''; }
-$('#st-gen').addEventListener('click', () => {
-  const g = id => cap($('#' + id).value);
-  const judul = g('st-judul'), matkul = g('st-matkul'), s = g('st-s'), t = g('st-t'), a = g('st-a'), r = g('st-r'), tools = g('st-tools'), link = g('st-link');
-  if (!judul || !s || !a || !r) return toast('Isi minimal judul, S, A, dan R');
-  const bullets = a.split(/\n|;/).map(x => x.trim()).filter(Boolean);
-  starResult =
-`STUDI KASUS: ${judul.toUpperCase()}
-${matkul ? 'Konteks: ' + matkul + '\n' : ''}${tools ? 'Tools: ' + tools + '\n' : ''}${link ? 'Link: ' + link + '\n' : ''}
-SITUATION
-${s}
-
-TASK
-${t || 'Bertanggung jawab penuh atas perencanaan dan eksekusi proyek hingga hasil akhir.'}
-
-ACTION
-${bullets.length > 1 ? bullets.map((b, i) => (i + 1) + '. ' + b).join('\n') : a}
-
-RESULT
-${r}
-
-── Ringkasan 2 kalimat (untuk CV) ──
-Mengerjakan proyek "${judul}" dengan fokus pada ${tools || 'analisis dan eksekusi'}. ${r}`;
-
-  $('#st-out').innerHTML = `<div class="out" style="max-height:none;white-space:pre-wrap">${esc(starResult)}</div>
-    <button class="btn ghost sm" id="st-dl" style="margin-top:10px">⬇ Unduh .txt</button>`;
-  $('#st-dl').addEventListener('click', () => download('case-study-' + judul.toLowerCase().replace(/\s+/g, '-') + '.txt', starResult));
-  toast('Case study dibuat');
-});
-$('#st-copy').addEventListener('click', () => starResult ? copyText(starResult) : toast('Generate dulu'));
-
-/* ---------------- ATS ---------------- */
-const STOPW = new Set(('yang dan di ke dari untuk pada dengan dalam ini itu adalah atau juga akan oleh tidak bisa telah sebagai lebih agar para karena sehingga dapat harus sudah namun tetapi serta antara secara terhadap tanpa adanya menjadi merupakan berdasarkan penelitian hasil data mahasiswa menggunakan digunakan kualifikasi bertanggung jawab memiliki mampu diharapkan bersedia lamaran kirimkan bergabung posisi minimal maksimal bidang lainnya sesuai terkait tentang dilakukan anda kami mereka dia kamu saya kita orang hari bulan tahun waktu tempat serta maupun this that with from were was are is the and for into their also such have has been which these those study research results using based between among analysis data paper job work experience team responsibilities requirements required skills ability able including etc will you your our we they them their its it its as at by on in of to a an or be been being do does did more most other some any each own same so only very just about above after again all am an and any are are not can could may might must should shall would you your years year plus etc eg ie').split(/\s+/));
-
-function keywords(text) {
-  const words = text.toLowerCase().replace(/[^a-z0-9+#./\s-]/g, ' ').split(/\s+/);
-  const freq = {};
-  words.forEach(w => {
-    w = w.replace(/^[./-]+|[./-]+$/g, '');
-    if (w.length < 3 || STOPW.has(w) || /^\d+$/.test(w)) return;
-    freq[w] = (freq[w] || 0) + 1;
-  });
-  // bigram untuk skill dua kata (machine learning, data analysis, dsb.)
-  const ws = words.filter(w => w.length >= 3);
-  for (let i = 0; i < ws.length - 1; i++) {
-    const bg = ws[i] + ' ' + ws[i + 1];
-    if (!STOPW.has(ws[i]) && !STOPW.has(ws[i+1])) freq[bg] = (freq[bg] || 0) + 1;
+(() => {
+  const area = document.getElementById('autharea');
+  const s = GPAuth.session();
+  if (s) {
+    const pro = GPPlan.isPro();
+    area.innerHTML = '<span class="badge ' + (pro ? 'ok' : 'accent') + '">' + (pro ? '⭐ CAREER PASS' : 'FREE') + '</span>' +
+      '<a class="btn ghost sm" href="account.html">Akun saya</a>' +
+      '<a class="btn sm" href="app.html">Buka aplikasi</a>';
+  } else {
+    area.innerHTML = '<a class="btn ghost sm" href="login.html?next=' + encodeURIComponent('app.html') + '">Masuk</a>' +
+      '<a class="btn sm" href="register.html?next=' + encodeURIComponent('app.html') + '">Daftar gratis</a>';
   }
-  return Object.entries(freq).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-}
-function analyze() {
-  const jd = $('#at-jd').value.trim();
-  const cv = $('#at-cv').value.trim();
-  if (jd.length < 50) return toast('Job description terlalu pendek');
-  if (cv.length < 50) return toast('Resume terlalu pendek');
-  const jdWords = new Set(jd.toLowerCase().match(/[a-z0-9+#.]+/g) || []);
-  const kws = keywords(jd).slice(0, 18);
-  const cvLower = cv.toLowerCase();
-  const hits = kws.filter(k => cvLower.includes(k));
-  const miss = kws.filter(k => !cvLower.includes(k));
-  const score = Math.round(hits.length / Math.max(1, kws.length) * 100);
-
-  // pemeriksaan dasar CV
-  const checks = [
-    ['Ada email', /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(cv)],
-    ['Ada nomor telepon', /(\+62|62|0)8[0-9\-\s]{7,}/.test(cv)],
-    ['Ada angka terukur', /\d+([.,]\d+)?\s*(%|persen|orang|proyek|bulan|tahun|juta|rb)/i.test(cv) || /\d{2,}/.test(cv)],
-    ['Ada kata aksi (memimpin, membangun, menganalisis)', /(memimpin|membangun|menganalisis|merancang|mengembangkan|mengelola|menyusun|meningkatkan|mengurangi|mengotomasi|lead|built|analyz|develop|manag|design)/i.test(cv)],
-    ['Ada pendidikan/kampus', /(universitas|institut|politeknik|sekolah tinggi|kampus|sarjana|s1|d4|ipk|gpa)/i.test(cv)],
-    ['Ada tools/tech', /(python|java|sql|excel|figma|canva|tableau|power bi|tensorflow|react|node|php|git|office|spss)/i.test(cv)]
-  ];
-  const cls = score >= 60 ? 'ok' : score >= 35 ? 'warn' : 'bad';
-  $('#at-out').innerHTML = `
-    <div class="score-ring" style="--p:${score}"><b>${score}<span style="font-size:14px;color:var(--muted)">%</span></b></div>
-    <div style="text-align:center;margin-top:10px"><span class="badge ${cls}">${score >= 60 ? 'Kecocokan tinggi' : score >= 35 ? 'Cukup — perlu dioptimalkan' : 'Kecocokan rendah'}</span></div>
-    <hr class="sep">
-    <div class="small" style="font-weight:700;margin-bottom:4px">✅ Keyword ditemukan (${hits.length})</div>
-    <div>${hits.slice(0, 30).map(k => `<span class="kw hit">${esc(k)}</span>`).join('') || '<span class="small muted">Tidak ada</span>'}</div>
-    <div class="small" style="font-weight:700;margin:12px 0 4px">❌ Keyword belum ada di CV (${miss.length})</div>
-    <div>${miss.slice(0, 30).map(k => `<span class="kw miss">${esc(k)}</span>`).join('') || '<span class="small muted">Semua tercakup 🎉</span>'}</div>
-    <hr class="sep">
-    <div class="small" style="font-weight:700;margin-bottom:6px">Kelengkapan dasar CV</div>
-    ${checks.map(([label, ok]) => `<div class="item" style="padding:7px 0"><span class="t">${ok ? '✅' : '⬜'} ${label}</span></div>`).join('')}
-    <p class="tiny muted" style="margin-top:10px">Catatan: ini pencocokan kata kunci lokal (bukan mesin ATS komersial). Tambahkan keyword yang relevan secara jujur — jangan menulis skill yang belum Anda kuasai.</p>`;
-  toast('Analisis selesai');
-}
-$('#at-go').addEventListener('click', analyze);
-
-/* ---------------- Interview ---------------- */
-const QUESTIONS = {
-  'Umum': [
-    'Ceritakan tentang diri Anda dalam 2 menit.',
-    'Mengapa Anda tertarik dengan posisi ini?',
-    'Apa kekuatan terbesar dan kelemahan Anda?',
-    'Di mana Anda melihat diri Anda 3 tahun ke depan?',
-    'Mengapa kami harus memilih Anda dibanding kandidat lain?'
-  ],
-  'Perilaku (STAR)': [
-    'Ceritakan saat Anda menghadapi konflik dalam tim. Bagaimana Anda menyelesaikannya?',
-    'Ceritakan proyek tersulit yang pernah Anda kerjakan dan hasilnya.',
-    'Pernahkah Anda menerima kritik keras? Bagaimana reaksi Anda?',
-    'Ceritakan saat Anda harus belajar skill baru dengan cepat.',
-    'Ceritakan kegagalan Anda dan pelajaran yang diambil.'
-  ],
-  'Fresh Graduate': [
-    'Anda belum punya pengalaman kerja formal. Mengapa kami harus mempekerjakan Anda?',
-    'Bagaimana pengalaman organisasi/kuliah Anda relevan dengan posisi ini?',
-    'Bagaimana Anda mengatur waktu antara kuliah, organisasi, dan proyek?',
-    'Apa yang Anda lakukan jika diberi tugas yang belum pernah Anda kerjakan?'
-  ],
-  'Teknis / Case': [
-    'Jelaskan proyek akademik favorit Anda dan peran teknis Anda di dalamnya.',
-    'Bagaimana cara Anda memvalidasi hasil analisis agar tidak salah kesimpulan?',
-    'Jika data yang diberikan tidak lengkap, apa langkah pertama Anda?',
-    'Bagaimana Anda menjelaskan hasil teknis rumit ke audiens non-teknis?'
-  ]
-};
-let ivCat = 'Umum', ivAnswers = store.get('gp.interview', {});
-function renderInterview() {
-  $('#iv-cats').innerHTML = Object.keys(QUESTIONS).map(c => `<button class="tab ${c === ivCat ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
-  $('#iv-list').innerHTML = QUESTIONS[ivCat].map((q, i) => {
-    const key = ivCat + '::' + i;
-    const ans = ivAnswers[key] || '';
-    return `<div class="q-item ${ans ? 'open' : ''}" data-key="${key}">
-      <div class="q">${i+1}. ${esc(q)} ${ans ? '<span class="badge ok">sudah dijawab</span>' : ''}</div>
-      <textarea class="input" placeholder="Tulis jawaban STAR Anda (Situation, Task, Action, Result)..." data-ans="${key}">${esc(ans)}</textarea>
-      <button class="btn ghost sm" data-toggle="${key}" style="margin-top:6px">${ans ? 'Lihat/edit jawaban' : 'Tulis jawaban'}</button>
-    </div>`;
-  }).join('');
-}
-$('#iv-cats').addEventListener('click', e => {
-  const b = e.target.closest('[data-cat]');
-  if (!b) return;
-  ivCat = b.dataset.cat; renderInterview();
-});
-$('#iv-list').addEventListener('click', e => {
-  const b = e.target.closest('[data-toggle]');
-  if (!b) return;
-  const item = b.closest('.q-item');
-  item.classList.toggle('open');
-  if (item.classList.contains('open')) $('textarea', item).focus();
-});
-$('#iv-list').addEventListener('input', e => {
-  const ta = e.target.closest('[data-ans]');
-  if (!ta) return;
-  ivAnswers[ta.dataset.ans] = ta.value;
-  store.set('gp.interview', ivAnswers);
-});
-renderInterview();
+})();
 </script>
 </body>
 </html>

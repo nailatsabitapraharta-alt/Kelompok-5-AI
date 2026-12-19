@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar — GradPath AI</title>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+</head>
+<body class="auth-body" data-accent="blue">
+
+<header class="mini-top">
+  <div class="mini-top-in">
+    <a class="brand" href="index.html">
+      <span class="logo">G</span>
+      <span>GradPath AI<small>Portofolio &amp; resume siap industri</small></span>
+    </a>
+    <div class="spacer"></div>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" title="Ganti tema"><span class="theme-ico" aria-hidden="true">🌙</span><span class="theme-txt">Gelap</span></button>
+    <a class="back-link" href="index.html">← Beranda</a>
+  </div>
+</header>
+
+<main class="auth-wrap">
+  <section class="auth-aside">
+    <span class="eyebrow">Gratis untuk mulai</span>
+    <h1>Mulai dari tugas kuliah, <span class="hl">bukan dari CV kosong.</span></h1>
+    <p>Buat akun untuk menyimpan progres kesiapan kerjamu: studi kasus STAR, skor kecocokan ATS, dan jawaban interview yang bisa dilatih ulang.</p>
+    <ul class="auth-points">
+      <li><span class="dot">✓</span><span>Paket Free: 1x cek ATS, 1x studi kasus STAR, kategori interview Umum &amp; 3 jawaban</span></li>
+      <li><span class="dot">✓</span><span>Tanpa instalasi — langsung jalan di browser</span></li>
+      <li><span class="dot">✓</span><span>Studi kasus, keyword ATS, dan latihan interview dalam satu dashboard</span></li>
+      <li><span class="dot">✓</span><span>Upgrade ke Career Pass kapan saja lewat simulasi checkout</span></li>
+    </ul>
+    <div class="note-card">
+      <b>Catatan demo</b>
+      <p>Ini akun demo lokal. Password di-hash SHA-256 + salt di browser ini dan tidak dikirim ke server mana pun. Jangan pakai password asli.</p>
+    </div>
+  </section>
+
+  <section class="auth-main">
+    <div class="card auth-card">
+      <div class="auth-head">
+        <span class="logo">G</span>
+        <div>
+          <h2>Buat akun GradPath AI</h2>
+          <p>Gratis · data tersimpan di perangkatmu</p>
+        </div>
+      </div>
+
+      <div class="alert err" id="err"></div>
+      <div class="alert ok" id="ok"></div>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label class="label" for="name">Nama lengkap</label>
+          <input class="input" type="text" id="name" autocomplete="name" placeholder="Nama kamu" required>
+        </div>
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input class="input" type="email" id="email" autocomplete="email" placeholder="nama@email.com" required>
+        </div>
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <div class="pw-wrap">
+            <input class="input" type="password" id="password" autocomplete="new-password" placeholder="Min. 8 karakter + angka" required>
+            <button type="button" class="pw-toggle" id="toggle">Lihat</button>
+          </div>
+          <div class="meter"><i id="meter"></i></div>
+          <div class="meter-label" id="meterlabel"></div>
+        </div>
+        <div class="field">
+          <label class="label" for="confirm">Ulangi password</label>
+          <input class="input" type="password" id="confirm" autocomplete="new-password" placeholder="Ketik ulang password" required>
+        </div>
+        <label class="check" style="margin-bottom:14px">
+          <input type="checkbox" id="terms">
+          <span>Saya memahami ini akun demo lokal dan tidak menggunakan password asli.</span>
+        </label>
+        <button class="btn block" type="submit" id="submit">Daftar</button>
+      </form>
+
+      <div class="auth-foot">Sudah punya akun? <a href="login.html">Masuk di sini</a></div>
+
+      <p class="notice">Password disimpan sebagai hash SHA-256 + salt di localStorage browser ini. Tidak ada data yang dikirim ke server mana pun.</p>
+    </div>
+  </section>
+</main>
+
+<script src="auth.js"></script>
+<script>
+  const rawNext = new URLSearchParams(location.search).get('next');
+  const NEXT = (rawNext && /^[\w.-]+\.html(\?[^#]*)?$/.test(rawNext)) ? rawNext : 'app.html';
+  if (GPAuth.session()) location.replace(NEXT);
+
+  const $ = s => document.querySelector(s);
+  const err = $('#err'), ok = $('#ok'), btn = $('#submit');
+
+  if (NEXT !== 'app.html') {
+    const loginLink = document.querySelector('.auth-foot a[href="login.html"]');
+    if (loginLink) loginLink.href = 'login.html?next=' + encodeURIComponent(NEXT);
+  }
+
+  $('#toggle').addEventListener('click', () => {
+    const pw = $('#password');
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    $('#toggle').textContent = show ? 'Sembunyikan' : 'Lihat';
+  });
+
+  $('#password').addEventListener('input', () => {
+    const v = $('#password').value;
+    let score = 0;
+    if (v.length >= 8) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const colors = ['#ef4444', '#ef4444', '#f59e0b', '#10b981', '#34d399'];
+    const labels = ['', 'Lemah', 'Cukup', 'Kuat', 'Sangat kuat'];
+    $('#meter').style.width = (score / 4 * 100) + '%';
+    $('#meter').style.background = colors[score] || '#ef4444';
+    $('#meterlabel').textContent = v ? (labels[score] || '') : '';
+  });
+
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.classList.remove('show'); ok.classList.remove('show');
+    const name = $('#name').value.trim();
+    const email = $('#email').value.trim();
+    const password = $('#password').value;
+    const confirm = $('#confirm').value;
+
+    if (!name) { err.textContent = 'Nama wajib diisi.'; err.classList.add('show'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Format email tidak valid.'; err.classList.add('show'); return; }
+    if (password.length < 8) { err.textContent = 'Password minimal 8 karakter.'; err.classList.add('show'); return; }
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) { err.textContent = 'Password harus mengandung huruf dan angka.'; err.classList.add('show'); return; }
+    if (password !== confirm) { err.textContent = 'Konfirmasi password tidak sama.'; err.classList.add('show'); return; }
+    if (!$('#terms').checked) { err.textContent = 'Centang pernyataan terlebih dahulu.'; err.classList.add('show'); return; }
+
+    btn.disabled = true; btn.textContent = 'Membuat akun…';
+    const res = await GPAuth.register({ name, email, password });
+    btn.disabled = false; btn.textContent = 'Daftar';
+
+    if (!res.ok) { err.textContent = res.error; err.classList.add('show'); return; }
+    ok.textContent = 'Akun berhasil dibuat! Mengalihkan…'; ok.classList.add('show');
+    setTimeout(() => location.replace(NEXT), 500);
+  });
+</script>
+</body>
+</html>

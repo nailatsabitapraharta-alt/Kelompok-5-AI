@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — GradPath AI</title>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<script src="auth.js"></script>
+<script src="plan.js"></script>
+<script>GPAuth.guard('login.html?next=' + encodeURIComponent('checkout.html' + location.search));</script>
+<style>
+  .pay-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  .pay-grid > *{min-width:0}
+  @media(max-width:920px){.pay-grid{grid-template-columns:minmax(0,1fr)}}
+  .summary{position:sticky;top:84px}
+  @media(max-width:920px){.summary{position:static}}
+  .step{margin-bottom:16px}
+  .step-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .step-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
+    background:var(--brand-soft);color:var(--brand);border:1px solid var(--brand-line);flex:0 0 auto}
+  .step-h h2{margin:0;font-size:16px;font-family:var(--font-body);font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+  .plan-opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:480px){.plan-opt{grid-template-columns:1fr}}
+  .plan-opt label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line2);background:var(--soft-surface);
+    border-radius:12px;padding:13px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+  .plan-opt label:hover{border-color:var(--input-border)}
+  .plan-opt input{margin-top:3px;accent-color:var(--brand);flex:0 0 auto}
+  .plan-opt label.on{border-color:var(--brand-2);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(59,130,246,.10)}
+  .plan-opt .pn{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}
+  .plan-opt .pp{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  @media(max-width:680px){.methods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .method{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel);
+    border-radius:12px;padding:13px 8px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);transition:all .15s;text-align:center}
+  .method .mi{font-size:20px;line-height:1}
+  .method:hover{border-color:var(--input-border);color:var(--ink)}
+  .method.on{border-color:var(--brand-2);background:var(--brand-soft);color:var(--brand-dark);box-shadow:0 0 0 3px rgba(59,130,246,.10)}
+  .panel{display:none;margin-top:12px;border:1px solid var(--line2);border-radius:12px;padding:14px;background:var(--soft-surface)}
+  .panel.on{display:block}
+  .qr-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .qr{width:150px;height:150px;background:var(--qr-bg);border:1px solid var(--line);border-radius:12px;padding:8px;flex:0 0 auto}
+  .qr svg{width:100%;height:100%;display:block}
+  .va-num{font-family:var(--mono);font-size:17px;font-weight:700;letter-spacing:.06em;color:var(--brand-dark);
+    background:var(--code-bg);border:1px dashed var(--brand-line-2);border-radius:10px;padding:10px 12px;display:inline-block;margin-top:6px}
+  .sum-row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:7px 0;color:var(--muted)}
+  .sum-row b{color:var(--ink);font-weight:700}
+  .sum-row.total{border-top:1px solid var(--line);margin-top:8px;padding-top:14px;font-size:14px;color:var(--ink);align-items:baseline}
+  .sum-row.total .amt{font-family:var(--font-display);font-size:26px;font-weight:800;letter-spacing:-.03em}
+  .sum-row .disc{color:var(--ok-ink)}
+  .coupon-line{display:flex;gap:8px}
+  .coupon-line .input{flex:1;min-width:0;text-transform:uppercase}
+  .coupon-ok{display:none;margin-top:8px;font-size:12.5px;color:var(--ok-ink)}
+  .coupon-ok.show{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .coupon-err{display:none;margin-top:8px;font-size:12.5px;color:var(--bad-ink)}
+  .coupon-err.show{display:block}
+  .demo-note{border:1px solid var(--warn-line);background:var(--warn-soft);color:var(--warn-ink);border-radius:12px;
+    padding:11px 14px;font-size:12.5px;line-height:1.55;display:flex;gap:9px}
+  .demo-note b{color:var(--warn-ink)}
+  .overlay{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:var(--overlay-bg);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .overlay.on{display:grid}
+  .overlay-card{text-align:center;padding:30px 36px;max-width:340px;background:var(--panel)}
+  .spinner{width:46px;height:46px;border-radius:50%;border:4px solid var(--ring-track);border-top-color:var(--brand-2);
+    margin:0 auto 16px;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .success{display:none;max-width:640px;margin:20px auto 0;text-align:center}
+  .success.on{display:block}
+  .success .tick{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 16px;
+    background:var(--ok-soft);border:2px solid var(--ok-line);font-size:36px;color:var(--ok-ink)}
+  .invoice{text-align:left;background:var(--soft-surface);border:1px solid var(--line2);border-radius:16px;padding:20px;margin-top:20px}
+  .invoice .sum-row{border-bottom:1px solid var(--row-border);padding:9px 0}
+  .invoice .sum-row:last-child{border-bottom:0}
+  .card-fields{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+  .card-fields .full{grid-column:1/-1}
+  @media print{.topbar,.no-print{display:none}}
+</style>
+</head>
+<body data-accent="blue">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">
+      <span class="logo">G</span>
+      <span>GradPath AI<small>Checkout · mode demo</small></span>
+    </a>
+    <div class="spacer"></div>
+    <nav class="topnav">
+      <a href="pricing.html">← Kembali ke harga</a>
+      <a href="account.html">Akun saya</a>
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" title="Ganti tema"><span class="theme-ico" aria-hidden="true">🌙</span><span class="theme-txt">Gelap</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="checkout-body" class="pay-grid">
+    <!-- KIRI -->
+    <div>
+      <!-- Paket -->
+      <div class="card step">
+        <div class="step-h"><span class="step-n">1</span><h2>Pilih paket</h2></div>
+        <div class="plan-opt" id="planopt">
+          <label data-plan="monthly">
+            <input type="radio" name="plan" value="monthly">
+            <span><span class="pn">Career Pass Bulanan</span><span class="pp">Rp49.000 · 30 hari</span></span>
+          </label>
+          <label data-plan="quarterly">
+            <input type="radio" name="plan" value="quarterly">
+            <span><span class="pn">Career Pass 3 Bulan</span><span class="pp">Rp119.000 · 90 hari · hemat Rp28.000</span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Metode -->
+      <div class="card step">
+        <div class="step-h"><span class="step-n">2</span><h2>Metode pembayaran</h2></div>
+        <div class="methods" id="methods">
+          <div class="method on" data-method="qris"><span class="mi">▦</span>QRIS</div>
+          <div class="method" data-method="ewallet"><span class="mi">📱</span>E-Wallet</div>
+          <div class="method" data-method="va"><span class="mi">🏦</span>Virtual Account</div>
+          <div class="method" data-method="card"><span class="mi">💳</span>Kartu</div>
+        </div>
+
+        <div class="panel on" id="panel-qris">
+          <div class="qr-box">
+            <div class="qr" id="qrbox"></div>
+            <div style="flex:1;min-width:180px">
+              <div style="font-weight:700;font-size:13.5px;color:var(--ink)">Scan dengan aplikasi bank / e-wallet</div>
+              <p class="small muted" style="margin:6px 0 10px;line-height:1.55">QR ini hanya ilustrasi. Pada mode demo, pembayaran diproses otomatis tanpa memindai apa pun.</p>
+              <span class="badge accent">NMID: ID2026DEMOGP01</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="panel-ewallet">
+          <div class="field" style="margin-bottom:10px">
+            <label class="label">Pilih e-wallet</label>
+            <select class="input" id="ewallet-provider">
+              <option>GoPay</option><option>OVO</option><option>DANA</option><option>ShopeePay</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label class="label">Nomor HP terdaftar (demo)</label>
+            <input class="input" id="ewallet-phone" placeholder="08xxxxxxxxxx" inputmode="numeric" maxlength="14">
+          </div>
+        </div>
+
+        <div class="panel" id="panel-va">
+          <div class="field" style="margin-bottom:10px">
+            <label class="label">Pilih bank</label>
+            <select class="input" id="va-bank">
+              <option>BCA</option><option>BNI</option><option>Mandiri</option><option>BRI</option>
+            </select>
+          </div>
+          <div class="small muted">Nomor Virtual Account (simulasi):</div>
+          <div class="va-num" id="va-num">8808 1234 5678 9012</div>
+        </div>
+
+        <div class="panel" id="panel-card">
+          <div class="card-fields">
+            <div class="full">
+              <label class="label">Nomor kartu (demo)</label>
+              <input class="input" id="cc-num" placeholder="4111 1111 1111 1111" inputmode="numeric" maxlength="19">
+            </div>
+            <div>
+              <label class="label">Masa berlaku</label>
+              <input class="input" id="cc-exp" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div>
+              <label class="label">CVV</label>
+              <input class="input" id="cc-cvv" placeholder="123" inputmode="numeric" maxlength="4">
+            </div>
+            <div class="full">
+              <label class="label">Nama di kartu</label>
+              <input class="input" id="cc-name" placeholder="NAMA PEMEGANG KARTU">
+            </div>
+          </div>
+          <p class="tiny" style="color:var(--warn-ink);margin:10px 0 0;line-height:1.5">⚠️ Jangan masukkan data kartu asli. Ini form demo — tidak ada data yang dikirim ke mana pun.</p>
+        </div>
+      </div>
+
+      <!-- Kupon -->
+      <div class="card step">
+        <div class="step-h"><span class="step-n">3</span><h2>Kode promo <span class="tiny muted" style="font-weight:500">(opsional)</span></h2></div>
+        <div class="coupon-line">
+          <input class="input" id="coupon" placeholder="Contoh: CAREER20" autocomplete="off">
+          <button class="btn ghost" id="coupon-apply" type="button">Terapkan</button>
+        </div>
+        <div class="coupon-ok" id="coupon-ok">
+          <span>✓ <b id="coupon-label"></b></span>
+          <button class="btn ghost sm" id="coupon-remove" type="button">Hapus</button>
+        </div>
+        <div class="coupon-err" id="coupon-err"></div>
+        <p class="tiny muted" style="margin:10px 0 0">Kode demo: <b>CAREER20</b> (20%) atau <b>KAMPUS10</b> (10%).</p>
+      </div>
+    </div>
+
+    <!-- KANAN: ringkasan -->
+    <aside class="card summary">
+      <div class="card-h" style="margin-bottom:10px"><span class="icon-chip">🧾</span><h2>Ringkasan pesanan</h2></div>
+      <div class="sum-row"><span>Paket</span><b id="sum-plan">Career Pass Bulanan</b></div>
+      <div class="sum-row"><span>Durasi</span><b id="sum-period">30 hari</b></div>
+      <div class="sum-row"><span>Harga</span><b id="sum-base">Rp49.000</b></div>
+      <div class="sum-row" id="discount-row" style="display:none"><span>Diskon</span><b class="disc" id="sum-discount">−Rp0</b></div>
+      <div class="sum-row"><span>No. pesanan</span><b id="sum-order" style="font-family:var(--mono);font-size:12px">—</b></div>
+      <div class="sum-row total"><span>Total bayar</span><span class="amt" id="sum-total">Rp49.000</span></div>
+      <p class="tiny muted" style="margin:4px 0 14px">Harga sudah termasuk PPN. Tidak ada biaya tersembunyi.</p>
+
+      <button class="btn lg block" id="pay">Bayar Rp49.000 (simulasi)</button>
+
+      <div class="demo-note" style="margin-top:14px">
+        <span>⚠️</span>
+        <div><b>Pembayaran simulasi.</b> Tidak ada uang yang ditagih dan tidak ada data pembayaran yang dikirim. Klik bayar untuk mengaktifkan Career Pass secara lokal.</div>
+      </div>
+      <p class="tiny muted" style="margin:12px 0 0;text-align:center;line-height:1.55">Dengan melanjutkan, kamu menyetujui Syarat &amp; Ketentuan demo.</p>
+    </aside>
+  </div>
+
+  <!-- SUKSES -->
+  <div class="success" id="success">
+    <div class="tick">✓</div>
+    <span class="badge ok" style="font-size:12.5px;padding:6px 12px">Pembayaran berhasil — simulasi</span>
+    <h1 style="margin:14px 0 6px;font-size:30px;letter-spacing:-.03em;color:var(--ink)">Career Pass sudah <span style="white-space:nowrap">aktif 🎉</span></h1>
+    <p class="muted" style="margin:0 auto;max-width:48ch;line-height:1.65">Semua fitur GradPath AI sekarang terbuka: studi kasus STAR, analisis ATS, dan seluruh kategori interview. Status ini tersimpan di browser ini.</p>
+
+    <div class="invoice" id="invoice-box">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.07em;font-weight:800">Total dibayar</div>
+          <div style="font-family:var(--font-display);font-size:28px;font-weight:800;letter-spacing:-.03em;color:var(--ink)" id="ok-total">Rp49.000</div>
+        </div>
+        <div style="text-align:right">
+          <div class="tiny muted">Status</div>
+          <span class="badge ok">Lunas (simulasi)</span>
+        </div>
+      </div>
+      <div class="sum-row"><span>No. pesanan</span><b id="ok-order" style="font-family:var(--mono);font-size:12px">—</b></div>
+      <div class="sum-row"><span>Paket</span><b id="ok-plan">—</b></div>
+      <div class="sum-row"><span>Metode</span><b id="ok-method">—</b></div>
+      <div class="sum-row"><span>Tanggal</span><b id="ok-date">—</b></div>
+      <div class="sum-row"><span>Career Pass aktif sampai</span><b class="disc" id="ok-exp">—</b></div>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px">
+      <a class="btn" href="app.html">Buka aplikasi →</a>
+      <a class="btn ghost" href="account.html">Lihat akun saya</a>
+      <button class="btn ghost" id="dl-invoice">⬇ Unduh invoice</button>
+    </div>
+    <p class="tiny muted" style="margin-top:18px">Screenshot halaman ini sebagai bukti demo pembayaran.</p>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="card overlay-card">
+    <div class="spinner"></div>
+    <div style="font-weight:800;font-size:15px;color:var(--ink)">Memproses pembayaran simulasi…</div>
+    <p class="small muted" style="margin:6px 0 0">Menghubungkan ke gateway demo</p>
+  </div>
+</div>
+
+<script src="../assets/app.js"></script>
+<script>
+if (GPAuth.session()) {
+  const params = new URLSearchParams(location.search);
+  const state = {
+    plan: params.get('plan') === 'quarterly' ? 'quarterly' : 'monthly',
+    coupon: null,
+    method: 'qris',
+    orderId: GPPlan.orderId()
+  };
+
+  /* ---------- QR ilustrasi (selalu gelap di kotak putih) ---------- */
+  function fakeQR(size) {
+    size = size || 25;
+    let cells = '';
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const inFinder = (x < 7 && y < 7) || (x >= size - 7 && y < 7) || (x < 7 && y >= size - 7);
+        let on;
+        if (inFinder) {
+          const fx = x < 7 ? x : x - (size - 7);
+          const fy = y < 7 ? y : y - (size - 7);
+          const d = Math.max(Math.abs(fx - 3), Math.abs(fy - 3));
+          on = d === 3 || d <= 1;
+        } else {
+          on = Math.random() > 0.52;
+        }
+        if (on) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+      }
+    }
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg" fill="#0B1B2B" shape-rendering="crispEdges">' + cells + '</svg>';
+  }
+  $('#qrbox').innerHTML = fakeQR(25);
+
+  /* ---------- Ringkasan ---------- */
+  function quoteNow() { return GPPlan.quote(state.plan, state.coupon ? state.coupon.code : null); }
+
+  function render() {
+    const q = quoteNow();
+    if (!q) return;
+    $('#sum-plan').textContent = q.plan.name;
+    $('#sum-period').textContent = q.plan.short;
+    $('#sum-base').textContent = rupiah(q.base);
+    $('#sum-order').textContent = state.orderId;
+    if (q.discount > 0) {
+      $('#discount-row').style.display = 'flex';
+      $('#sum-discount').textContent = '−' + rupiah(q.discount);
+    } else {
+      $('#discount-row').style.display = 'none';
+    }
+    $('#sum-total').textContent = rupiah(q.total);
+    $('#pay').textContent = 'Bayar ' + rupiah(q.total) + ' (simulasi)';
+    $$('#planopt label').forEach(l => l.classList.toggle('on', l.dataset.plan === state.plan));
+    const radio = document.querySelector('input[name="plan"][value="' + state.plan + '"]');
+    if (radio) radio.checked = true;
+  }
+
+  $('#planopt').addEventListener('change', e => {
+    if (e.target.name !== 'plan') return;
+    state.plan = e.target.value;
+    state.orderId = GPPlan.orderId();
+    render();
+  });
+
+  /* ---------- Metode ---------- */
+  $$('#methods .method').forEach(m => m.addEventListener('click', () => {
+    state.method = m.dataset.method;
+    $$('#methods .method').forEach(x => x.classList.toggle('on', x === m));
+    ['qris', 'ewallet', 'va', 'card'].forEach(k => {
+      $('#panel-' + k).classList.toggle('on', k === state.method);
+    });
+  }));
+
+  function vaNumber() {
+    const bank = $('#va-bank').value;
+    const prefix = { BCA: '8808', BNI: '8810', Mandiri: '8950', BRI: '8899' }[bank] || '8808';
+    const rest = Array.from({ length: 3 }, () => String(Math.floor(Math.random() * 9000) + 1000)).join(' ');
+    return prefix + ' ' + rest;
+  }
+  $('#va-bank').addEventListener('change', () => { $('#va-num').textContent = vaNumber(); });
+  $('#va-num').textContent = vaNumber();
+
+  // format kartu
+  $('#cc-num').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+  });
+  $('#cc-exp').addEventListener('input', e => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+    e.target.value = v;
+  });
+
+  /* ---------- Kupon ---------- */
+  function applyCoupon() {
+    const code = $('#coupon').value.trim().toUpperCase();
+    $('#coupon-err').classList.remove('show');
+    if (!code) { toast('Masukkan kode promo dulu'); return; }
+    const c = GPPlan.COUPONS[code];
+    if (!c) {
+      $('#coupon-err').textContent = 'Kode promo tidak valid. Coba CAREER20 atau KAMPUS10.';
+      $('#coupon-err').classList.add('show');
+      return;
+    }
+    state.coupon = c;
+    $('#coupon-label').textContent = c.label + ' (−' + c.pct + '%)';
+    $('#coupon-ok').classList.add('show');
+    $('#coupon').value = c.code;
+    render();
+  }
+  $('#coupon-apply').addEventListener('click', applyCoupon);
+  $('#coupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); } });
+  $('#coupon-remove').addEventListener('click', () => {
+    state.coupon = null;
+    $('#coupon-ok').classList.remove('show');
+    $('#coupon').value = '';
+    render();
+  });
+
+  /* ---------- Bayar ---------- */
+  function methodLabel() {
+    if (state.method === 'qris') return 'QRIS';
+    if (state.method === 'ewallet') return $('#ewallet-provider').value + ' (e-wallet)';
+    if (state.method === 'va') return $('#va-bank').value + ' Virtual Account';
+    return 'Kartu kredit/debit (demo)';
+  }
+
+  function validateCard() {
+    if (state.method !== 'card') return true;
+    const num = $('#cc-num').value.replace(/\s/g, '');
+    const exp = $('#cc-exp').value;
+    const cvv = $('#cc-cvv').value;
+    if (num.length < 16) { toast('Nomor kartu demo minimal 16 digit'); return false; }
+    if (!/^\d{2}\/\d{2}$/.test(exp)) { toast('Format masa berlaku MM/YY'); return false; }
+    if (cvv.length < 3) { toast('CVV minimal 3 digit'); return false; }
+    return true;
+  }
+
+  let paid = false;
+  let lastInvoice = null;
+  $('#pay').addEventListener('click', () => {
+    if (paid) return;
+    if (!validateCard()) return;
+    $('#overlay').classList.add('on');
+    const method = methodLabel();
+
+    setTimeout(() => {
+      const res = GPPlan.purchase({
+        planId: state.plan,
+        method: method,
+        coupon: state.coupon ? state.coupon.code : null,
+        orderId: state.orderId
+      });
+      $('#overlay').classList.remove('on');
+      if (!res.ok) { toast(res.error || 'Pembayaran gagal'); return; }
+      paid = true;
+      showSuccess(res, method);
+    }, 1500);
+  });
+
+  function showSuccess(res, method) {
+    $('#checkout-body').style.display = 'none';
+    const box = $('#success');
+    box.classList.add('on');
+    lastInvoice = { res, method };
+    $('#ok-total').textContent = rupiah(res.total);
+    $('#ok-order').textContent = res.orderId;
+    $('#ok-plan').textContent = res.plan.name + ' · ' + res.plan.short;
+    $('#ok-method').textContent = method;
+    $('#ok-date').textContent = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    $('#ok-exp').textContent = fmtDate(res.expiresAt);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    $('#dl-invoice').addEventListener('click', () => {
+      const lines = [
+        'GRADPATH AI — INVOICE (SIMULASI)',
+        '================================',
+        'No. pesanan : ' + res.orderId,
+        'Tanggal     : ' + new Date().toLocaleString('id-ID'),
+        'Paket       : ' + res.plan.name + ' (' + res.plan.short + ')',
+        'Metode      : ' + method,
+        '',
+        'Harga       : ' + rupiah(res.base),
+        'Diskon      : ' + (res.discount ? '−' + rupiah(res.discount) : 'Rp0'),
+        'Total       : ' + rupiah(res.total),
+        'Status      : LUNAS (SIMULASI)',
+        '',
+        'Career Pass aktif sampai: ' + fmtDate(res.expiresAt),
+        '',
+        'CATATAN: Dokumen ini dihasilkan oleh mode demo.',
+        'Tidak ada transaksi pembayaran sungguhan.'
+      ];
+      download('invoice-' + res.orderId + '.txt', lines.join('\n'), 'text/plain');
+    });
+  }
+
+  render();
+}
+</script>
+</body>
+</html>

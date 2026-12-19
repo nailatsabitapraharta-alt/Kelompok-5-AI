@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk — GradPath AI</title>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+</head>
+<body class="auth-body" data-accent="blue">
+
+<header class="mini-top">
+  <div class="mini-top-in">
+    <a class="brand" href="index.html">
+      <span class="logo">G</span>
+      <span>GradPath AI<small>Portofolio &amp; resume siap industri</small></span>
+    </a>
+    <div class="spacer"></div>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" title="Ganti tema"><span class="theme-ico" aria-hidden="true">🌙</span><span class="theme-txt">Gelap</span></button>
+    <a class="back-link" href="index.html">← Beranda</a>
+  </div>
+</header>
+
+<main class="auth-wrap">
+  <section class="auth-aside">
+    <span class="eyebrow">Masuk ke akun</span>
+    <h1>Lanjutkan perjalanan kariermu dari <span class="hl">sini.</span></h1>
+    <p>Studi kasus, skor ATS, dan jawaban interview tersimpan di perangkat ini. Masuk untuk melanjutkan latihan dari langkah terakhir.</p>
+    <ul class="auth-points">
+      <li><span class="dot">✓</span><span>Studi kasus STAR dari tugas kuliah, siap jadi portofolio</span></li>
+      <li><span class="dot">✓</span><span>Analisis kecocokan CV dengan lowongan (ATS) + keyword gap</span></li>
+      <li><span class="dot">✓</span><span>Bank pertanyaan HR + jawaban STAR tersimpan</span></li>
+      <li><span class="dot">✓</span><span>Semua data tetap di browser-mu, tanpa server</span></li>
+    </ul>
+    <div class="note-card">
+      <b>Catatan demo</b>
+      <p>Gunakan password percobaan, bukan password asli. Akun demo ini tersimpan lokal di browser (localStorage), jadi hanya berlaku di perangkat ini.</p>
+    </div>
+  </section>
+
+  <section class="auth-main">
+    <div class="card auth-card">
+      <div class="auth-head">
+        <span class="logo">G</span>
+        <div>
+          <h2>Masuk ke GradPath AI</h2>
+          <p>Lanjutkan persiapan kariermu</p>
+        </div>
+      </div>
+
+      <div class="alert err" id="err"></div>
+      <div class="alert ok" id="ok"></div>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label class="label" for="email">Email</label>
+          <input class="input" type="email" id="email" autocomplete="email" placeholder="nama@email.com" required>
+        </div>
+        <div class="field">
+          <label class="label" for="password">Password</label>
+          <div class="pw-wrap">
+            <input class="input" type="password" id="password" autocomplete="current-password" placeholder="••••••••" required>
+            <button type="button" class="pw-toggle" id="toggle">Lihat</button>
+          </div>
+        </div>
+        <button class="btn block" type="submit" id="submit">Masuk</button>
+      </form>
+
+      <div class="auth-foot">Belum punya akun? <a href="register.html">Daftar sekarang</a></div>
+
+      <p class="notice">Akun disimpan lokal di browser ini (tanpa server). Gunakan password percobaan, bukan password asli Anda.</p>
+    </div>
+  </section>
+</main>
+
+<script src="auth.js"></script>
+<script>
+  // Halaman tujuan setelah login (hanya relatif, aman)
+  const rawNext = new URLSearchParams(location.search).get('next');
+  const NEXT = (rawNext && /^[\w.-]+\.html(\?[^#]*)?$/.test(rawNext)) ? rawNext : 'app.html';
+  if (GPAuth.session()) location.replace(NEXT);
+
+  const $ = s => document.querySelector(s);
+  const err = $('#err'), ok = $('#ok'), btn = $('#submit');
+
+  // Teruskan ?next= ke halaman daftar
+  if (NEXT !== 'app.html') {
+    const regLink = document.querySelector('.auth-foot a[href="register.html"]');
+    if (regLink) regLink.href = 'register.html?next=' + encodeURIComponent(NEXT);
+  }
+
+  $('#toggle').addEventListener('click', () => {
+    const pw = $('#password');
+    const show = pw.type === 'password';
+    pw.type = show ? 'text' : 'password';
+    $('#toggle').textContent = show ? 'Sembunyikan' : 'Lihat';
+  });
+
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.classList.remove('show'); ok.classList.remove('show');
+    const email = $('#email').value.trim();
+    const password = $('#password').value;
+    if (!email || !password) { err.textContent = 'Email dan password wajib diisi.'; err.classList.add('show'); return; }
+
+    btn.disabled = true; btn.textContent = 'Memeriksa…';
+    const res = await GPAuth.login({ email, password });
+    btn.disabled = false; btn.textContent = 'Masuk';
+
+    if (!res.ok) { err.textContent = res.error; err.classList.add('show'); return; }
+    ok.textContent = 'Berhasil masuk. Mengalihkan…'; ok.classList.add('show');
+    setTimeout(() => location.replace(NEXT), 350);
+  });
+</script>
+</body>
+</html>

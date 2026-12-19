@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akun Saya — GradPath AI</title>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<script src="auth.js"></script>
+<script src="plan.js"></script>
+<script>GPAuth.guard('login.html?next=' + encodeURIComponent('account.html'));</script>
+<style>
+  .landing-links{display:flex}
+  .topbar .topnav.landing-links{margin-left:10px}
+  @media(max-width:820px){
+    .topbar-in .topnav.landing-links{order:5;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:2px;margin-left:0;padding-top:2px}
+    .topbar-in .topnav.landing-links a{padding:6px 11px;font-size:12.5px}
+  }
+  .acct-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px;align-items:start}
+  .acct-grid > *{min-width:0}
+  @media(max-width:900px){.acct-grid{grid-template-columns:minmax(0,1fr)}}
+  .plan-hero{border-radius:20px;padding:24px;border:1px solid var(--brand-line);position:relative;overflow:hidden;
+    background:radial-gradient(500px 220px at 100% 0%, rgba(96,165,250,.20), transparent 70%), linear-gradient(135deg,var(--brand-soft),var(--panel) 70%);
+    box-shadow:var(--shadow-sm)}
+  .plan-hero.pro{border-color:var(--ok-line);background:
+    radial-gradient(500px 220px at 100% 0%, rgba(18,183,106,.16), transparent 70%),
+    linear-gradient(120deg,var(--ok-soft),var(--panel) 72%)}
+  .plan-hero .ph-top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .plan-hero .ph-name{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--brand)}
+  .plan-hero.pro .ph-name{color:var(--ok-ink)}
+  .plan-hero .ph-tier{font-family:var(--font-display);font-size:36px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin:6px 0 4px;color:var(--ink)}
+  .plan-hero .ph-sub{font-size:13px;color:var(--muted);line-height:1.5}
+  .ph-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+  .days-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ok-ink);
+    background:var(--ok-soft);border:1px solid var(--ok-line);padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .days-pill.warn{color:var(--warn-ink);background:var(--warn-soft);border-color:var(--warn-line)}
+  .usage-row{display:grid;grid-template-columns:170px 1fr 140px;gap:12px;align-items:center;margin:14px 0;font-size:13px}
+  .usage-row > *{min-width:0}
+  @media(max-width:560px){.usage-row{grid-template-columns:minmax(0,1fr) auto;row-gap:7px}.usage-row .bar{grid-column:1/-1;order:3}.usage-row .uv{text-align:right}}
+  .usage-row .un{color:var(--ink-2);font-weight:600}
+  .usage-row .uv{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;font-size:12.5px;color:var(--ink)}
+  .lic-row{display:flex;gap:8px}
+  .lic-row .input{flex:1;min-width:0;text-transform:uppercase;font-family:var(--mono);letter-spacing:.04em}
+  .code-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;
+    background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:5px 8px;margin:3px 4px 0 0;cursor:pointer;
+    color:var(--ink-2);transition:border-color .15s,color .15s,background .15s;max-width:100%;flex-wrap:wrap}
+  .code-chip:hover{border-color:var(--brand-2);color:var(--brand);background:var(--brand-soft)}
+  .tx-amount{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  /* Mobile: baris transaksi ditumpuk jadi kartu kecil agar tidak sesak */
+  @media(max-width:560px){
+    #tx-list .table,#tx-list .table tbody{display:block;width:100%}
+    #tx-list .table thead{display:none}
+    #tx-list .table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--row-border)}
+    #tx-list .table tr:last-child{border-bottom:0}
+    #tx-list .table td{display:block;border:0;padding:0;background:none!important;min-width:0;overflow-wrap:anywhere}
+    #tx-list .table td:nth-child(1){grid-column:1/-1}
+    #tx-list .table td:nth-child(2){grid-column:1;grid-row:2;white-space:normal!important;font-size:12px}
+    #tx-list .table td:nth-child(3){grid-column:1;grid-row:3;font-size:14px;text-align:left}
+    #tx-list .table td:nth-child(4){grid-column:2;grid-row:2 / span 2;justify-self:end;align-self:center}
+    #tx-list .table td:nth-child(4) .badge{font-size:11px;padding:4px 9px}
+  }
+  @media print{.topbar,.no-print{display:none}}
+</style>
+</head>
+<body data-accent="blue">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">
+      <span class="logo">G</span>
+      <span>GradPath AI<small>Akun &amp; langganan</small></span>
+    </a>
+    <nav class="topnav landing-links">
+      <a href="app.html">Dashboard</a>
+      <a href="pricing.html">Harga</a>
+      <a href="account.html" class="active">Akun</a>
+    </nav>
+    <div class="spacer"></div>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Ganti ke tema gelap" title="Ganti tema"><span class="theme-ico" aria-hidden="true">🌙</span><span class="theme-txt">Gelap</span></button>
+    <div class="userbox">
+      <span class="badge accent" id="planbadge">FREE</span>
+      <span class="user-chip" title="Akun aktif">
+        <span class="avatar" id="acct-avatar">?</span>
+        <span id="acct-name"></span>
+      </span>
+      <button class="btn ghost sm" id="logout" type="button">Keluar</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="app-head">
+    <div>
+      <div class="eyebrow"><a class="crumb" href="app.html">← Dashboard</a></div>
+      <h1>Akun saya</h1>
+      <p id="acct-sub">Kelola paket, pantau pemakaian fitur, dan aktivasi kode lisensi.</p>
+    </div>
+  </div>
+
+  <div class="acct-grid">
+    <!-- KIRI -->
+    <div>
+      <!-- Kartu paket -->
+      <div class="plan-hero" id="planhero">
+        <div class="ph-top">
+          <div style="flex:1;min-width:200px">
+            <div class="ph-name" id="ph-name">Paket saat ini</div>
+            <div class="ph-tier" id="ph-tier">Free</div>
+            <div class="ph-sub" id="ph-sub">1× cek ATS · 1× studi kasus STAR · kategori interview Umum &amp; 3 jawaban</div>
+          </div>
+          <div id="ph-pill"></div>
+        </div>
+
+        <div class="progress" style="margin:18px 0 6px"><i id="ph-bar" style="width:0%"></i></div>
+        <div class="small muted" id="ph-expiry">Tidak ada masa aktif</div>
+
+        <div class="ph-actions" id="ph-actions"></div>
+      </div>
+
+      <!-- Pemakaian -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-h"><span class="icon-chip">📊</span><h2>Pemakaian fitur</h2></div>
+        <div id="usage"></div>
+        <p class="tiny muted" style="margin:12px 0 0">Batas berlaku pada paket Free. Career Pass membuka semuanya tanpa batas.</p>
+      </div>
+
+      <!-- Riwayat transaksi -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-h">
+          <span class="icon-chip">🧾</span>
+          <div style="flex:1"><h2>Riwayat transaksi</h2><div class="sub">Semua transaksi adalah simulasi</div></div>
+          <span class="badge" id="tx-count">0</span>
+        </div>
+        <div id="tx-list"></div>
+      </div>
+    </div>
+
+    <!-- KANAN -->
+    <div>
+      <!-- Lisensi -->
+      <div class="card">
+        <div class="card-h"><span class="icon-chip">🔑</span><h2>Aktivasi kode lisensi</h2></div>
+        <p class="small muted" style="margin-top:0;line-height:1.55">Punya kode dari pembelian massal kampus/CDC atau pembelian manual? Masukkan di sini.</p>
+        <div class="lic-row">
+          <input class="input" id="lic-code" placeholder="GRADPATH-XXXX" autocomplete="off">
+          <button class="btn" id="lic-btn" type="button">Aktifkan</button>
+        </div>
+        <div class="alert" id="lic-alert"></div>
+
+        <hr class="sep">
+        <div class="tiny muted" style="font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">Kode demo (klik untuk menyalin)</div>
+        <div id="demo-codes"></div>
+        <p class="tiny muted" style="margin:10px 0 0;line-height:1.55">Setiap kode hanya bisa dipakai sekali per akun.</p>
+      </div>
+
+      <!-- Info -->
+      <div class="card" style="margin-top:16px">
+        <div class="card-h"><span class="icon-chip">ℹ️</span><h2>Tentang demo ini</h2></div>
+        <ul class="small muted" style="margin:0;padding-left:18px;line-height:1.75">
+          <li>Status paket tersimpan di <b>localStorage</b> browser ini.</li>
+          <li>Tidak ada server pembayaran; semua transaksi fiktif.</li>
+          <li>Akun &amp; paket tidak berpindah antar perangkat.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/app.js"></script>
+<script>
+(() => {
+  const s = GPAuth.session();
+  if (!s) return;
+
+  $('#acct-sub').textContent = 'Masuk sebagai ' + s.email + ' · kelola paket dan lisensi di sini.';
+  const nm = $('#acct-name'), av = $('#acct-avatar');
+  if (nm) nm.textContent = s.name;
+  if (av) av.textContent = s.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] ? w[0].toUpperCase() : '').join('') || '?';
+  $('#logout').addEventListener('click', () => {
+    if (confirm('Keluar dari akun ' + s.name + '?')) GPAuth.logout();
+  });
+
+  const DEMO_CODES = ['GRADPATH-DEMO', 'GRADPATH-PASS-1BLN', 'CDC-KAMPUS-2026'];
+  const FREE_SUB = '1× cek ATS · 1× studi kasus STAR · kategori interview Umum & 3 jawaban';
+
+  function renderPlan() {
+    const pro = GPPlan.isPro();
+    const cur = GPPlan.current();
+    const badge = $('#planbadge');
+    badge.textContent = pro ? '⭐ CAREER PASS' : 'FREE';
+    badge.className = 'badge ' + (pro ? 'ok' : 'accent');
+
+    const hero = $('#planhero');
+    hero.classList.toggle('pro', pro);
+
+    if (pro) {
+      $('#ph-name').textContent = 'Paket aktif';
+      $('#ph-tier').textContent = 'Career Pass';
+      $('#ph-sub').textContent = 'Semua fitur terbuka — studi kasus STAR, analisis ATS, dan semua kategori interview tanpa batas.';
+      const left = GPPlan.daysLeft();
+      $('#ph-pill').innerHTML = '<span class="days-pill ' + (left <= 3 ? 'warn' : '') + '">' + left + ' hari lagi</span>';
+      $('#ph-expiry').textContent = 'Aktif sampai ' + fmtDate(cur.expiresAt);
+      const total = Math.max(1, (cur.expiresAt - (cur.since || Date.now())) / 86400000);
+      const used = Math.max(0, total - left);
+      const pct = Math.min(100, Math.max(0, Math.round(used / total * 100)));
+      $('#ph-bar').style.width = pct + '%';
+      $('#ph-actions').innerHTML =
+        '<a class="btn" href="checkout.html?plan=monthly">Perpanjang 1 bulan</a>' +
+        '<a class="btn ghost" href="checkout.html?plan=quarterly">Perpanjang 3 bulan</a>';
+    } else {
+      $('#ph-name').textContent = 'Paket saat ini';
+      $('#ph-tier').textContent = 'Free';
+      const expired = cur.lastOrder && cur.since;
+      $('#ph-sub').textContent = FREE_SUB;
+      $('#ph-pill').innerHTML = expired
+        ? '<span class="days-pill warn">Masa Career Pass berakhir</span>'
+        : '<span class="days-pill warn">Paket gratis</span>';
+      $('#ph-expiry').textContent = expired ? 'Career Pass terakhir sudah berakhir — data kamu tetap aman.' : 'Tidak ada masa aktif. Upgrade kapan saja.';
+      $('#ph-bar').style.width = '0%';
+      $('#ph-actions').innerHTML =
+        '<a class="btn" href="checkout.html?plan=quarterly">Upgrade ke Career Pass →</a>' +
+        (GPPlan.trialAvailable() ? '<button class="btn ghost" id="trialbtn" type="button">Coba trial 7 hari</button>' : '') +
+        '<a class="btn ghost" href="pricing.html">Lihat harga</a>';
+      if (GPPlan.trialAvailable()) {
+        $('#trialbtn').addEventListener('click', () => {
+          if (!confirm('Aktifkan trial Career Pass 7 hari? Trial hanya bisa dipakai sekali per akun.')) return;
+          const r = GPPlan.startTrial();
+          if (!r.ok) return toast(r.error);
+          toast('Trial Career Pass 7 hari aktif');
+          renderAll();
+        });
+      }
+    }
+  }
+
+  function usageRow(name, used, limit) {
+    const unlimited = !isFinite(limit);
+    const pct = unlimited ? 100 : Math.min(100, Math.round(used / Math.max(1, limit) * 100));
+    const tone = unlimited ? 'ok' : (pct >= 100 ? 'bad' : (pct >= 75 ? 'warn' : ''));
+    const label = unlimited ? (used ? used + ' · tanpa batas' : 'Tanpa batas') : used + ' / ' + limit;
+    return '<div class="usage-row"><span class="un">' + name + '</span>' +
+      '<span class="bar ' + tone + '"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="uv">' + label + '</span></div>';
+  }
+
+  function renderUsage() {
+    const u = GPPlan.usage();
+    const lim = GPPlan.limits();
+    let html = '';
+    html += usageRow('Analisis ATS', u.ats, lim.ats);
+    html += usageRow('Studi kasus STAR', u.star, lim.star);
+    html += usageRow('Jawaban interview', u.interview, lim.interview);
+    $('#usage').innerHTML = html;
+  }
+
+  function renderTx() {
+    const list = GPPlan.txs();
+    $('#tx-count').textContent = list.length + ' transaksi';
+    if (!list.length) {
+      $('#tx-list').innerHTML = '<div class="empty">Belum ada transaksi. Mulai dengan upgrade ke Career Pass atau aktivasi kode lisensi.</div>';
+      return;
+    }
+    const rows = list.map(t => {
+      const amount = t.amount > 0 ? rupiah(t.amount) : 'Gratis';
+      const badge = t.status === 'success' ? '<span class="badge ok">Berhasil</span>' : '<span class="badge warn">' + esc(t.status) + '</span>';
+      return '<tr>' +
+        '<td><div style="font-weight:600;color:var(--ink)">' + esc(t.desc) + '</div>' +
+        '<div class="tiny muted">' + esc(t.orderId || '-') + ' · ' + esc(t.method || '-') + (t.coupon ? ' · ' + esc(t.coupon) : '') + '</div></td>' +
+        '<td class="tiny muted" style="white-space:nowrap">' + fmtDate(t.at) + '</td>' +
+        '<td class="tx-amount">' + amount + '</td>' +
+        '<td>' + badge + '</td></tr>';
+    }).join('');
+    const total = list.filter(t => t.amount > 0).reduce((n, t) => n + t.amount, 0);
+    $('#tx-list').innerHTML =
+      '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Transaksi</th><th>Tanggal</th><th>Nominal</th><th>Status</th></tr></thead><tbody>' +
+      rows + '</tbody></table></div>' +
+      '<div class="small muted" style="margin-top:10px;text-align:right">Total pembayaran simulasi: <b style="color:var(--ink)">' + rupiah(total) + '</b></div>';
+  }
+
+  function renderCodes() {
+    const used = GPPlan.usedCodes();
+    $('#demo-codes').innerHTML = DEMO_CODES.map(c => {
+      const isUsed = used.includes(c);
+      return '<span class="code-chip" data-code="' + c + '" title="Klik untuk menyalin" style="' + (isUsed ? 'opacity:.5;text-decoration:line-through' : '') + '">' +
+        (isUsed ? '✓ ' : '') + c + ' <span style="color:var(--muted2);text-decoration:none;display:inline-block">· ' + GPPlan.CODES[c].label + '</span></span>';
+    }).join('');
+    $$('#demo-codes .code-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        $('#lic-code').value = chip.dataset.code;
+        copyText(chip.dataset.code);
+      });
+    });
+  }
+
+  function renderAll() {
+    renderPlan();
+    renderUsage();
+    renderTx();
+    renderCodes();
+  }
+
+  $('#lic-btn').addEventListener('click', () => {
+    const alert = $('#lic-alert');
+    alert.className = 'alert';
+    const res = GPPlan.redeem($('#lic-code').value);
+    if (!res.ok) {
+      alert.textContent = res.error;
+      alert.classList.add('show', 'err');
+      return;
+    }
+    alert.textContent = '✓ Kode berhasil diaktifkan: ' + res.label + '. Career Pass aktif sampai ' + fmtDate(res.expiresAt) + '.';
+    alert.classList.add('show', 'ok');
+    $('#lic-code').value = '';
+    renderAll();
+    toast('Lisensi diaktifkan');
+  });
+  $('#lic-code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#lic-btn').click(); } });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

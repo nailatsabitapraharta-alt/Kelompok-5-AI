@@ -9,7 +9,7 @@ Indonesia beserta desain solusi SaaS komersial (B2C & B2B kampus).
 |---|---|---|
 | `Davina/` | Davina | Live Demo https://responmatch-davina.vercel.app Laporan riset (Markdown), slide presentasi (HTML), laporan PDF|
 | `kayla/` | Kayla | Link Website: https://skripsimate-kayla.vercel.app/ ,Laporan riset, slide deck (HTML & PDF) |
-| `naila/` | Naila | Laporan riset, slide presentasi, PDF |
+| `naila/` | Naila | [Link Website GradPath AI](https://nailatsabitapraharta-alt.github.io/Kelompok-5-AI/naila/gradpath/), Laporan riset, slide presentasi, PDF |
 | `Austin/` | Austin | Laporan riset, slide presentasi, PDF |
 | `tools/` | — | `gh-sync.py` — utilitas sinkronisasi folder ke GitHub tanpa git CLI |
 
